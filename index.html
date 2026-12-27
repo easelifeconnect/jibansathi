@@ -1437,14 +1437,7 @@
         </form>
 
         <div style="margin-top:14px;padding:11px 13px;border-radius:13px;background:var(--surface-subtle);border:1px dashed rgba(234,88,12,0.30);font-size:11.5px;color:var(--text-muted);line-height:1.65;">
-          <div style="font-weight:800;color:#c2410c;margin-bottom:4px;font-size:11.5px;">Default Camp Desk Credentials:</div>
-          <div style="display:flex;flex-wrap:wrap;gap:6px 12px;">
-            <span>Admin: <code style="font-family:var(--font-mono);font-weight:800;color:var(--text-primary);">ADMIN01 / admin123</code></span>
-            <span>Registrar: <code style="font-family:var(--font-mono);font-weight:800;color:var(--text-primary);">REG01 / reg123</code></span>
-            <span>Vitals: <code style="font-family:var(--font-mono);font-weight:800;color:var(--text-primary);">VIT01 / vit123</code></span>
-            <span>Lab: <code style="font-family:var(--font-mono);font-weight:800;color:var(--text-primary);">LAB01 / lab123</code></span>
-            <span>Doctor: <code style="font-family:var(--font-mono);font-weight:800;color:var(--text-primary);">DR01 / doc123</code></span>
-          </div>
+          <div style="font-weight:800;color:#c2410c;margin-bottom:4px;font-size:11.5px;">Enter Camp Desk Credentials:</div>
         </div>
       </div>
 
@@ -3590,7 +3583,7 @@
 
     const DEFAULT_SETTINGS = {
       id: 'primary',
-      camp_title: 'JibanSathi Care Drive v3.3',
+      camp_title: 'JibanSathi Care Drive ',
       org_names: 'EaseLifeConnect × Indian Workers',
       venue: 'Gram Panchayat Health Centre, West Bengal',
       camp_date: new Date().toISOString().slice(0, 10),
@@ -3606,79 +3599,7 @@
       updated_at: new Date().toISOString()
     };
 
-    const DEFAULT_USERS = [
-      {
-        id: 'usr_admin_01',
-        login_id: 'ADMIN01',
-        password: 'admin123',
-        role: 'admin',
-        full_name: 'Camp Chief Administrator',
-        qualification: 'EaseLifeConnect × Indian Workers',
-        specialization: 'Camp Operations',
-        nmc_reg: '',
-        phone: '9876543210',
-        status: 'approved',
-        created_at: new Date().toISOString(),
-        updated_at: new Date().toISOString()
-      },
-      {
-        id: 'usr_reg_01',
-        login_id: 'REG01',
-        password: 'reg123',
-        role: 'registrar',
-        full_name: 'Camp Registrar Desk 1',
-        qualification: 'Patient Registration & QR Token',
-        specialization: 'Registration Desk',
-        nmc_reg: '',
-        phone: '',
-        status: 'approved',
-        created_at: new Date().toISOString(),
-        updated_at: new Date().toISOString()
-      },
-      {
-        id: 'usr_vit_01',
-        login_id: 'VIT01',
-        password: 'vit123',
-        role: 'vitals',
-        full_name: 'Vitals Checker Desk 1',
-        qualification: 'BP, Sugar, SpO2 & ESP32 Screening',
-        specialization: 'Vitals Desk',
-        nmc_reg: '',
-        phone: '',
-        status: 'approved',
-        created_at: new Date().toISOString(),
-        updated_at: new Date().toISOString()
-      },
-      {
-        id: 'usr_lab_01',
-        login_id: 'LAB01',
-        password: 'lab123',
-        role: 'lab',
-        full_name: 'Lab Assistant Desk 1',
-        qualification: 'DMLT · Blood Grouping & Glucometer',
-        specialization: 'Pathology Desk',
-        nmc_reg: '',
-        phone: '',
-        status: 'approved',
-        created_at: new Date().toISOString(),
-        updated_at: new Date().toISOString()
-      },
-      {
-        id: 'usr_doc_01',
-        login_id: 'DR01',
-        password: 'doc123',
-        role: 'doctor',
-        full_name: 'Dr. A. Banerjee',
-        qualification: 'MBBS, MD (General Medicine)',
-        specialization: 'General Physician',
-        nmc_reg: 'WBMC-84721',
-        phone: '',
-        status: 'approved',
-        created_at: new Date().toISOString(),
-        updated_at: new Date().toISOString()
-      }
-    ];
-
+    
     const CLINICAL_SIGS = {
       ODAC:   { code: 'ODAC',   short: '1× Daily · Before Food',  pattern: '1-0-0',   plain: 'Once Daily Before Food (30 mins before breakfast)', freqPerDay: 1 },
       ODPC:   { code: 'ODPC',   short: '1× Daily · After Food',   pattern: '1-0-0',   plain: 'Once Daily After Food (after breakfast)',           freqPerDay: 1 },
