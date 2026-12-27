@@ -947,7 +947,8 @@
       display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;
       margin: 18px 0;
     }
-    @media (min-width: 768px) { .fp-impact-grid { grid-template-columns: repeat(4, 1fr); } }
+    @media (min-width: 768px) { .fp-impact-grid { grid-template-columns: repeat(3, 1fr); } }   
+    @media (min-width: 1080px) { .fp-impact-grid { grid-template-columns: repeat(5, 1fr); } }
     .fp-impact-card {
       position: relative; overflow: hidden;
       background: var(--glass-strong);
@@ -1854,6 +1855,13 @@
               <div>
                 <div id="fp-stat-villages" class="fp-impact-num" style="color:#b45309;">0</div>
                 <div class="fp-impact-lbl">Villages Reached</div>
+              </div>
+            </div>
+            <div class="fp-impact-card" style="border-bottom-color:#0284c7;">
+              <span class="title-icon" style="color:#0369a1;"><i data-lucide="pill" style="width:20px;height:20px;"></i></span>
+              <div>
+                <div id="fp-stat-medicines" class="fp-impact-num" style="color:#0369a1;">0</div>
+                <div class="fp-impact-lbl">Medicines in DB</div>
               </div>
             </div>
           </div>
