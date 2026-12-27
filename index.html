@@ -4076,17 +4076,73 @@
       persistLocalState();
     }
 
-    async function pullAllCloudTables() {
+    async function fetchAllTableChunks(table, order, chunkSize = 1000, maxRows = 15000) {
+      const first = await cloudApi({
+        table,
+        action: 'select',
+        order,
+        limit: chunkSize,
+        offset: 0
+      }, 15000);
+
+      const total = typeof first.count === 'number' ? first.count : null;
+      const rows = Array.isArray(first.data) ? [...first.data] : [];
+
+      if (total === null || rows.length === 0 || rows.length >= total) {
+        return { data: rows, count: total ?? rows.length };
+      }
+
+      const step = rows.length; // Works even if Supabase db-max-rows is below 1000
+      const targetTotal = Math.min(total, maxRows);
+      const offsets = [];
+      for (let off = step; off < targetTotal; off += step) {
+        offsets.push(off);
+      }
+
+      // 3 chunks at a time to stay light on mobile network & Vercel
+      for (let i = 0; i < offsets.length; i += 3) {
+        const batch = offsets.slice(i, i + 3);
+        const results = await Promise.all(
+          batch.map(off => cloudApi({
+            table,
+            action: 'select',
+            order,
+            limit: step,
+            offset: off
+          }, 15000))
+        );
+        results.forEach(r => {
+          if (Array.isArray(r.data)) rows.push(...r.data);
+        });
+      }
+
+      // Deduplicate by id safely
+      const seen = new Set();
+      const uniqueRows = rows.filter(r => {
+        if (!r || !r.id || seen.has(r.id)) return false;
+        seen.add(r.id);
+        return true;
+      });
+
+      return { data: uniqueRows, count: total };
+    }
+
+    async function pullAllCloudTables(includeMedicines = true) {
       if (!canUseCloudProxy()) return;
       try {
-        const [setRes, usrRes, ptRes, cbRes, brRes, medRes] = await Promise.all([
+        const shouldFetchMeds = includeMedicines || state.medicines.length <= 1000;
+        const tasks = [
           cloudApi({ table: 'camp_settings', action: 'select', filters: { id: 'eq.primary' } }),
           cloudApi({ table: 'camp_users', action: 'select', order: 'created_at.desc' }),
-          cloudApi({ table: 'camp_patients', action: 'select', order: 'updated_at.desc' }),
+          fetchAllTableChunks('camp_patients', 'updated_at.desc.nullslast,id.asc', 1000, 15000),
           cloudApi({ table: 'camp_callbacks', action: 'select', order: 'created_at.desc' }),
-          cloudApi({ table: 'camp_blood_requests', action: 'select', order: 'created_at.desc' }),
-          cloudApi({ table: 'camp_medicines', action: 'select', order: 'brand.asc' })
-        ]);
+          cloudApi({ table: 'camp_blood_requests', action: 'select', order: 'created_at.desc' })
+        ];
+        if (shouldFetchMeds) {
+          tasks.push(fetchAllTableChunks('camp_medicines', 'brand.asc.nullslast,id.asc', 1000, 15000));
+        }
+
+        const [setRes, usrRes, ptRes, cbRes, brRes, medRes] = await Promise.all(tasks);
 
         if (Array.isArray(setRes.data) && setRes.data[0]) {
           state.settings = { ...DEFAULT_SETTINGS, ...setRes.data[0] };
@@ -4104,11 +4160,13 @@
         if (Array.isArray(cbRes.data)) state.callbacks = cbRes.data;
         if (Array.isArray(brRes.data)) state.bloodRequests = brRes.data;
 
-        if (Array.isArray(medRes.data) && medRes.data.length > 0) {
-          state.medicines = medRes.data;
-          if (typeof medRes.count === 'number') state.cloudMedicineCount = medRes.count;
-        } else if (Array.isArray(medRes.data) && medRes.data.length === 0) {
-          await cloudApi({ table: 'camp_medicines', action: 'upsert', record: SEED_MEDICINES });
+        if (shouldFetchMeds && medRes) {
+          if (Array.isArray(medRes.data) && medRes.data.length > 0) {
+            state.medicines = medRes.data;
+            state.cloudMedicineCount = typeof medRes.count === 'number' ? medRes.count : medRes.data.length;
+          } else if (Array.isArray(medRes.data) && medRes.data.length === 0) {
+            await cloudApi({ table: 'camp_medicines', action: 'upsert', record: SEED_MEDICINES });
+          }
         }
 
         state.isCloudConnected = true;
@@ -4128,16 +4186,30 @@
         updateSyncStatusUI();
         return;
       }
-      flushOfflineSyncQueue().then(pullAllCloudTables);
+      flushOfflineSyncQueue().then(() => pullAllCloudTables(true));
       clearInterval(state.cloudPollTimer);
-      // Smart background sync every 12s while tab is active (keeps all camp devices live)
       state.cloudPollTimer = setInterval(() => {
         if (!document.hidden && canUseCloudProxy()) {
-          flushOfflineSyncQueue().then(pullAllCloudTables);
+          flushOfflineSyncQueue().then(() => pullAllCloudTables(false));
         }
       }, 12000);
     }
 
+    async function manualCloudSync() {
+      if (!canUseCloudProxy()) {
+        showToast('Offline or opened locally — deploy on Vercel to enable secure cloud sync.', 'warn');
+        return;
+      }
+      showOrbital('Syncing Secure Cloud...', 'Loading all records in chunks via /api/db');
+      await flushOfflineSyncQueue();
+      await pullAllCloudTables(true);
+      if (state.isCloudConnected) {
+        finishOrbitalSuccess('Cloud Synced!', `${state.medicines.length.toLocaleString('en-IN')} medicines loaded`);
+      } else {
+        hideOrbital();
+        showToast('Cloud sync failed: ' + (state.lastCloudError || 'Check /api/db & Vercel Env Vars.'), 'error');
+      }
+    }
     async function manualCloudSync() {
       if (!canUseCloudProxy()) {
         showToast('Offline or opened locally — deploy on Vercel to enable secure cloud sync.', 'warn');
