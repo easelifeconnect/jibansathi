@@ -13,7 +13,6 @@
 
   <!-- Core Libraries -->
   <script src="https://unpkg.com/lucide@latest"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -3433,24 +3432,15 @@
               <p style="margin:0 0 12px;font-size:12.5px;color:var(--text-muted);">
                 Tip: You can also hardcode your Project URL &amp; Anon Key inside <code>DEFAULT_SUPABASE_CONFIG</code> in Part 4 so every volunteer, lab &amp; doctor device connects automatically on open.
               </p>
-              <form onsubmit="saveSupabaseConfig(event)" class="form-grid">
-                <div class="form-group">
-                  <label class="form-label" for="sb-url">Supabase Project URL</label>
-                  <input id="sb-url" class="form-control" type="url" placeholder="https://xxxx.supabase.co" />
-                </div>
-                <div class="form-group">
-                  <label class="form-label" for="sb-key">Supabase Anon Public Key</label>
-                  <input id="sb-key" class="form-control" type="password" placeholder="eyJhbGciOi..." />
-                </div>
-                <div class="btn-row">
-                  <button type="submit" class="btn btn-primary btn-sm">
-                    <i data-lucide="plug-zap" style="width:15px;height:15px;"></i> Save & Connect Realtime
-                  </button>
-                  <button type="button" class="btn btn-outline btn-sm" onclick="manualCloudSync()">
-                    <i data-lucide="refresh-cw" style="width:15px;height:15px;"></i> Force Sync Now
-                  </button>
-                </div>
-              </form>
+              <div style="padding:12px 14px;border-radius:12px;background:rgba(22,163,74,0.10);border:1px solid rgba(22,163,74,0.32);font-size:12.5px;color:var(--text-secondary);margin-bottom:14px;">
+                <strong style="color:#15803d;">Server-Side Proxy Active (`/api/db`)</strong><br/>
+                Supabase URL &amp; API Key are locked inside Vercel Environment Variables. They are completely invisible in Browser Console, Network Tab, and Page Source.
+              </div>
+              <div class="btn-row">
+                <button type="button" class="btn btn-primary btn-sm" onclick="manualCloudSync()">
+                  <i data-lucide="refresh-cw" style="width:15px;height:15px;"></i> Test &amp; Force Sync Now
+                </button>
+              </div>
 
               <hr style="border:none;border-top:1px solid var(--glass-border);margin:18px 0;" />
 
@@ -3581,10 +3571,7 @@
        ========================================================================= */
     // Optional: Paste your Supabase Project URL & Anon Key here once so every
     // volunteer, lab, doctor & public device connects automatically on open.
-    const DEFAULT_SUPABASE_CONFIG = {
-      url: '',
-      key: ''
-    };
+    
 
     // Preserved v30 keys so existing local camp data is never lost on upgrade
     const STORAGE_KEYS = {
@@ -3849,9 +3836,9 @@
       bloodRequests: [],
       medicines: [],
       syncQueue: [],
-      sbConfig: { ...DEFAULT_SUPABASE_CONFIG },
-      supabase: null,
-      realtimeChannel: null,
+      cloudPollTimer: null,
+      isCloudConnected: false,
+      cloudMedicineCount: null,
       isCloudConnected: false,
 
       activeView: 'public',
@@ -4029,11 +4016,33 @@
       setTimeout(() => el.remove(), 3800);
     }
 
-    /* =========================================================================
-       6. LOCAL PERSISTENCE + 6-TABLE SUPABASE REALTIME & OFFLINE SYNC ENGINE
+/* =========================================================================
+       6. LOCAL PERSISTENCE + SECURE VERCEL PROXY (/api/db) & OFFLINE SYNC ENGINE
+       Zero Supabase URL or API Key exists anywhere in browser code or storage
        ========================================================================= */
+    const CLOUD_PROXY_ENDPOINT = '/api/db';
+
+    function canUseCloudProxy() {
+      return navigator.onLine && window.location.protocol !== 'file:';
+    }
+
+    async function cloudApi(payload) {
+      if (!canUseCloudProxy()) throw new Error('Offline or local file mode');
+      const res = await fetch(CLOUD_PROXY_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(json.error || `HTTP ${res.status}`);
+      return json;
+    }
+
     function loadLocalState() {
       try {
+        // Purge any legacy client-side Supabase keys from old builds
+        localStorage.removeItem('jibansathi_v30_sb_config');
+
         const s = JSON.parse(localStorage.getItem(STORAGE_KEYS.SETTINGS) || 'null');
         if (s) state.settings = { ...DEFAULT_SETTINGS, ...s };
 
@@ -4056,36 +4065,11 @@
         state.medicines = Array.isArray(savedMeds) && savedMeds.length > 0 ? savedMeds : [...SEED_MEDICINES];
 
         state.syncQueue = JSON.parse(localStorage.getItem(STORAGE_KEYS.SYNC_QUEUE) || '[]');
-
-        const storedSb = JSON.parse(localStorage.getItem(STORAGE_KEYS.SB_CONFIG) || 'null');
-        state.sbConfig = (storedSb && storedSb.url && storedSb.key)
-          ? storedSb
-          : { ...DEFAULT_SUPABASE_CONFIG };
       } catch (e) {
         console.warn('Local state fallback:', e);
         state.users = [...DEFAULT_USERS];
         state.medicines = [...SEED_MEDICINES];
       }
-    }
-
-    function persistLocalState() {
-      try {
-        localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(state.settings));
-        localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(state.users));
-        localStorage.setItem(STORAGE_KEYS.PATIENTS, JSON.stringify(state.patients));
-        localStorage.setItem(STORAGE_KEYS.CALLBACKS, JSON.stringify(state.callbacks));
-        localStorage.setItem(STORAGE_KEYS.BLOOD_REQS, JSON.stringify(state.bloodRequests));
-        localStorage.setItem(STORAGE_KEYS.MEDICINES, JSON.stringify(state.medicines));
-        localStorage.setItem(STORAGE_KEYS.SYNC_QUEUE, JSON.stringify(state.syncQueue));
-        if (state.currentUser) {
-          localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(state.currentUser));
-        } else {
-          localStorage.removeItem(STORAGE_KEYS.SESSION);
-        }
-      } catch (e) {
-        showToast('Device storage nearly full — export a JSON backup in Admin.', 'warn');
-      }
-      updateSyncStatusUI();
     }
 
     function updateSyncStatusUI() {
@@ -4107,54 +4091,45 @@
         txt.textContent = 'Offline Queue';
       } else if (state.isCloudConnected) {
         dot.className = 'sync-dot';
-        txt.textContent = 'Supabase Live';
-      } else if (state.sbConfig.url && state.sbConfig.key) {
-        dot.className = 'sync-dot offline';
-        txt.textContent = 'Connecting...';
+        txt.textContent = 'Cloud Secure';
       } else {
-        dot.className = 'sync-dot';
+        dot.className = 'sync-dot offline';
         txt.textContent = 'Local Ready';
       }
     }
 
     async function enqueueAndSync(table, op, record) {
       persistLocalState();
-      if (!state.supabase || !navigator.onLine) {
-        if (state.sbConfig.url && state.sbConfig.key) {
-          state.syncQueue.push({ id: uid('sq'), table, op, record, ts: Date.now() });
-          persistLocalState();
-        }
+      if (!canUseCloudProxy()) {
+        state.syncQueue.push({ id: uid('sq'), table, op, record, ts: Date.now() });
+        persistLocalState();
         return;
       }
 
       try {
         if (op === 'delete') {
-          const { error } = await state.supabase.from(table).delete().eq('id', record.id);
-          if (error) throw error;
+          await cloudApi({ table, action: 'delete', id: record.id });
         } else {
-          const { error } = await state.supabase.from(table).upsert(record, { onConflict: 'id' });
-          if (error) throw error;
+          await cloudApi({ table, action: 'upsert', record });
         }
       } catch (err) {
-        console.warn(`Supabase push deferred (${table}):`, err);
+        console.warn(`Cloud push deferred (${table}):`, err.message);
         state.syncQueue.push({ id: uid('sq'), table, op, record, ts: Date.now() });
         persistLocalState();
       }
     }
 
     async function flushOfflineSyncQueue() {
-      if (!state.supabase || !navigator.onLine || state.syncQueue.length === 0) return;
+      if (!canUseCloudProxy() || state.syncQueue.length === 0) return;
       const remaining = [];
       for (const item of state.syncQueue) {
         try {
           if (item.op === 'delete') {
-            const { error } = await state.supabase.from(item.table).delete().eq('id', item.record.id);
-            if (error) throw error;
+            await cloudApi({ table: item.table, action: 'delete', id: item.record.id });
           } else {
-            const { error } = await state.supabase.from(item.table).upsert(item.record, { onConflict: 'id' });
-            if (error) throw error;
+            await cloudApi({ table: item.table, action: 'upsert', record: item.record });
           }
-        } catch (e) {
+        } catch {
           remaining.push(item);
         }
       }
@@ -4163,18 +4138,20 @@
     }
 
     async function pullAllCloudTables() {
-      if (!state.supabase || !navigator.onLine) return;
+      if (!canUseCloudProxy()) return;
       try {
         const [setRes, usrRes, ptRes, cbRes, brRes, medRes] = await Promise.all([
-          state.supabase.from('camp_settings').select('*').eq('id', 'primary').maybeSingle(),
-          state.supabase.from('camp_users').select('*').order('created_at', { ascending: false }),
-          state.supabase.from('camp_patients').select('*').order('updated_at', { ascending: false }),
-          state.supabase.from('camp_callbacks').select('*').order('created_at', { ascending: false }),
-          state.supabase.from('camp_blood_requests').select('*').order('created_at', { ascending: false }),
-          state.supabase.from('camp_medicines').select('*').order('brand', { ascending: true })
+          cloudApi({ table: 'camp_settings', action: 'select', filters: { id: 'eq.primary' } }),
+          cloudApi({ table: 'camp_users', action: 'select', order: 'created_at.desc' }),
+          cloudApi({ table: 'camp_patients', action: 'select', order: 'updated_at.desc' }),
+          cloudApi({ table: 'camp_callbacks', action: 'select', order: 'created_at.desc' }),
+          cloudApi({ table: 'camp_blood_requests', action: 'select', order: 'created_at.desc' }),
+          cloudApi({ table: 'camp_medicines', action: 'select', order: 'brand.asc' })
         ]);
 
-        if (setRes.data) state.settings = { ...DEFAULT_SETTINGS, ...setRes.data };
+        if (Array.isArray(setRes.data) && setRes.data[0]) {
+          state.settings = { ...DEFAULT_SETTINGS, ...setRes.data[0] };
+        }
 
         if (Array.isArray(usrRes.data) && usrRes.data.length > 0) {
           const cleanCloudUsers = usrRes.data.filter(u => u.role !== 'volunteer');
@@ -4186,12 +4163,10 @@
           state.users = cleanCloudUsers;
           if (state.currentUser) {
             const freshUser = state.users.find(u => u.id === state.currentUser.id || u.login_id === state.currentUser.login_id);
-            if (freshUser && freshUser.status === 'approved') {
-              state.currentUser = freshUser;
-            }
+            if (freshUser && freshUser.status === 'approved') state.currentUser = freshUser;
           }
         } else if (Array.isArray(usrRes.data) && usrRes.data.length === 0) {
-          await state.supabase.from('camp_users').upsert(DEFAULT_USERS, { onConflict: 'id' });
+          await cloudApi({ table: 'camp_users', action: 'upsert', record: DEFAULT_USERS });
         }
 
         if (Array.isArray(ptRes.data)) state.patients = ptRes.data;
@@ -4200,75 +4175,51 @@
 
         if (Array.isArray(medRes.data) && medRes.data.length > 0) {
           state.medicines = medRes.data;
+          if (typeof medRes.count === 'number') state.cloudMedicineCount = medRes.count;
         } else if (Array.isArray(medRes.data) && medRes.data.length === 0) {
-          await state.supabase.from('camp_medicines').upsert(SEED_MEDICINES, { onConflict: 'id' });
+          await cloudApi({ table: 'camp_medicines', action: 'upsert', record: SEED_MEDICINES });
         }
 
         state.isCloudConnected = true;
         persistLocalState();
         refreshAllUI();
       } catch (err) {
-        console.warn('Supabase pull warning:', err);
+        console.warn('Cloud proxy pull warning:', err.message);
         state.isCloudConnected = false;
         updateSyncStatusUI();
       }
     }
 
     function initSupabaseRealtime() {
-      if (!state.sbConfig.url || !state.sbConfig.key || !window.supabase) {
+      if (!canUseCloudProxy()) {
         state.isCloudConnected = false;
         updateSyncStatusUI();
         return;
       }
-      try {
-        if (state.realtimeChannel && state.supabase) {
-          state.supabase.removeChannel(state.realtimeChannel);
+      flushOfflineSyncQueue().then(pullAllCloudTables);
+      clearInterval(state.cloudPollTimer);
+      // Smart background sync every 12s while tab is active (keeps all camp devices live)
+      state.cloudPollTimer = setInterval(() => {
+        if (!document.hidden && canUseCloudProxy()) {
+          flushOfflineSyncQueue().then(pullAllCloudTables);
         }
-        state.supabase = window.supabase.createClient(state.sbConfig.url, state.sbConfig.key);
-        const tables = ['camp_users', 'camp_settings', 'camp_patients', 'camp_callbacks', 'camp_blood_requests', 'camp_medicines'];
-        const ch = state.supabase.channel('jibansathi-v3-realtime');
-        tables.forEach(tbl => {
-          ch.on('postgres_changes', { event: '*', schema: 'public', table: tbl }, () => {
-            pullAllCloudTables();
-          });
-        });
-        ch.subscribe(status => {
-          state.isCloudConnected = status === 'SUBSCRIBED';
-          updateSyncStatusUI();
-        });
-        state.realtimeChannel = ch;
-        flushOfflineSyncQueue().then(pullAllCloudTables);
-      } catch (err) {
-        console.warn('Supabase init error:', err);
-        state.isCloudConnected = false;
-        updateSyncStatusUI();
-      }
+      }, 12000);
     }
 
     async function manualCloudSync() {
-      if (!state.sbConfig.url || !state.sbConfig.key) {
-        showToast('Supabase not configured yet — login as ADMIN01 and paste URL & Key in Cloud tab.', 'info');
+      if (!canUseCloudProxy()) {
+        showToast('Offline or opened locally — deploy on Vercel to enable secure cloud sync.', 'warn');
         return;
       }
-      if (!navigator.onLine) {
-        showToast('Offline mode active — queued items will sync automatically when online.', 'warn');
-        return;
-      }
-      showOrbital('Syncing All 6 Supabase Tables...', 'Users, Patients, Medicines & Requests');
+      showOrbital('Syncing Secure Cloud...', 'Fetching latest camp records via server proxy');
       await flushOfflineSyncQueue();
       await pullAllCloudTables();
-      finishOrbitalSuccess('Supabase Synced!', 'Live across all camp devices');
-    }
-
-    function saveSupabaseConfig(e) {
-      e.preventDefault();
-      const url = document.getElementById('sb-url').value.trim();
-      const key = document.getElementById('sb-key').value.trim();
-      state.sbConfig = { url, key };
-      localStorage.setItem(STORAGE_KEYS.SB_CONFIG, JSON.stringify(state.sbConfig));
-      showOrbital('Connecting Supabase Realtime...', 'Linking 6 tables + live channels');
-      initSupabaseRealtime();
-      setTimeout(() => finishOrbitalSuccess('Supabase Connected!', 'Multi-device Realtime Sync active'), 950);
+      if (state.isCloudConnected) {
+        finishOrbitalSuccess('Cloud Synced!', 'Live & protected via server proxy');
+      } else {
+        hideOrbital();
+        showToast('Could not reach /api/db — check Vercel Environment Variables.', 'error');
+      }
     }
 
     function copySafeSqlSchema() {
@@ -4279,15 +4230,15 @@
 
     window.addEventListener('online', () => {
       updateSyncStatusUI();
-      if (state.supabase) {
-        showToast('Internet restored! Auto-syncing offline camp queue...', 'success');
-        flushOfflineSyncQueue().then(pullAllCloudTables);
-      }
+      showToast('Internet restored! Auto-syncing offline camp queue...', 'success');
+      flushOfflineSyncQueue().then(pullAllCloudTables);
     });
     window.addEventListener('offline', () => {
       updateSyncStatusUI();
       showToast('Offline — all entries safely queued locally.', 'warn');
     });
+    
+   
     /* =========================================================================
        7. THEME, MODALS, NULL-SAFE BRANDING & UNIFIED PORTAL AUTO-ROUTING ENGINE
        ========================================================================= */
@@ -4445,13 +4396,14 @@
 
       let matched = null;
       try {
-        if (state.supabase && navigator.onLine) {
-          const { data, error } = await state.supabase
-            .from('camp_users')
-            .select('*')
-            .ilike('login_id', rawId)
-            .maybeSingle();
-          if (!error && data) {
+        if (canUseCloudProxy()) {
+          const res = await cloudApi({
+            table: 'camp_users',
+            action: 'select',
+            filters: { login_id: `ilike.${rawId}` }
+          });
+          const data = Array.isArray(res.data) ? res.data[0] : null;
+          if (data) {
             matched = data;
             const idx = state.users.findIndex(u => u.id === data.id);
             if (idx >= 0) state.users[idx] = data;
@@ -4459,8 +4411,8 @@
           }
         }
       } catch (err) {
-        console.warn('Live user query fallback to local:', err);
-      }
+        console.warn('Live user query fallback to local:', err.message);
+      } 
 
       if (!matched) {
         matched = state.users.find(u => String(u.login_id || '').toUpperCase() === rawId) || null;
@@ -4827,14 +4779,14 @@
 
       let match = null;
       try {
-        if (state.supabase && navigator.onLine) {
-          const { data, error } = await state.supabase
-            .from('camp_patients')
-            .select('*')
-            .ilike('patient_id', pid)
-            .eq('mobile', mob)
-            .maybeSingle();
-          if (!error && data) {
+        if (canUseCloudProxy()) {
+          const res = await cloudApi({
+            table: 'camp_patients',
+            action: 'select',
+            filters: { patient_id: `ilike.${pid}`, mobile: `eq.${mob}` }
+          });
+          const data = Array.isArray(res.data) ? res.data[0] : null;
+          if (data) {
             match = data;
             const idx = state.patients.findIndex(x => x.id === data.id);
             if (idx >= 0) state.patients[idx] = data;
@@ -4842,9 +4794,8 @@
           }
         }
       } catch (err) {
-        console.warn('Public cloud lookup fallback:', err);
+        console.warn('Public cloud lookup fallback:', err.message);
       }
-
       if (!match) {
         match = state.patients.find(p =>
           String(p.patient_id || '').toUpperCase() === pid &&
