@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0d9488" />
+  <meta name="theme-color" ontent="#ea580c" />
   <title>JibanSathi Care Drive v3.0 — EaseLifeConnect × Indian Workers</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23ea580c'/%3E%3Crect x='26' y='14' width='12' height='36' rx='3' fill='%23ffffff'/%3E%3Crect x='14' y='26' width='36' height='12' rx='3' fill='%23ffffff'/%3E%3C/svg%3E" />
 
@@ -1527,7 +1527,7 @@
           <button type="button" id="portal-access-btn" class="portal-access-btn" onclick="handlePortalIconClick()" title="Login with ID & Password or Register as Doctor">
             <span class="portal-pulse-ring"></span>
             <i id="portal-btn-icon" data-lucide="shield-user" style="width:18px;height:18px;"></i>
-            <span id="portal-btn-label"></span>
+            <span id="portal-btn-label">Portal Access</span>
           </button>
 
           <button type="button" id="header-logout-btn" class="icon-btn hidden" onclick="logoutCurrentUser()" title="Logout Current Session" style="color:var(--crimson-600);border-color:rgba(220,38,38,0.34);">
@@ -2723,7 +2723,7 @@
 
                 <div style="padding:14px;border-radius:15px;background:var(--surface-subtle);border:1.5px solid var(--glass-border);margin-bottom:14px;">
                   <div style="font-size:12px;font-weight:800;text-transform:uppercase;color:var(--teal-600);margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;">
-                    <span>Step 1 · Select Medicine from Supabase Master DB (100+ Indian Medicines)</span>
+                    <span>Step 1 · Select Medicine from Master DB (<strong id="doc-med-count-live">0</strong> Medicines Available)</span>
                     <span id="rx-edit-mode-badge" class="badge badge-yellow hidden">Editing Item</span>
                   </div>
 
@@ -3055,7 +3055,7 @@
               </div>
               <div class="form-group">
                 <label class="form-label" for="usr-login-id">Login ID / Code *</label>
-                <input id="usr-login-id" class="form-control" type="text" required placeholder="e.g., VOL02, LAB02, DR-ROY" style="text-transform:uppercase;font-family:var(--font-mono);" />
+                <input id="usr-login-id" class="form-control" type="text" required placeholder=" " style="text-transform:uppercase;font-family:var(--font-mono);" />
               </div>
               <div class="form-group">
                 <label class="form-label" for="usr-password">Password *</label>
@@ -3423,12 +3423,9 @@
                   Supabase PostgreSQL + Realtime Config
                 </h3>
               </div>
-              <p style="margin:0 0 12px;font-size:12.5px;color:var(--text-muted);">
-                Tip: You can also hardcode your Project URL &amp; Anon Key inside <code>DEFAULT_SUPABASE_CONFIG</code> in Part 4 so every volunteer, lab &amp; doctor device connects automatically on open.
-              </p>
-              <div style="padding:12px 14px;border-radius:12px;background:rgba(22,163,74,0.10);border:1px solid rgba(22,163,74,0.32);font-size:12.5px;color:var(--text-secondary);margin-bottom:14px;">
-                <strong style="color:#15803d;">Server-Side Proxy Active (`/api/db`)</strong><br/>
-                Supabase URL &amp; API Key are locked inside Vercel Environment Variables. They are completely invisible in Browser Console, Network Tab, and Page Source.
+             <div style="padding:12px 14px;border-radius:12px;background:rgba(22,163,74,0.10);border:1px solid rgba(22,163,74,0.32);font-size:12.5px;color:var(--text-secondary);margin-bottom:14px;">
+                <strong style="color:#15803d;">Server-Side Proxy Active (<code style="font-family:var(--font-mono);font-size:12px;">/api/db</code>)</strong><br/>
+                Supabase URL &amp; API Key stay server-side in Vercel Environment Variables and are not exposed in the Browser Console, Network Tab, or Page Source.
               </div>
               <div class="btn-row">
                 <button type="button" class="btn btn-primary btn-sm" onclick="manualCloudSync()">
@@ -3471,7 +3468,9 @@
           </div>
         </div>
       </section>
-      <footer class="civic-footer">
+      
+    </main>
+    <footer class="civic-footer">
       <div class="civic-footer-inner">
         <div>
           <strong style="color:var(--text-primary);">JibanSathi Care Drive</strong> · Organized by <strong>EaseLifeConnect × Indian Workers</strong>
@@ -3480,11 +3479,10 @@
         <div style="display:flex;align-items:center;gap:12px;font-weight:700;">
           <span>Emergency: <a href="tel:108" style="color:#dc2626;">108 / 112</a></span>
           <span>·</span>
-          <span style="color:#c2410c;">Supabase Realtime Sync</span>
+          <span style="color:#c2410c;">Cloud Secure Sync</span>
         </div>
       </div>
     </footer>
-    </main>
   </div>
 
 <!-- =========================================================================
@@ -3583,7 +3581,7 @@
 
     const DEFAULT_SETTINGS = {
       id: 'primary',
-      camp_title: 'JibanSathi Care Drive ',
+      camp_title: 'JibanSathi Care Drive',
       org_names: 'EaseLifeConnect × Indian Workers',
       venue: 'Gram Panchayat Health Centre, West Bengal',
       camp_date: new Date().toISOString().slice(0, 10),
@@ -3761,7 +3759,7 @@
       cloudPollTimer: null,
       isCloudConnected: false,
       cloudMedicineCount: null,
-      isCloudConnected: false,
+      lastCloudError: '',
 
       activeView: 'public',
       activeVolTab: 'reg',
@@ -3948,16 +3946,23 @@
       return navigator.onLine && window.location.protocol !== 'file:';
     }
 
-    async function cloudApi(payload) {
+    async function cloudApi(payload, timeoutMs = 8000) {
       if (!canUseCloudProxy()) throw new Error('Offline or local file mode');
-      const res = await fetch(CLOUD_PROXY_ENDPOINT, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      });
-      const json = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(json.error || `HTTP ${res.status}`);
-      return json;
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const res = await fetch(CLOUD_PROXY_ENDPOINT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+          signal: controller.signal
+        });
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(json.error || `HTTP ${res.status}`);
+        return json;
+      } finally {
+        clearTimeout(timer);
+      }
     }
 
     function loadLocalState() {
@@ -3969,12 +3974,9 @@
         if (s) state.settings = { ...DEFAULT_SETTINGS, ...s };
 
         const savedUsers = JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS) || 'null');
-        state.users = Array.isArray(savedUsers) && savedUsers.length > 0
-          ? savedUsers.filter(u => u.role !== 'volunteer')
-          : [...DEFAULT_USERS];
-        DEFAULT_USERS.forEach(def => {
-          if (!state.users.some(u => u.login_id === def.login_id)) state.users.push(def);
-        });
+        state.users = Array.isArray(savedUsers)
+          ? savedUsers.filter(u => u && u.role !== 'volunteer')
+          : [];
 
         const savedSession = JSON.parse(localStorage.getItem(STORAGE_KEYS.SESSION) || 'null');
         if (savedSession && savedSession.login_id) state.currentUser = savedSession;
@@ -3989,7 +3991,7 @@
         state.syncQueue = JSON.parse(localStorage.getItem(STORAGE_KEYS.SYNC_QUEUE) || '[]');
       } catch (e) {
         console.warn('Local state fallback:', e);
-        state.users = [...DEFAULT_USERS];
+        state.users = [];
         state.medicines = [...SEED_MEDICINES];
       }
     }
@@ -4094,20 +4096,12 @@
           state.settings = { ...DEFAULT_SETTINGS, ...setRes.data[0] };
         }
 
-        if (Array.isArray(usrRes.data) && usrRes.data.length > 0) {
-          const cleanCloudUsers = usrRes.data.filter(u => u.role !== 'volunteer');
-          DEFAULT_USERS.forEach(def => {
-            if (!cleanCloudUsers.some(u => String(u.login_id).toUpperCase() === def.login_id)) {
-              cleanCloudUsers.push(def);
-            }
-          });
-          state.users = cleanCloudUsers;
+        if (Array.isArray(usrRes.data)) {
+          state.users = usrRes.data.filter(u => u && u.role !== 'volunteer');
           if (state.currentUser) {
             const freshUser = state.users.find(u => u.id === state.currentUser.id || u.login_id === state.currentUser.login_id);
             if (freshUser && freshUser.status === 'approved') state.currentUser = freshUser;
           }
-        } else if (Array.isArray(usrRes.data) && usrRes.data.length === 0) {
-          await cloudApi({ table: 'camp_users', action: 'upsert', record: DEFAULT_USERS });
         }
 
         if (Array.isArray(ptRes.data)) state.patients = ptRes.data;
@@ -4126,6 +4120,7 @@
         refreshAllUI();
       } catch (err) {
         console.warn('Cloud proxy pull warning:', err.message);
+        state.lastCloudError = err.message || 'Unknown error';
         state.isCloudConnected = false;
         updateSyncStatusUI();
       }
@@ -4159,12 +4154,19 @@
         finishOrbitalSuccess('Cloud Synced!', 'Live & protected via server proxy');
       } else {
         hideOrbital();
-        showToast('Could not reach /api/db — check Vercel Environment Variables.', 'error');
+        showToast('Cloud sync failed: ' + (state.lastCloudError || 'Check /api/db & Vercel Env Vars.'), 'error');
       }
     }
 
     function copySafeSqlSchema() {
-      navigator.clipboard.writeText(SAFE_SQL_SCHEMA)
+      const sqlText = typeof SAFE_SQL_SCHEMA === 'string'
+        ? SAFE_SQL_SCHEMA
+        : document.getElementById('sql-schema-box')?.textContent || '';
+      if (!sqlText || sqlText.startsWith('-- Schema managed')) {
+        showToast('SQL schema is kept private in Supabase SQL Editor.', 'info');
+        return;
+      }
+      navigator.clipboard.writeText(sqlText)
         .then(() => showToast('6-Table Idempotent Safe SQL copied!', 'success'))
         .catch(() => showToast('Select & copy the SQL block manually.', 'warn'));
     }
@@ -4333,68 +4335,92 @@
       const errBox = document.getElementById('auth-login-error');
       errBox?.classList.add('hidden');
 
-      showOrbital('Verifying Credentials...', `Authenticating ${rawId} on Supabase`);
+      showOrbital('Verifying Credentials...', `Authenticating ${rawId}...`);
 
-      let matched = null;
       try {
-        if (canUseCloudProxy()) {
-          const res = await cloudApi({
-            table: 'camp_users',
-            action: 'select',
-            filters: { login_id: `ilike.${rawId}` }
-          });
-          const data = Array.isArray(res.data) ? res.data[0] : null;
-          if (data) {
-            matched = data;
-            const idx = state.users.findIndex(u => u.id === data.id);
-            if (idx >= 0) state.users[idx] = data;
-            else state.users.unshift(data);
+        let matched = null;
+        let cloudFailed = false;
+        let cloudErrMsg = '';
+
+        try {
+          if (canUseCloudProxy()) {
+            const res = await cloudApi({
+              table: 'camp_users',
+              action: 'select',
+              filters: { login_id: `ilike.${rawId}` }
+            });
+            const data = Array.isArray(res.data) ? res.data[0] : null;
+            if (data) {
+              matched = data;
+              const idx = state.users.findIndex(u => u && u.id === data.id);
+              if (idx >= 0) state.users[idx] = data;
+              else state.users.unshift(data);
+            }
           }
+        } catch (err) {
+          cloudFailed = true;
+          cloudErrMsg = err.message || 'Server error';
+          console.warn('Live user query fallback to local:', cloudErrMsg);
         }
+
+        if (!matched) {
+          matched = state.users.find(u => u && String(u.login_id || '').toUpperCase() === rawId) || null;
+        }
+
+        if (!matched) {
+          hideOrbital();
+          if (errBox) {
+            errBox.textContent = cloudFailed
+              ? `Database connection failed (${cloudErrMsg}). Please try again.`
+              : 'Invalid Login ID or Password. Please check with the Camp Admin.';
+            errBox.classList.remove('hidden');
+          }
+          return;
+        }
+
+        if (String(matched.password) !== rawPass) {
+          hideOrbital();
+          if (errBox) {
+            errBox.textContent = 'Invalid Login ID or Password. Please check with the Camp Admin.';
+            errBox.classList.remove('hidden');
+          }
+          return;
+        }
+
+        if (matched.status === 'pending') {
+          hideOrbital();
+          if (errBox) {
+            errBox.textContent = 'Your Doctor Registration is still PENDING Admin approval. Please wait for confirmation.';
+            errBox.classList.remove('hidden');
+          }
+          return;
+        }
+
+        if (matched.status === 'disabled') {
+          hideOrbital();
+          if (errBox) {
+            errBox.textContent = 'This account has been disabled by the Camp Administrator.';
+            errBox.classList.remove('hidden');
+          }
+          return;
+        }
+
+        state.currentUser = matched;
+        persistLocalState();
+        syncSessionUI();
+        document.getElementById('unified-login-form')?.reset();
+        closeModal('modal-portal-auth');
+
+        const meta = getRoleMeta(matched.role);
+        finishOrbitalSuccess(`Welcome, ${matched.full_name}!`, `Auto-routing to ${meta.label} Workspace...`, 860);
+        setTimeout(() => switchView(meta.panel), 320);
       } catch (err) {
-        console.warn('Live user query fallback to local:', err.message);
-      } 
-
-      if (!matched) {
-        matched = state.users.find(u => String(u.login_id || '').toUpperCase() === rawId) || null;
-      }
-
-      if (!matched || String(matched.password) !== rawPass) {
         hideOrbital();
         if (errBox) {
-          errBox.textContent = 'Invalid Login ID or Password. Please check with the Camp Admin.';
+          errBox.textContent = 'Login error: ' + (err.message || 'Please try again.');
           errBox.classList.remove('hidden');
         }
-        return;
       }
-
-      if (matched.status === 'pending') {
-        hideOrbital();
-        if (errBox) {
-          errBox.textContent = 'Your Doctor Registration is still PENDING Admin approval. Please wait for confirmation.';
-          errBox.classList.remove('hidden');
-        }
-        return;
-      }
-
-      if (matched.status === 'disabled') {
-        hideOrbital();
-        if (errBox) {
-          errBox.textContent = 'This account has been disabled by the Camp Administrator.';
-          errBox.classList.remove('hidden');
-        }
-        return;
-      }
-
-      state.currentUser = matched;
-      persistLocalState();
-      syncSessionUI();
-      document.getElementById('unified-login-form')?.reset();
-      closeModal('modal-portal-auth');
-
-      const meta = getRoleMeta(matched.role);
-      finishOrbitalSuccess(`Welcome, ${matched.full_name}!`, `Auto-routing to ${meta.label} Workspace...`, 860);
-      setTimeout(() => switchView(meta.panel), 320);
     }
 
     /* Doctor Self-Registration — Saves to Supabase camp_users as Pending for Admin Approval */
@@ -4514,11 +4540,12 @@
       if (tab === 'donors') { renderAdminDonorMatcher(); renderAdminBloodRequests(); }
       if (tab === 'callbacks') renderAdminCallbacks();
       if (tab === 'cloud') {
-        const sbUrl = document.getElementById('sb-url');
-        const sbKey = document.getElementById('sb-key');
-        if (sbUrl) sbUrl.value = state.sbConfig.url || '';
-        if (sbKey) sbKey.value = state.sbConfig.key || '';
-        setElText('sql-schema-box', SAFE_SQL_SCHEMA);
+        setElText(
+          'sql-schema-box',
+          typeof SAFE_SQL_SCHEMA === 'string'
+            ? SAFE_SQL_SCHEMA
+            : '-- Schema managed directly inside Supabase SQL Editor (6 tables: camp_users, camp_settings, camp_patients, camp_callbacks, camp_blood_requests, camp_medicines).'
+        );
       }
       if (window.lucide) lucide.createIcons();
     }
@@ -6068,6 +6095,7 @@
           if (prev) el.value = prev;
         }
       });
+      updateMedicineCountUI();
     }
 
     function setDoctorFilter(filter, btn) {
@@ -6455,11 +6483,12 @@
       renderAdminDonorMatcher();
       renderAdminBloodRequests();
       renderAdminCallbacks();
-      setElText('sql-schema-box', SAFE_SQL_SCHEMA);
-      const sbUrl = document.getElementById('sb-url');
-      const sbKey = document.getElementById('sb-key');
-      if (sbUrl) sbUrl.value = state.sbConfig.url || '';
-      if (sbKey) sbKey.value = state.sbConfig.key || '';
+      setElText(
+        'sql-schema-box',
+        typeof SAFE_SQL_SCHEMA === 'string'
+          ? SAFE_SQL_SCHEMA
+          : '-- Schema managed directly inside Supabase SQL Editor (6 tables: camp_users, camp_settings, camp_patients, camp_callbacks, camp_blood_requests, camp_medicines).'
+      );
     }
 
     function renderAdminUsersPanel() {
@@ -6796,7 +6825,7 @@
         if (!q) return true;
         return (m.brand || '').toLowerCase().includes(q) || (m.salt || '').toLowerCase().includes(q) || (m.category || '').toLowerCase().includes(q);
       });
-      setElText('admin-med-count', `${state.medicines.length} Medicines`);
+      updateMedicineCountUI();
       const tbody = document.getElementById('admin-med-tbody');
       if (tbody) {
         tbody.innerHTML = list.map(m => `
@@ -6835,6 +6864,7 @@
         if (i >= 0) state.medicines[i] = med;
       } else {
         state.medicines.unshift(med);
+        if (typeof state.cloudMedicineCount === 'number') state.cloudMedicineCount++;
       }
       showOrbital('Saving Medicine...', med.brand);
       await enqueueAndSync('camp_medicines', 'upsert', med);
@@ -6869,6 +6899,7 @@
     async function deleteMasterMedicine(id) {
       if (!confirm('Delete this medicine from Supabase Master DB?')) return;
       state.medicines = state.medicines.filter(m => m.id !== id);
+      if (typeof state.cloudMedicineCount === 'number' && state.cloudMedicineCount > 0) state.cloudMedicineCount--;
       await enqueueAndSync('camp_medicines', 'delete', { id });
       populateCategoryFilters();
       renderAdminMedicinesTable();
@@ -7289,6 +7320,13 @@
           <div style="padding:5px 7px;font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(ph.title)}</div>
         </div>`).join('');
     }
+    
+    function updateMedicineCountUI() {
+      const total = Math.max(state.medicines.length, state.cloudMedicineCount || 0);
+      setElText('fp-stat-medicines', total.toLocaleString('en-IN'));
+      setElText('doc-med-count-live', total.toLocaleString('en-IN'));
+      setElText('admin-med-count', `${total.toLocaleString('en-IN')} Medicines`);
+    }
 
     function renderFrontPageShowcase() {
       const s = state.settings;
@@ -7301,6 +7339,7 @@
       setElText('fp-stat-rx', rxCount);
       setElText('fp-stat-donors', donorCount);
       setElText('fp-stat-villages', villagesCount);
+      updateMedicineCountUI();
 
       // 1. Live Horizontal Marquee Items (Duplicated for seamless loop)
       const marqueeItems = [
