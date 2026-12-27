@@ -1627,7 +1627,7 @@
                 Community Rural Healthcare · Non-Govt Initiative
               </div>
               <h2 class="hero-headline">
-                Susto Gram, Surokkhito Poribar — <span>Digital Health &amp; Tele-Rx</span>
+                Sustho Gram, Surokkhito Poribar — <span>Digital Health &amp; Tele-Rx</span>
               </h2>
               <p class="hero-sub">
                 View your camp diagnostic screening, lab-verified blood group, plain-language medicine schedule, audio read-aloud report, and Pocket Health ID card anytime.
@@ -1911,7 +1911,7 @@
                 <div class="fp-service-tile">
                   <span class="title-icon" style="width:34px;height:34px;color:#b45309;"><i data-lucide="package-check" style="width:17px;height:17px;"></i></span>
                   <h4>Free Medicines &amp; Referral</h4>
-                  <p>Essential medicines packed with exact day-count quantities plus urgent BPHC / Hospital referral slips.</p>
+                  <p>Essential medicines packed (Not-Available Now) with exact day-count quantities plus urgent BPHC / Hospital referral slips.</p>
                 </div>
               </div>
             </div>
@@ -2487,7 +2487,7 @@
             <div class="card-header">
               <h3 class="card-title">
                 <span class="title-icon" style="color:var(--emerald-600);"><i data-lucide="package-check" style="width:18px;height:18px;"></i></span>
-                Medicine Dispensing Queue
+                Medicine Dispensing Queue (Not-Available)
               </h3>
               <select id="c4-filter" class="form-control" style="width:auto;padding:5px 9px;font-size:12.5px;" onchange="renderCounter4Queue()">
                 <option value="pending">Pending Pack</option>
@@ -3189,7 +3189,7 @@
               </div>
               <div class="switch-row">
                 <div>
-                  <strong>Counter 4 — Free Medicine Dispensing Desk</strong>
+                  <strong>Counter 4 — Free Medicine Dispensing Desk(Not-Available Now) </strong>
                   <div style="font-size:12px;color:var(--text-muted);">Enable/disable Counter 4 dispensing tab</div>
                 </div>
                 <label class="switch">
@@ -3827,171 +3827,7 @@
     /* =========================================================================
        3. IDEMPOTENT 6-TABLE SAFE SQL SCHEMA (WITH camp_users & SCHEMA GRANTS)
        ========================================================================= */
-    const SAFE_SQL_SCHEMA = `-- JibanSathi Care Drive v3.3 — Idempotent 6-Table Safe SQL Schema
--- Safe to run multiple times: creates only missing tables, columns, grants & Realtime links.
 
-CREATE TABLE IF NOT EXISTS public.camp_users (
-  id TEXT PRIMARY KEY,
-  login_id TEXT UNIQUE NOT NULL,
-  password TEXT NOT NULL,
-  role TEXT NOT NULL CHECK (role IN ('admin','doctor','registrar','vitals','lab')),
-  full_name TEXT NOT NULL,
-  qualification TEXT DEFAULT '',
-  specialization TEXT DEFAULT '',
-  nmc_reg TEXT DEFAULT '',
-  phone TEXT DEFAULT '',
-  status TEXT DEFAULT 'approved' CHECK (status IN ('approved','pending','disabled')),
-  created_at TIMESTAMPTZ DEFAULT NOW(),
-  updated_at TIMESTAMPTZ DEFAULT NOW()
-);
-
-CREATE TABLE IF NOT EXISTS public.camp_settings (
-  id TEXT PRIMARY KEY DEFAULT 'primary',
-  camp_title TEXT,
-  org_names TEXT,
-  venue TEXT,
-  camp_date TEXT,
-  next_followup_date TEXT,
-  coordinator_phone TEXT,
-  doctor_name TEXT,
-  doctor_qual TEXT,
-  doctor_reg TEXT,
-  logo1 TEXT,
-  logo2 TEXT,
-  enable_c3 BOOLEAN DEFAULT TRUE,
-  enable_c4 BOOLEAN DEFAULT TRUE,
-  updated_at TIMESTAMPTZ DEFAULT NOW()
-);
-
-CREATE TABLE IF NOT EXISTS public.camp_patients (
-  id TEXT PRIMARY KEY,
-  patient_id TEXT UNIQUE NOT NULL,
-  name TEXT NOT NULL,
-  age INTEGER,
-  gender TEXT,
-  mobile TEXT NOT NULL,
-  village TEXT,
-  priority_tag TEXT DEFAULT 'Normal',
-  visit_count INTEGER DEFAULT 1,
-  blood_group TEXT DEFAULT 'Unknown',
-  blood_status TEXT DEFAULT 'Pending',
-  donor_consent BOOLEAN DEFAULT FALSE,
-  last_donation_date TEXT,
-  symptoms TEXT,
-  allergies TEXT,
-  medical_history TEXT,
-  old_rx_photo TEXT,
-  vitals JSONB DEFAULT '{}'::jsonb,
-  triage_level TEXT DEFAULT 'PENDING',
-  ai_report JSONB DEFAULT '{}'::jsonb,
-  prescription JSONB DEFAULT '{}'::jsonb,
-  dispensed BOOLEAN DEFAULT FALSE,
-  dispensed_at TIMESTAMPTZ,
-  visit_history JSONB DEFAULT '[]'::jsonb,
-  created_at TIMESTAMPTZ DEFAULT NOW(),
-  updated_at TIMESTAMPTZ DEFAULT NOW()
-);
-
-CREATE TABLE IF NOT EXISTS public.camp_callbacks (
-  id TEXT PRIMARY KEY,
-  patient_id TEXT,
-  patient_name TEXT,
-  mobile TEXT,
-  question TEXT,
-  preferred_time TEXT,
-  status TEXT DEFAULT 'Pending',
-  created_at TIMESTAMPTZ DEFAULT NOW()
-);
-
-CREATE TABLE IF NOT EXISTS public.camp_blood_requests (
-  id TEXT PRIMARY KEY,
-  patient_name TEXT,
-  blood_group TEXT,
-  units INTEGER DEFAULT 1,
-  urgency TEXT,
-  hospital TEXT,
-  contact_name TEXT,
-  contact_phone TEXT,
-  status TEXT DEFAULT 'Open',
-  created_at TIMESTAMPTZ DEFAULT NOW()
-);
-
-CREATE TABLE IF NOT EXISTS public.camp_medicines (
-  id TEXT PRIMARY KEY,
-  form TEXT,
-  brand TEXT NOT NULL,
-  strength TEXT,
-  salt TEXT NOT NULL,
-  category TEXT,
-  default_sig TEXT DEFAULT 'BDPC',
-  default_dose TEXT DEFAULT '1 Tab',
-  instructions TEXT,
-  updated_at TIMESTAMPTZ DEFAULT NOW()
-);
-
--- Safe Non-Destructive Upgrades
-ALTER TABLE public.camp_patients ADD COLUMN IF NOT EXISTS visit_count INTEGER DEFAULT 1;
-ALTER TABLE public.camp_patients ADD COLUMN IF NOT EXISTS visit_history JSONB DEFAULT '[]'::jsonb;
-ALTER TABLE public.camp_patients ADD COLUMN IF NOT EXISTS old_rx_photo TEXT;
-ALTER TABLE public.camp_patients ADD COLUMN IF NOT EXISTS dispensed BOOLEAN DEFAULT FALSE;
-ALTER TABLE public.camp_settings ADD COLUMN IF NOT EXISTS logo1 TEXT;
-ALTER TABLE public.camp_settings ADD COLUMN IF NOT EXISTS logo2 TEXT;
-ALTER TABLE public.camp_settings ADD COLUMN IF NOT EXISTS enable_c3 BOOLEAN DEFAULT TRUE;
-ALTER TABLE public.camp_settings ADD COLUMN IF NOT EXISTS enable_c4 BOOLEAN DEFAULT TRUE;
-ALTER TABLE public.camp_settings ADD COLUMN IF NOT EXISTS gallery_photos JSONB DEFAULT '[]'::jsonb;
-
--- Explicit Schema & Table Grants (Prevents "permission denied for table" errors)
-GRANT USAGE ON SCHEMA public TO anon, authenticated;
-GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE
-  public.camp_users,
-  public.camp_settings,
-  public.camp_patients,
-  public.camp_callbacks,
-  public.camp_blood_requests,
-  public.camp_medicines
-TO anon, authenticated;
-
--- Idempotent RLS Policies for All 6 Tables
-DO $$
-DECLARE
-  t TEXT;
-BEGIN
-  FOREACH t IN ARRAY ARRAY['camp_users','camp_settings','camp_patients','camp_callbacks','camp_blood_requests','camp_medicines']
-  LOOP
-    EXECUTE format('ALTER TABLE public.%I ENABLE ROW LEVEL SECURITY;', t);
-    IF NOT EXISTS (
-      SELECT 1 FROM pg_policies WHERE schemaname = 'public' AND tablename = t AND policyname = 'jibansathi_anon_all'
-    ) THEN
-      EXECUTE format('CREATE POLICY jibansathi_anon_all ON public.%I FOR ALL TO anon, authenticated USING (true) WITH CHECK (true);', t);
-    END IF;
-  END LOOP;
-END $$;
-
--- Idempotent Realtime Publication Registration
-DO $$
-DECLARE
-  t TEXT;
-BEGIN
-  FOREACH t IN ARRAY ARRAY['camp_users','camp_settings','camp_patients','camp_callbacks','camp_blood_requests','camp_medicines']
-  LOOP
-    IF NOT EXISTS (
-      SELECT 1 FROM pg_publication_tables
-      WHERE pubname = 'supabase_realtime' AND schemaname = 'public' AND tablename = t
-    ) THEN
-      EXECUTE format('ALTER PUBLICATION supabase_realtime ADD TABLE public.%I;', t);
-    END IF;
-  END LOOP;
-END $$;
-
--- Seed Default Accounts Only If Missing
-INSERT INTO public.camp_users (id, login_id, password, role, full_name, qualification, specialization, nmc_reg, phone, status)
-VALUES
-  ('usr_admin_01','ADMIN01','admin123','admin','Camp Chief Administrator','EaseLifeConnect x Indian Workers','Camp Operations','','9876543210','approved'),
-  ('usr_reg_01','REG01','reg123','registrar','Camp Registrar Desk 1','Patient Registration & QR Token','Registration Desk','','','approved'),
-  ('usr_vit_01','VIT01','vit123','vitals','Vitals Checker Desk 1','BP, Sugar, SpO2 & ESP32 Screening','Vitals Desk','','','approved'),
-  ('usr_lab_01','LAB01','lab123','lab','Lab Assistant Desk 1','DMLT Blood Grouping & Glucometer','Pathology Desk','','','approved'),
-  ('usr_doc_01','DR01','doc123','doctor','Dr. A. Banerjee','MBBS, MD (General Medicine)','General Physician','WBMC-84721','','approved')
-ON CONFLICT (login_id) DO NOTHING;`;
 
     /* =========================================================================
        4. GLOBAL APPLICATION STATE, SAFFRON SEAL & CLINICAL SAFETY CALCULATORS
