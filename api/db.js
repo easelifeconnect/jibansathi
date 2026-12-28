@@ -257,8 +257,25 @@ module.exports = async function handler(req, res) {
       });
 
       const settings = Array.isArray(setRes.data) && setRes.data[0] ? setRes.data[0] : null;
+      const activeIds = new Set(Array.isArray(settings?.active_partner_ids) ? settings.active_partner_ids : []);
+      let activePartners = [];
+      if (activeIds.size > 0) {
+        try {
+          const partRes = await sbFetch(
+            `${SUPABASE_URL}/rest/v1/camp_partners?select=id,org_name,partner_type,address,support_note,logo_png,show_in_print&status=eq.approved`,
+            { method: 'GET', headers: makeHeaders(SUPABASE_KEY), signal: controller.signal }
+          );
+          if (Array.isArray(partRes.data)) {
+            activePartners = partRes.data.filter(pt => pt && activeIds.has(pt.id));
+          }
+        } catch {
+          activePartners = [];
+        }
+      }
+
       return res.status(200).json({
         settings,
+        activePartners,
         medicineCount: parseContentRangeTotal(medCountRes.rangeHeader) || 0,
         stats: {
           screened: totalPatients,
@@ -343,6 +360,48 @@ module.exports = async function handler(req, res) {
         return res.status(400).json({ error: 'Invalid blood request details' });
       }
       await sbFetch(`${SUPABASE_URL}/rest/v1/camp_blood_requests?on_conflict=id`, {
+        method: 'POST',
+        headers: makeHeaders(SUPABASE_KEY, { Prefer: 'resolution=merge-duplicates,return=minimal' }),
+        body: JSON.stringify(clean),
+        signal: controller.signal
+      });
+      return res.status(200).json({ ok: true });
+    }
+    if (action === 'public_partner_inquiry') {
+      const rec = record || {};
+      const allowedTypes = new Set(['company', 'hospital', 'nursing_home', 'lab', 'pharmacy', 'community']);
+      const pType = allowedTypes.has(String(rec.partner_type || '').toLowerCase())
+        ? String(rec.partner_type).toLowerCase()
+        : 'company';
+      const orgName = String(rec.org_name || '').trim().slice(0, 140);
+      const contactPerson = String(rec.contact_person || '').trim().slice(0, 120);
+      const phone = String(rec.phone || '').replace(/\D/g, '').slice(0, 10);
+      const rawLogo = String(rec.logo_png || '');
+      const validLogo = /^data:image\/(png|jpeg);base64,/i.test(rawLogo) && rawLogo.length < 220000 ? rawLogo : '';
+
+      if (!orgName || !contactPerson || phone.length !== 10) {
+        return res.status(400).json({ error: 'Organization name, contact person & 10-digit phone required.' });
+      }
+
+      const nowIso = new Date().toISOString();
+      const clean = {
+        id: uid('ptnr'),
+        org_name: orgName,
+        partner_type: pType,
+        contact_person: contactPerson,
+        phone,
+        email: String(rec.email || '').trim().slice(0, 120),
+        address: String(rec.address || '').trim().slice(0, 200),
+        support_note: String(rec.support_note || '').trim().slice(0, 300),
+        logo_png: validLogo,
+        status: 'pending',      // Server enforced
+        show_in_print: false,   // Nothing forced — Admin enables only if partner agrees
+        camps_joined: [],
+        created_at: nowIso,
+        updated_at: nowIso
+      };
+
+      await sbFetch(`${SUPABASE_URL}/rest/v1/camp_partners?on_conflict=id`, {
         method: 'POST',
         headers: makeHeaders(SUPABASE_KEY, { Prefer: 'resolution=merge-duplicates,return=minimal' }),
         body: JSON.stringify(clean),
@@ -512,6 +571,7 @@ module.exports = async function handler(req, res) {
       if (table === 'camp_users' && !isAdmin) return res.status(403).json({ error: 'Admin access required' });
       if (table === 'camp_callbacks' && !isAdmin) return res.status(403).json({ error: 'Admin access required' });
       if (table === 'camp_blood_requests' && !isAdmin) return res.status(403).json({ error: 'Admin access required' });
+      if (table === 'camp_partners' && !isAdmin) return res.status(403).json({ error: 'Admin access required' });
       if (table === 'camp_medicines' && !isAdmin && !isDoctor) {
         return res.status(403).json({ error: 'Medicine DB restricted to Doctor/Admin' });
       }
@@ -554,6 +614,7 @@ module.exports = async function handler(req, res) {
       if (table === 'camp_users' && !isAdmin) return res.status(403).json({ error: 'Admin access required' });
       if (table === 'camp_callbacks' && !isAdmin) return res.status(403).json({ error: 'Admin access required' });
       if (table === 'camp_blood_requests' && !isAdmin) return res.status(403).json({ error: 'Admin access required' });
+      if (table === 'camp_partners' && !isAdmin) return res.status(403).json({ error: 'Admin access required' });
       if (table === 'camp_medicines' && !isAdmin && !isDoctor) {
         return res.status(403).json({ error: 'Medicine DB restricted to Doctor/Admin' });
       }
