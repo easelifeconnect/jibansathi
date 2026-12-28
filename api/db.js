@@ -630,7 +630,7 @@ module.exports = async function handler(req, res) {
     /* -------------------- 6. AUTHENTICATED GATE BELOW ----------------------- */
     const session = verifyToken(req, SESSION_SECRET);
     if (!session) {
-      return res.status(401).json({ error: 'Session expired or unauthorized. Please log in again.' });
+      return res.status(401).json({ error: 'Session expired or unauthorized. Please log in again.', auth_expired: true });
     }
 
     const isAdmin = session.role === 'admin';
@@ -643,7 +643,7 @@ module.exports = async function handler(req, res) {
       );
       const row = Array.isArray(r.data) && r.data[0] ? normalizeUser(r.data[0]) : null;
       if (!row || row.status !== 'approved' || !STAFF_ROLES.has(row.role)) {
-        return res.status(401).json({ error: 'Account is no longer active.' });
+        return res.status(401).json({ error: 'Account is no longer active.', auth_expired: true });
       }
       const { camps, assignedCamps } = await fetchUserAssignedCamps(
         SUPABASE_URL, SUPABASE_KEY, row.id, row.role, controller.signal
@@ -925,7 +925,9 @@ module.exports = async function handler(req, res) {
     if (err && err.name === 'AbortError') {
       return res.status(504).json({ error: 'Database request timed out' });
     }
-    return res.status(err.status || 500).json({ error: err.message || 'Proxy connection failed' });
+    const status = err.status === 401 ? 502 : (err.status || 500);
+    const prefix = err.status === 401 ? 'Supabase DB permission/key error: ' : '';
+    return res.status(status).json({ error: prefix + (err.message || 'Proxy connection failed') });
   } finally {
     clearTimeout(timeout);
   }
