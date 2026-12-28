@@ -8664,7 +8664,9 @@ async function handleSaveCampUser(e) {
         return;
       }
 
-      showOrbital('Generating Original A4 Rx PDF...', `${p.name} (${p.patient_id}) · 3× High-DPI`);
+      showOrbital('Generating Original A4 Rx PDF...', `${p.name} (${p.patient_id}) · Auto-Paginating`);
+      const sandbox = document.getElementById('print-sandbox');
+
       try {
         const s = state.settings;
         const camp = getCampMetaForPatient(p);
@@ -8715,7 +8717,6 @@ async function handleSaveCampUser(e) {
         const campStampImg = camp.camp_stamp || '';
         const partnersStripHtml = getCampPartnersPrintHTML(camp);
 
-        // Balanced pill for html2canvas (smaller top padding compensates for canvas baseline drop)
         const pill = (text, bg, fg, border = 'none', extra = '') =>
           `<span style="display:inline-block;background:${bg};color:${fg};border:${border};border-radius:4px;padding:2px 8px 6px;line-height:1.15;font-size:9px;font-weight:700;letter-spacing:0.03em;vertical-align:middle;${extra}">${text}</span>`;
 
@@ -8727,18 +8728,77 @@ async function handleSaveCampUser(e) {
           { k: 'Weight / BMI', val: v.weight ? `${v.weight} kg${bmi ? ' · ' + bmi.value : ''}` : '—', delta: pv ? formatPrintDeltaText(v.weight, pv.weight, 'kg') : '' }
         ];
 
-        const html = `
-          <div class="print-a4-portrait" style="box-sizing:border-box;width:794px;min-height:1123px;padding:24px 30px 20px;font-family:${enFont};color:#0f172a;background:#ffffff;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;">
+        const buildTableHeadHTML = () => `
+          <thead class="rx-measure-thead">
+            <tr style="border-bottom:1.4px solid #cbd5e1;color:#1e3a5f;">
+              <th style="padding:5px 4px 9px;text-align:center;width:26px;font-size:9.2px;font-weight:800;vertical-align:middle;">#</th>
+              <th style="padding:5px 6px 9px;text-align:left;font-size:9.2px;font-weight:800;vertical-align:middle;">MEDICINE (BRAND &amp; GENERIC SALT)</th>
+              <th style="padding:5px 6px 9px;text-align:left;width:194px;font-size:9.2px;font-weight:800;vertical-align:middle;">DOSAGE &amp; <span style="font-family:${bnFont};font-size:9.8px;">খাওয়ার নিয়ম</span></th>
+              <th style="padding:5px 4px 9px;text-align:center;width:44px;font-size:9.2px;font-weight:800;vertical-align:middle;">DAYS</th>
+              <th style="padding:5px 4px 9px;text-align:center;width:58px;font-size:9.2px;font-weight:800;vertical-align:middle;">QTY</th>
+            </tr>
+          </thead>`;
 
-            <!-- ================= TOP ORIGINAL CLINIC LETTERHEAD ================= -->
-            <div style="display:flex;flex-direction:column;flex:1;position:relative;z-index:2;">
+        const buildMedRowHTML = (m, globalIdx) => {
+          const sigInfo = CLINICAL_SIGS[m.sig] || CLINICAL_SIGS.BDPC;
+          const bnTiming = bnSigCompact[m.sig] || '';
+          const bnRoute = m.route && m.route !== 'Oral' ? (bnRouteLabel[m.route] || m.route) : '';
+          return `
+            <tr style="border-bottom:1px dashed #cbd5e1;background:transparent;">
+              <td style="padding:9px 4px 11px;text-align:center;font-weight:800;font-size:11.5px;line-height:1.35;color:#1e3a5f;vertical-align:top;width:26px;">${globalIdx + 1}.</td>
+              <td style="padding:9px 6px 11px;vertical-align:top;">
+                <div style="font-weight:800;font-size:11.5px;color:#0f172a;line-height:1.35;">
+                  <span style="color:#ea580c;font-size:10.5px;">${esc(m.form)}.</span> ${esc(m.brand)}
+                  <span style="font-weight:600;color:#475569;font-size:10.3px;">${esc(m.strength || '')}</span>
+                </div>
+                <div style="font-size:8.8px;font-weight:700;color:#334155;text-transform:uppercase;margin-top:3px;line-height:1.3;">
+                  (${esc(m.salt)})
+                </div>
+              </td>
+              <td style="padding:8px 6px 11px;vertical-align:top;width:194px;">
+                <div style="margin-bottom:5px;">
+                  ${pill(`${esc(m.dose)} · ${esc(m.sig)}`, '#eef2ff', '#1e3a5f', '1px solid #c7d2fe', 'font-size:9px;')}
+                  <span style="margin-left:3px;">${pill(esc(sigInfo.pattern), '#fff7ed', '#c2410c', '1px solid #fed7aa', 'font-size:8.8px;')}</span>
+                </div>
+                <div style="font-family:${bnFont};font-size:10.8px;font-weight:700;color:#15803d;line-height:1.45;">
+                  ${bnTiming}${bnRoute ? ` (${bnRoute})` : ''}
+                </div>
+                ${m.special_note ? `<div style="font-size:9px;color:#475569;margin-top:3px;line-height:1.35;">• ${esc(m.special_note)}</div>` : ''}
+              </td>
+              <td style="padding:9px 4px 11px;text-align:center;font-weight:800;font-size:11.5px;line-height:1.35;color:#0f172a;vertical-align:top;width:44px;">${esc(m.days)}d</td>
+              <td style="padding:9px 4px 11px;text-align:center;font-weight:800;font-size:11px;line-height:1.35;color:#1e3a5f;vertical-align:top;width:58px;">${esc(m.total_qty)}</td>
+            </tr>`;
+        };
+
+        const buildAdviceBoxHTML = () => `
+          <div style="margin-top:12px;padding:9px 13px 12px;border-radius:8px;background:rgba(240,253,244,0.94);border:1px solid #86efac;border-left:4px solid #15803d;position:relative;z-index:2;flex-shrink:0;">
+            ${customAdvice ? `
+              <div style="margin-bottom:7px;padding-bottom:7px;border-bottom:1px dashed #86efac;">
+                <div style="font-family:${bnFont};font-weight:700;color:#15803d;font-size:10.8px;margin-bottom:3px;">
+                  চিকিৎসকের বিশেষ পরামর্শ <span style="font-family:${enFont};font-size:9.5px;">/ Doctor's Advice</span>
+                </div>
+                <div style="font-family:${customHasBn ? bnFont : enFont};font-size:11px;font-weight:600;color:#0f172a;line-height:1.5;white-space:pre-line;">${esc(customAdvice)}</div>
+              </div>` : ''}
+            <div style="font-family:${bnFont};font-size:10.8px;font-weight:600;color:#1e293b;line-height:1.6;">
+              <strong style="color:#15803d;">যত্ন ও সতর্কতা:</strong> ${esc(autoBnTips)}
+            </div>
+          </div>`;
+
+        // Builds one exact 794×1123px A4 page with identical Header, Left Margin, Watermark & Footer
+        const buildRxPageHTML = ({ pageNo, totalPages, medsChunk, startIndex, isLastPage, showAdviceBox, isMeasure = false }) => {
+          const isMulti = totalPages > 1;
+          const contBadge = isMulti
+            ? `<span style="margin-left:6px;vertical-align:middle;">${pill(`PAGE ${pageNo} OF ${totalPages}`, '#eef2ff', '#1e3a5f', '1px solid #c7d2fe', 'font-size:8.2px;')}</span>`
+            : '';
+
+          const headerHTML = `
+            <div class="rx-top-fixed" style="flex-shrink:0;">
               <div style="display:flex;height:5px;border-radius:3px;overflow:hidden;margin-bottom:13px;">
                 <div style="flex:2.2;background:#1e3a5f;"></div>
                 <div style="flex:1;background:#ea580c;"></div>
                 <div style="flex:0.4;background:#15803d;"></div>
               </div>
 
-              <!-- Clinic / Camp Header Row -->
               <table style="width:100%;border-collapse:collapse;border-bottom:2.2px solid #1e3a5f;">
                 <tr>
                   <td style="padding:0 12px 13px 0;vertical-align:middle;">
@@ -8773,7 +8833,6 @@ async function handleSaveCampUser(e) {
                 </tr>
               </table>
 
-              <!-- Patient Identity Bar -->
               <div style="margin-top:11px;background:#f8fafc;border:1.2px solid #cbd5e1;border-top:2.5px solid #ea580c;border-radius:6px;overflow:hidden;">
                 <table style="width:100%;border-collapse:collapse;table-layout:fixed;font-size:10.5px;">
                   <tr>
@@ -8803,140 +8862,10 @@ async function handleSaveCampUser(e) {
                 <div style="margin-top:9px;background:#dc2626;color:#ffffff;padding:5px 12px 8px;border-radius:6px;font-size:10.5px;font-weight:700;text-align:center;line-height:1.2;letter-spacing:0.03em;">
                   ⚠ KNOWN DRUG / FOOD ALLERGY: ${esc(p.allergies).toUpperCase()}
                 </div>` : ''}
+            </div>`;
 
-              <!-- ================= CLASSIC 2-COLUMN ORIGINAL Rx PAD BODY ================= -->
-              <div style="display:grid;grid-template-columns:212px 1fr;gap:18px;margin-top:14px;flex:1;">
-
-                <!-- LEFT CLINICAL MARGIN -->
-                <div style="border-right:1.6px solid #1e3a5f;padding-right:15px;display:flex;flex-direction:column;gap:12px;font-size:10.2px;">
-                  <!-- Diagnosis Box -->
-                  <div style="border:1.4px solid #1e3a5f;border-radius:7px;overflow:hidden;">
-                    <div style="background:#1e3a5f;color:#ffffff;padding:5px 10px 8px;font-size:9px;font-weight:700;letter-spacing:0.06em;line-height:1.15;">PROVISIONAL DIAGNOSIS</div>
-                    <div style="padding:8px 10px 11px;font-size:11.8px;font-weight:800;color:#0f172a;line-height:1.35;background:#f8fafc;">
-                      ${esc(rx.diagnosis || 'General Consultation')}
-                    </div>
-                  </div>
-
-                  <!-- Vitals Block -->
-                  <div style="border:1px solid #cbd5e1;border-radius:7px;padding:8px 10px 9px;background:#ffffff;">
-                    <div style="font-size:9px;font-weight:800;color:#1e3a5f;letter-spacing:0.05em;border-bottom:1px solid #e2e8f0;padding-bottom:7px;margin-bottom:3px;">
-                      O/E · CLINICAL VITALS
-                    </div>
-                    <table style="width:100%;border-collapse:collapse;">
-                      ${vitalRows.map((vr, idx) => `
-                        <tr style="${idx < vitalRows.length - 1 ? 'border-bottom:1px dashed #e2e8f0;' : ''}">
-                          <td style="padding:5px 2px 7px 0;color:#475569;font-size:9.6px;line-height:1.25;vertical-align:middle;">${vr.k}</td>
-                          <td style="padding:5px 0 7px 4px;font-weight:700;color:#0f172a;text-align:right;font-size:9.8px;line-height:1.25;vertical-align:middle;">${esc(vr.val)}${vr.delta}</td>
-                        </tr>`).join('')}
-                    </table>
-                  </div>
-
-                  <!-- Chief Complaints & Medical History -->
-                  <div style="border:1px solid #e2e8f0;border-radius:7px;padding:9px 10px 11px;background:#ffffff;">
-                    <div>
-                      <div style="font-size:8.8px;font-weight:800;color:#1e3a5f;letter-spacing:0.05em;">C/O · CHIEF COMPLAINTS</div>
-                      <div style="color:#1e293b;line-height:1.45;margin-top:4px;">${esc(p.symptoms || 'Routine Checkup')}</div>
-                    </div>
-                    <div style="border-top:1px dashed #e2e8f0;margin-top:9px;padding-top:9px;">
-                      <div style="font-size:8.8px;font-weight:800;color:#1e3a5f;letter-spacing:0.05em;">K/C/O · MEDICAL HISTORY</div>
-                      <div style="color:#1e293b;line-height:1.45;margin-top:4px;">${esc(p.medical_history || 'No known chronic illness')}</div>
-                    </div>
-                  </div>
-
-                  <!-- Triage & Next Follow-Up -->
-                  <div style="margin-top:auto;border:1px solid #86efac;background:#f0fdf4;border-radius:7px;padding:8px 10px 11px;line-height:1.45;">
-                    <div style="font-family:${bnFont};font-size:10.5px;font-weight:700;color:#15803d;">পরবর্তী ফলো-আপ / REVIEW</div>
-                    <div style="font-weight:800;color:#0f172a;font-size:11px;margin-top:3px;">${esc(formatDisplayDate(rx.followup_date || camp.next_followup_date))}</div>
-                    <div style="font-size:9.5px;color:#334155;margin-top:2px;">Triage: <strong>${esc(p.triage_level || 'GREEN')}</strong></div>
-                  </div>
-                </div>
-
-                <!-- RIGHT AUTHENTIC Rx AREA -->
-                <div style="display:flex;flex-direction:column;min-height:560px;">
-
-                  <!-- 1. CLEAN Rx HEADER BAR (Vector Rx Icon + 11px Gap Above Border Line) -->
-                  <table style="width:100%;border-collapse:collapse;border-bottom:2px solid #1e3a5f;margin-bottom:6px;">
-                    <tr>
-                      <td style="width:36px;padding:0 0 10px 0;vertical-align:middle;">
-                        ${getRxSymbolImgHTML(28)}
-                      </td>
-                      <td style="padding:0 6px 10px 4px;vertical-align:middle;">
-                        <span style="font-size:11.5px;font-weight:800;color:#1e3a5f;letter-spacing:0.05em;text-transform:uppercase;">Medicines &amp; Dosage Schedule</span>
-                      </td>
-                      <td style="padding:0 0 10px 0;text-align:right;vertical-align:middle;">
-                        <span style="font-family:${bnFont};font-size:11.5px;font-weight:700;color:#c2410c;">ওষুধ ও খাওয়ার নিয়ম</span>
-                      </td>
-                    </tr>
-                  </table>
-
-                  <!-- 2. DEDICATED Rx WRITING CANVAS — WATERMARK DEAD-CENTER HERE -->
-                  <div style="position:relative;flex:1;min-height:435px;">
-                    ${getUniversalMedicalWatermarkSVG(290, 0.11)}
-
-                    <table style="width:100%;border-collapse:collapse;font-size:11px;background:transparent;position:relative;z-index:2;">
-                      <thead>
-                        <tr style="border-bottom:1.4px solid #cbd5e1;color:#1e3a5f;">
-                          <th style="padding:5px 4px 9px;text-align:center;width:26px;font-size:9.2px;font-weight:800;vertical-align:middle;">#</th>
-                          <th style="padding:5px 6px 9px;text-align:left;font-size:9.2px;font-weight:800;vertical-align:middle;">MEDICINE (BRAND &amp; GENERIC SALT)</th>
-                          <th style="padding:5px 6px 9px;text-align:left;width:194px;font-size:9.2px;font-weight:800;vertical-align:middle;">DOSAGE &amp; <span style="font-family:${bnFont};font-size:9.8px;">খাওয়ার নিয়ম</span></th>
-                          <th style="padding:5px 4px 9px;text-align:center;width:44px;font-size:9.2px;font-weight:800;vertical-align:middle;">DAYS</th>
-                          <th style="padding:5px 4px 9px;text-align:center;width:58px;font-size:9.2px;font-weight:800;vertical-align:middle;">QTY</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        ${meds.map((m, idx) => {
-                          const sigInfo = CLINICAL_SIGS[m.sig] || CLINICAL_SIGS.BDPC;
-                          const bnTiming = bnSigCompact[m.sig] || '';
-                          const bnRoute = m.route && m.route !== 'Oral' ? (bnRouteLabel[m.route] || m.route) : '';
-                          return `
-                            <tr style="border-bottom:1px dashed #cbd5e1;background:transparent;">
-                              <td style="padding:10px 4px 12px;text-align:center;font-weight:800;font-size:11.5px;line-height:1.35;color:#1e3a5f;vertical-align:top;">${idx + 1}.</td>
-                              <td style="padding:10px 6px 12px;vertical-align:top;">
-                                <div style="font-weight:800;font-size:11.5px;color:#0f172a;line-height:1.35;">
-                                  <span style="color:#ea580c;font-size:10.5px;">${esc(m.form)}.</span> ${esc(m.brand)}
-                                  <span style="font-weight:600;color:#475569;font-size:10.3px;">${esc(m.strength || '')}</span>
-                                </div>
-                                <div style="font-size:8.8px;font-weight:700;color:#334155;text-transform:uppercase;margin-top:3px;line-height:1.3;">
-                                  (${esc(m.salt)})
-                                </div>
-                              </td>
-                              <td style="padding:9px 6px 12px;vertical-align:top;">
-                                <div style="margin-bottom:5px;">
-                                  ${pill(`${esc(m.dose)} · ${esc(m.sig)}`, '#eef2ff', '#1e3a5f', '1px solid #c7d2fe', 'font-size:9px;')}
-                                  <span style="margin-left:3px;">${pill(esc(sigInfo.pattern), '#fff7ed', '#c2410c', '1px solid #fed7aa', 'font-size:8.8px;')}</span>
-                                </div>
-                                <div style="font-family:${bnFont};font-size:10.8px;font-weight:700;color:#15803d;line-height:1.45;">
-                                  ${bnTiming}${bnRoute ? ` (${bnRoute})` : ''}
-                                </div>
-                                ${m.special_note ? `<div style="font-size:9px;color:#475569;margin-top:3px;line-height:1.35;">• ${esc(m.special_note)}</div>` : ''}
-                              </td>
-                              <td style="padding:10px 4px 12px;text-align:center;font-weight:800;font-size:11.5px;line-height:1.35;color:#0f172a;vertical-align:top;">${esc(m.days)}d</td>
-                              <td style="padding:10px 4px 12px;text-align:center;font-weight:800;font-size:11px;line-height:1.35;color:#1e3a5f;vertical-align:top;">${esc(m.total_qty)}</td>
-                            </tr>`;
-                        }).join('')}
-                      </tbody>
-                    </table>
-                  </div>
-
-                  <!-- 3. DUAL-MODE ADVICE BOX -->
-                  <div style="margin-top:12px;padding:9px 13px 12px;border-radius:8px;background:rgba(240,253,244,0.94);border:1px solid #86efac;border-left:4px solid #15803d;position:relative;z-index:2;">
-                    ${customAdvice ? `
-                      <div style="margin-bottom:7px;padding-bottom:7px;border-bottom:1px dashed #86efac;">
-                        <div style="font-family:${bnFont};font-weight:700;color:#15803d;font-size:10.8px;margin-bottom:3px;">
-                          চিকিৎসকের বিশেষ পরামর্শ <span style="font-family:${enFont};font-size:9.5px;">/ Doctor's Advice</span>
-                        </div>
-                        <div style="font-family:${customHasBn ? bnFont : enFont};font-size:11px;font-weight:600;color:#0f172a;line-height:1.5;white-space:pre-line;">${esc(customAdvice)}</div>
-                      </div>` : ''}
-                    <div style="font-family:${bnFont};font-size:10.8px;font-weight:600;color:#1e293b;line-height:1.6;">
-                      <strong style="color:#15803d;">যত্ন ও সতর্কতা:</strong> ${esc(autoBnTips)}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- ================= OFFICIAL FOOTER: QR, STAMP, SIGN & PARTNERS ================= -->
-            <div style="margin-top:14px;padding-top:12px;border-top:2px solid #1e3a5f;position:relative;z-index:2;">
+          const footerHTML = `
+            <div class="rx-footer-fixed" style="margin-top:14px;padding-top:12px;border-top:2px solid #1e3a5f;position:relative;z-index:2;flex-shrink:0;">
               <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
                 <div style="display:flex;align-items:center;gap:10px;">
                   ${qrUrl ? `<img src="${qrUrl}" alt="QR" style="width:68px;height:68px;border:1px solid #cbd5e1;padding:2px;border-radius:6px;background:#fff;" />` : ''}
@@ -8962,19 +8891,216 @@ async function handleSaveCampUser(e) {
 
               ${partnersStripHtml}
 
-              <div style="margin-top:8px;padding-top:6px;border-top:1px dashed #cbd5e1;display:flex;justify-content:space-between;font-size:8.6px;color:#64748b;">
-                <span>${esc(camp.title)} · ${esc(camp.org_names)} (Non-Govt Community Initiative) · Not valid for medico-legal use</span>
+              <div style="margin-top:8px;padding-top:6px;border-top:1px dashed #cbd5e1;display:flex;justify-content:space-between;align-items:center;font-size:8.6px;color:#64748b;">
+                <span>${esc(camp.title)} · ${esc(camp.org_names)} (Non-Govt Community Initiative) · Page ${pageNo} of ${totalPages}</span>
                 <span style="font-family:${bnFont};font-size:9.4px;">সুস্থ গ্রাম, সুরক্ষিত পরিবার</span>
               </div>
-            </div>
-          </div>`;
+            </div>`;
 
-        await renderSandboxToA4PDF(html, `JibanSathi_Rx_${camp.camp_code}_${p.patient_id}_V${p.visit_count || 1}.pdf`, 'portrait');
-        finishOrbitalSuccess('Original A4 Rx Ready!', `Saved JibanSathi_Rx_${camp.camp_code}_${p.patient_id}.pdf`);
+          const leftMarginHTML = `
+            <div style="border-right:1.6px solid #1e3a5f;padding-right:15px;display:flex;flex-direction:column;gap:12px;font-size:10.2px;">
+              <div style="border:1.4px solid #1e3a5f;border-radius:7px;overflow:hidden;">
+                <div style="background:#1e3a5f;color:#ffffff;padding:5px 10px 8px;font-size:9px;font-weight:700;letter-spacing:0.06em;line-height:1.15;">PROVISIONAL DIAGNOSIS</div>
+                <div style="padding:8px 10px 11px;font-size:11.8px;font-weight:800;color:#0f172a;line-height:1.35;background:#f8fafc;">
+                  ${esc(rx.diagnosis || 'General Consultation')}
+                </div>
+              </div>
+
+              <div style="border:1px solid #cbd5e1;border-radius:7px;padding:8px 10px 9px;background:#ffffff;">
+                <div style="font-size:9px;font-weight:800;color:#1e3a5f;letter-spacing:0.05em;border-bottom:1px solid #e2e8f0;padding-bottom:7px;margin-bottom:3px;">
+                  O/E · CLINICAL VITALS
+                </div>
+                <table style="width:100%;border-collapse:collapse;">
+                  ${vitalRows.map((vr, idx) => `
+                    <tr style="${idx < vitalRows.length - 1 ? 'border-bottom:1px dashed #e2e8f0;' : ''}">
+                      <td style="padding:5px 2px 7px 0;color:#475569;font-size:9.6px;line-height:1.25;vertical-align:middle;">${vr.k}</td>
+                      <td style="padding:5px 0 7px 4px;font-weight:700;color:#0f172a;text-align:right;font-size:9.8px;line-height:1.25;vertical-align:middle;">${esc(vr.val)}${vr.delta}</td>
+                    </tr>`).join('')}
+                </table>
+              </div>
+
+              <div style="border:1px solid #e2e8f0;border-radius:7px;padding:9px 10px 11px;background:#ffffff;">
+                <div>
+                  <div style="font-size:8.8px;font-weight:800;color:#1e3a5f;letter-spacing:0.05em;">C/O · CHIEF COMPLAINTS</div>
+                  <div style="color:#1e293b;line-height:1.45;margin-top:4px;">${esc(p.symptoms || 'Routine Checkup')}</div>
+                </div>
+                <div style="border-top:1px dashed #e2e8f0;margin-top:9px;padding-top:9px;">
+                  <div style="font-size:8.8px;font-weight:800;color:#1e3a5f;letter-spacing:0.05em;">K/C/O · MEDICAL HISTORY</div>
+                  <div style="color:#1e293b;line-height:1.45;margin-top:4px;">${esc(p.medical_history || 'No known chronic illness')}</div>
+                </div>
+              </div>
+
+              <div style="margin-top:auto;border:1px solid #86efac;background:#f0fdf4;border-radius:7px;padding:8px 10px 11px;line-height:1.45;">
+                <div style="font-family:${bnFont};font-size:10.5px;font-weight:700;color:#15803d;">পরবর্তী ফলো-আপ / REVIEW</div>
+                <div style="font-weight:800;color:#0f172a;font-size:11px;margin-top:3px;">${esc(formatDisplayDate(rx.followup_date || camp.next_followup_date))}</div>
+                <div style="font-size:9.5px;color:#334155;margin-top:2px;">Triage: <strong>${esc(p.triage_level || 'GREEN')}</strong></div>
+              </div>
+            </div>`;
+
+          const rxBarTitle = pageNo > 1 ? 'Medicines &amp; Dosage (Continued)' : 'Medicines &amp; Dosage Schedule';
+          const rxRowsHTML = medsChunk.length > 0
+            ? `<table style="width:100%;border-collapse:collapse;font-size:11px;background:transparent;position:relative;z-index:2;">
+                 ${buildTableHeadHTML()}
+                 <tbody>${medsChunk.map((m, i) => buildMedRowHTML(m, startIndex + i)).join('')}</tbody>
+               </table>`
+            : (isMeasure
+                ? `<table style="width:100%;border-collapse:collapse;font-size:11px;">${buildTableHeadHTML()}<tbody></tbody></table>`
+                : `<div style="font-size:10.5px;font-weight:700;color:#475569;padding:8px 0 4px;position:relative;z-index:2;">Additional Instructions &amp; Follow-Up Guidance (Continued from Page ${pageNo - 1})</div>`);
+
+          const continuedBannerHTML = (!isMeasure && !isLastPage)
+            ? `<div style="margin-top:8px;padding:6px 10px 9px;border:1px dashed #ea580c;background:rgba(255,247,237,0.94);border-radius:6px;display:flex;justify-content:space-between;align-items:center;font-size:9.5px;font-weight:700;color:#c2410c;position:relative;z-index:2;flex-shrink:0;">
+                 <span style="font-family:${bnFont};">বাকি ওষুধগুলি পরবর্তী পাতায় (${pageNo + 1}/${totalPages}) দেখুন →</span>
+                 <span>Continued on Page ${pageNo + 1} of ${totalPages} →</span>
+               </div>`
+            : '';
+
+          return `
+            <div class="print-a4-portrait rx-page-frame" style="box-sizing:border-box;width:794px;height:1123px;min-height:1123px;max-height:1123px;padding:24px 30px 20px;font-family:${enFont};color:#0f172a;background:#ffffff;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;">
+              ${headerHTML}
+
+              <div style="display:grid;grid-template-columns:212px 1fr;gap:18px;margin-top:14px;flex:1;min-height:0;">
+                ${leftMarginHTML}
+
+                <div class="rx-right-col" style="display:flex;flex-direction:column;min-height:0;">
+                  <table class="rx-bar-fixed" style="width:100%;border-collapse:collapse;border-bottom:2px solid #1e3a5f;margin-bottom:6px;flex-shrink:0;">
+                    <tr>
+                      <td style="width:36px;padding:0 0 10px 0;vertical-align:middle;">${getRxSymbolImgHTML(28)}</td>
+                      <td style="padding:0 6px 10px 4px;vertical-align:middle;">
+                        <span style="font-size:11.2px;font-weight:800;color:#1e3a5f;letter-spacing:0.04em;text-transform:uppercase;vertical-align:middle;">${rxBarTitle}</span>
+                        ${contBadge}
+                      </td>
+                      <td style="padding:0 0 10px 0;text-align:right;vertical-align:middle;">
+                        <span style="font-family:${bnFont};font-size:11.2px;font-weight:700;color:#c2410c;">ওষুধ ও খাওয়ার নিয়ম</span>
+                      </td>
+                    </tr>
+                  </table>
+
+                  <div style="position:relative;flex:1;min-height:0;overflow:hidden;">
+                    ${getUniversalMedicalWatermarkSVG(280, 0.11)}
+                    ${rxRowsHTML}
+                    ${showAdviceBox ? buildAdviceBoxHTML() : ''}
+                  </div>
+
+                  ${continuedBannerHTML}
+                </div>
+              </div>
+
+              ${footerHTML}
+            </div>`;
+        };
+
+        // ---- STEP 1: Measure exact available height of Rx area inside A4 shell ----
+        sandbox.innerHTML = buildRxPageHTML({
+          pageNo: 1, totalPages: 1, medsChunk: [], startIndex: 0,
+          isLastPage: false, showAdviceBox: false, isMeasure: true
+        });
+        if (document.fonts && document.fonts.ready) await document.fonts.ready;
+        await new Promise(r => setTimeout(r, 80));
+
+        const headerEl = sandbox.querySelector('.rx-top-fixed');
+        const rxBarEl = sandbox.querySelector('.rx-bar-fixed');
+        const footerEl = sandbox.querySelector('.rx-footer-fixed');
+        const theadEl = sandbox.querySelector('.rx-measure-thead');
+        const rightColEl = sandbox.querySelector('.rx-right-col');
+
+        const innerH = 1123 - 24 - 20;
+        const fixedH = (headerEl?.offsetHeight || 190) + (rxBarEl?.offsetHeight || 44) + (footerEl?.offsetHeight || 175) + 14 + 14;
+        const theadH = theadEl?.offsetHeight || 30;
+        const tableW = Math.max(420, (rightColEl?.offsetWidth || 504));
+        // 46px buffer leaves space for the "Continued on Page X+1" banner & clean breathing room
+        const maxRowsAreaPx = Math.max(180, innerH - fixedH - theadH - 46);
+
+        // ---- STEP 2: Measure each medicine row + Advice box at exact table width ----
+        const measureDiv = document.createElement('div');
+        measureDiv.style.cssText = `width:${tableW}px;font-family:${enFont};background:#ffffff;`;
+        measureDiv.innerHTML = `
+          <table style="width:100%;border-collapse:collapse;font-size:11px;">
+            ${buildTableHeadHTML()}
+            <tbody>${meds.map((m, i) => buildMedRowHTML(m, i)).join('')}</tbody>
+          </table>
+          <div class="rx-measure-advice">${buildAdviceBoxHTML()}</div>`;
+        sandbox.innerHTML = '';
+        sandbox.appendChild(measureDiv);
+        await new Promise(r => setTimeout(r, 50));
+
+        const rowHeights = [...measureDiv.querySelectorAll('tbody tr')].map(tr => Math.ceil(tr.getBoundingClientRect().height) + 1);
+        const adviceEl = measureDiv.querySelector('.rx-measure-advice');
+        const adviceH = adviceEl ? Math.ceil(adviceEl.getBoundingClientRect().height) + 14 : 0;
+
+        // ---- STEP 3: Pack medicine rows cleanly across A4 pages (never splits a row) ----
+        const pages = [];
+        let curr = [];
+        let usedH = 0;
+
+        for (let i = 0; i < meds.length; i++) {
+          const rh = rowHeights[i] || 68;
+          if (curr.length > 0 && (usedH + rh) > maxRowsAreaPx) {
+            pages.push({ meds: curr, startIndex: i - curr.length, showAdvice: false });
+            curr = [];
+            usedH = 0;
+          }
+          curr.push(meds[i]);
+          usedH += rh;
+        }
+
+        const lastRowH = rowHeights[meds.length - 1] || 0;
+        if (usedH + adviceH <= maxRowsAreaPx) {
+          pages.push({ meds: curr, startIndex: meds.length - curr.length, showAdvice: true });
+        } else if (curr.length > 1 && (lastRowH + adviceH) <= maxRowsAreaPx) {
+          // Pull last medicine onto final page so Advice Box stays paired with Rx rows
+          const carry = curr.pop();
+          pages.push({ meds: curr, startIndex: meds.length - 1 - curr.length, showAdvice: false });
+          pages.push({ meds: [carry], startIndex: meds.length - 1, showAdvice: true });
+        } else {
+          pages.push({ meds: curr, startIndex: meds.length - curr.length, showAdvice: false });
+          pages.push({ meds: [], startIndex: meds.length, showAdvice: true });
+        }
+
+        // ---- STEP 4: Render each A4 page separately at 3× DPI into jsPDF ----
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+        const totalPages = pages.length;
+
+        for (let idx = 0; idx < totalPages; idx++) {
+          const pg = pages[idx];
+          const pageNo = idx + 1;
+          if (totalPages > 1) {
+            setElText('orbital-sub', `Rendering Page ${pageNo} of ${totalPages} · 3× High-DPI`);
+          }
+
+          sandbox.innerHTML = buildRxPageHTML({
+            pageNo,
+            totalPages,
+            medsChunk: pg.meds,
+            startIndex: pg.startIndex,
+            isLastPage: pageNo === totalPages,
+            showAdviceBox: pg.showAdvice,
+            isMeasure: false
+          });
+          await new Promise(r => setTimeout(r, 70));
+
+          const target = sandbox.firstElementChild;
+          const canvas = await html2canvas(target, {
+            scale: 3,
+            useCORS: true,
+            backgroundColor: '#ffffff',
+            logging: false,
+            windowWidth: 860
+          });
+
+          if (idx > 0) pdf.addPage('a4', 'portrait');
+          pdf.addImage(canvas.toDataURL('image/jpeg', 0.96), 'JPEG', 0, 0, 210, 297, undefined, 'FAST');
+        }
+
+        pdf.save(`JibanSathi_Rx_${camp.camp_code}_${p.patient_id}_V${p.visit_count || 1}.pdf`);
+        const pgSuffix = totalPages > 1 ? ` (${totalPages} pages)` : '';
+        finishOrbitalSuccess('Original A4 Rx Ready!', `Saved JibanSathi_Rx_${camp.camp_code}_${p.patient_id}.pdf${pgSuffix}`);
       } catch (err) {
         console.error(err);
         hideOrbital();
         showToast('Could not generate Rx PDF.', 'error');
+      } finally {
+        if (sandbox) sandbox.innerHTML = '';
       }
     }
     /* =========================================================================
