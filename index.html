@@ -9577,59 +9577,491 @@ async function handleSaveCampUser(e) {
       }
     }
 
-    /* Bonus Companion: Printable A4 Landscape Counter Table Placards (EN + BN + QR) */
+   /* =========================================================================
+       RICH ILLUSTRATED A4 LANDSCAPE CAMP PLACARDS (6 PAGES · EN + বাংলা · QR)
+       100% Offline-Safe Layered Vector Illustrations (Zero CORS / Tainted Canvas)
+       ========================================================================= */
+    function getPlacardIllustrationSVG(type, c = '#ea580c', tint = '#ffedd5') {
+      const svgs = {
+        welcome: `
+          <svg viewBox="0 0 280 180" width="268" height="172" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:0 auto;">
+            <rect x="0" y="0" width="280" height="180" rx="16" fill="${tint}"/>
+            <circle cx="222" cy="44" r="24" fill="#fde68a"/>
+            <circle cx="222" cy="44" r="15" fill="#fbbf24"/>
+            <path d="M0 142 Q70 124 140 138 T280 134 V180 H0 Z" fill="#bbf7d0"/>
+            <path d="M0 156 Q90 144 180 154 T280 148 V180 H0 Z" fill="#86efac"/>
+            <line x1="140" y1="32" x2="140" y2="62" stroke="#9a3412" stroke-width="4" stroke-linecap="round"/>
+            <rect x="140" y="34" width="32" height="18" rx="3" fill="${c}"/>
+            <rect x="153" y="38" width="6" height="10" rx="1" fill="#ffffff"/>
+            <rect x="151" y="40" width="10" height="6" rx="1" fill="#ffffff"/>
+            <polygon points="140,56 54,102 226,102" fill="${c}"/>
+            <polygon points="140,56 96,102 184,102" fill="#f97316"/>
+            <polygon points="140,56 122,102 158,102" fill="#ffffff" opacity="0.28"/>
+            <rect x="68" y="102" width="144" height="54" rx="4" fill="#ffffff" stroke="${c}" stroke-width="2.5"/>
+            <rect x="122" y="114" width="36" height="42" rx="4" fill="#ffedd5" stroke="${c}" stroke-width="2"/>
+            <rect x="82" y="116" width="24" height="18" rx="3" fill="#bae6fd"/>
+            <rect x="174" y="116" width="24" height="18" rx="3" fill="#bae6fd"/>
+            <circle cx="140" cy="84" r="14" fill="#ffffff"/>
+            <rect x="136.5" y="75" width="7" height="18" rx="1.5" fill="#dc2626"/>
+            <rect x="131" y="80.5" width="18" height="7" rx="1.5" fill="#dc2626"/>
+            <circle cx="38" cy="126" r="10" fill="#fed7aa"/>
+            <path d="M24 156 C24 140 52 140 52 156 Z" fill="#15803d"/>
+            <circle cx="242" cy="126" r="10" fill="#fed7aa"/>
+            <path d="M228 156 C228 140 256 140 256 156 Z" fill="#0284c7"/>
+            <circle cx="222" cy="134" r="6.5" fill="#fde68a"/>
+            <path d="M214 156 C214 146 230 146 230 156 Z" fill="${c}"/>
+          </svg>`,
+
+        registration: `
+          <svg viewBox="0 0 280 180" width="268" height="172" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:0 auto;">
+            <rect x="0" y="0" width="280" height="180" rx="16" fill="${tint}"/>
+            <circle cx="54" cy="40" r="28" fill="#ffffff" opacity="0.55"/>
+            <circle cx="236" cy="144" r="34" fill="#ffffff" opacity="0.45"/>
+            <!-- Clipboard -->
+            <rect x="44" y="24" width="114" height="136" rx="12" fill="#ffffff" stroke="${c}" stroke-width="3"/>
+            <rect x="78" y="14" width="46" height="20" rx="6" fill="${c}"/>
+            <circle cx="101" cy="24" r="4" fill="#ffffff"/>
+            <circle cx="76" cy="60" r="13" fill="#ffedd5" stroke="${c}" stroke-width="2"/>
+            <circle cx="76" cy="56" r="5" fill="${c}"/>
+            <path d="M67 68 C67 61 85 61 85 68 Z" fill="${c}"/>
+            <rect x="98" y="50" width="44" height="7" rx="3" fill="${c}"/>
+            <rect x="98" y="62" width="32" height="5" rx="2.5" fill="#fdba74"/>
+            <rect x="62" y="86" width="13" height="13" rx="3" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+            <path d="M65 92 L68 95 L72 89" fill="none" stroke="#15803d" stroke-width="2.2" stroke-linecap="round"/>
+            <rect x="84" y="89" width="58" height="6" rx="3" fill="#e7e5e4"/>
+            <rect x="62" y="109" width="13" height="13" rx="3" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+            <path d="M65 115 L68 118 L72 112" fill="none" stroke="#15803d" stroke-width="2.2" stroke-linecap="round"/>
+            <rect x="84" y="112" width="50" height="6" rx="3" fill="#e7e5e4"/>
+            <rect x="62" y="132" width="13" height="13" rx="3" fill="#fff7ed" stroke="${c}" stroke-width="2"/>
+            <rect x="84" y="135" width="40" height="6" rx="3" fill="#fed7aa"/>
+            <!-- Thermal QR Slip -->
+            <rect x="172" y="36" width="76" height="114" rx="8" fill="#ffffff" stroke="#1c1917" stroke-width="2.5"/>
+            <rect x="182" y="46" width="56" height="8" rx="3" fill="${c}"/>
+            <rect x="188" y="62" width="44" height="44" rx="4" fill="#f5f5f4" stroke="#1c1917" stroke-width="1.5"/>
+            <rect x="193" y="67" width="13" height="13" fill="#1c1917"/>
+            <rect x="196" y="70" width="7" height="7" fill="#ffffff"/>
+            <rect x="214" y="67" width="13" height="13" fill="#1c1917"/>
+            <rect x="217" y="70" width="7" height="7" fill="#ffffff"/>
+            <rect x="193" y="88" width="13" height="13" fill="#1c1917"/>
+            <rect x="196" y="91" width="7" height="7" fill="#ffffff"/>
+            <rect x="214" y="88" width="6" height="6" fill="#1c1917"/>
+            <rect x="221" y="95" width="6" height="6" fill="#1c1917"/>
+            <rect x="214" y="96" width="5" height="5" fill="${c}"/>
+            <line x1="184" y1="84" x2="236" y2="84" stroke="${c}" stroke-width="2.5" opacity="0.8"/>
+            <rect x="186" y="114" width="48" height="6" rx="3" fill="#1c1917"/>
+            <rect x="194" y="126" width="32" height="5" rx="2.5" fill="#78716c"/>
+            <path d="M172 150 L180 144 L188 150 L196 144 L204 150 L212 144 L220 150 L228 144 L236 150 L248 144" fill="none" stroke="#1c1917" stroke-width="2"/>
+            <!-- Check badge -->
+            <circle cx="244" cy="36" r="14" fill="#16a34a" stroke="#ffffff" stroke-width="3"/>
+            <path d="M238 36 L242 40 L250 32" fill="none" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>`,
+
+        vitals: `
+          <svg viewBox="0 0 280 180" width="268" height="172" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:0 auto;">
+            <rect x="0" y="0" width="280" height="180" rx="16" fill="${tint}"/>
+            <circle cx="232" cy="40" r="28" fill="#ffffff" opacity="0.55"/>
+            <!-- BP Monitor -->
+            <rect x="24" y="28" width="118" height="126" rx="14" fill="#ffffff" stroke="${c}" stroke-width="3"/>
+            <rect x="36" y="42" width="94" height="60" rx="8" fill="#0c4a6e"/>
+            <text x="83" y="70" text-anchor="middle" font-family="Arial,sans-serif" font-size="20" font-weight="800" fill="#7dd3fc">120/80</text>
+            <text x="83" y="88" text-anchor="middle" font-family="Arial,sans-serif" font-size="9.5" font-weight="700" fill="#bae6fd">BP mmHg · OK</text>
+            <path d="M36 122 L58 122 L65 110 L72 134 L79 106 L86 128 L93 122 L130 122" fill="none" stroke="#16a34a" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="48" cy="142" r="5" fill="#16a34a"/>
+            <circle cx="68" cy="142" r="5" fill="#f59e0b"/>
+            <circle cx="88" cy="142" r="5" fill="#dc2626"/>
+            <rect x="108" y="137" width="22" height="10" rx="5" fill="${c}"/>
+            <!-- Heart Badge -->
+            <path d="M196 64 A19 19 0 0 0 158 64 C158 84 176 100 196 116 C216 100 234 84 234 64 A19 19 0 0 0 196 64 Z" fill="#ef4444"/>
+            <path d="M166 72 L180 72 L186 58 L194 84 L202 62 L208 72 L226 72" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <!-- Thermometer -->
+            <rect x="242" y="44" width="16" height="84" rx="8" fill="#ffffff" stroke="${c}" stroke-width="2.5"/>
+            <circle cx="250" cy="134" r="14" fill="#ef4444" stroke="#ffffff" stroke-width="2.5"/>
+            <rect x="247" y="82" width="6" height="46" rx="3" fill="#ef4444"/>
+            <!-- Sugar / SpO2 pills -->
+            <rect x="154" y="128" width="76" height="28" rx="10" fill="#ffffff" stroke="#0284c7" stroke-width="2"/>
+            <text x="192" y="146" text-anchor="middle" font-family="Arial,sans-serif" font-size="11.5" font-weight="800" fill="#0369a1">SpO2 98%</text>
+          </svg>`,
+
+        lab: `
+          <svg viewBox="0 0 280 180" width="268" height="172" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:0 auto;">
+            <rect x="0" y="0" width="280" height="180" rx="16" fill="${tint}"/>
+            <circle cx="72" cy="40" r="28" fill="#ffffff" opacity="0.58"/>
+            <!-- Big Red Blood Drop -->
+            <path d="M88 26 C88 26 42 84 42 114 A46 46 0 0 0 134 114 C134 84 88 26 88 26 Z" fill="#dc2626"/>
+            <path d="M72 86 C62 98 58 112 64 126" fill="none" stroke="#fca5a5" stroke-width="5" stroke-linecap="round"/>
+            <text x="88" y="124" text-anchor="middle" font-family="Arial,sans-serif" font-size="24" font-weight="900" fill="#ffffff">ABO</text>
+            <!-- Test Tube Rack -->
+            <rect x="152" y="136" width="106" height="14" rx="5" fill="#7f1d1d"/>
+            <rect x="158" y="74" width="94" height="8" rx="4" fill="#991b1b"/>
+            <rect x="166" y="42" width="18" height="94" rx="9" fill="#ffffff" stroke="#b91c1c" stroke-width="2.2"/>
+            <rect x="168" y="88" width="14" height="46" rx="7" fill="#dc2626"/>
+            <text x="175" y="114" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" font-weight="800" fill="#ffffff">A+</text>
+            <rect x="196" y="42" width="18" height="94" rx="9" fill="#ffffff" stroke="#b91c1c" stroke-width="2.2"/>
+            <rect x="198" y="82" width="14" height="52" rx="7" fill="#f59e0b"/>
+            <text x="205" y="114" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" font-weight="800" fill="#ffffff">B+</text>
+            <rect x="226" y="42" width="18" height="94" rx="9" fill="#ffffff" stroke="#b91c1c" stroke-width="2.2"/>
+            <rect x="228" y="76" width="14" height="58" rx="7" fill="#2563eb"/>
+            <text x="235" y="114" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" font-weight="800" fill="#ffffff">O+</text>
+            <!-- Lab Verified Seal -->
+            <circle cx="136" cy="48" r="18" fill="#16a34a" stroke="#ffffff" stroke-width="3.5"/>
+            <path d="M128 48 L134 54 L144 42" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>`,
+
+        doctor: `
+          <svg viewBox="0 0 280 180" width="268" height="172" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:0 auto;">
+            <rect x="0" y="0" width="280" height="180" rx="16" fill="${tint}"/>
+            <circle cx="228" cy="44" r="30" fill="#ffffff" opacity="0.58"/>
+            <!-- A4 Rx Pad -->
+            <rect x="42" y="20" width="124" height="142" rx="10" fill="#ffffff" stroke="${c}" stroke-width="3"/>
+            <rect x="54" y="34" width="100" height="10" rx="4" fill="${c}"/>
+            <text x="64" y="84" font-family="Georgia,serif" font-size="34" font-weight="800" fill="${c}">Rx</text>
+            <rect x="108" y="66" width="46" height="6" rx="3" fill="#bbf7d0"/>
+            <rect x="56" y="98" width="96" height="6" rx="3" fill="#d6d3d1"/>
+            <rect x="56" y="112" width="84" height="6" rx="3" fill="#d6d3d1"/>
+            <rect x="56" y="126" width="70" height="6" rx="3" fill="#d6d3d1"/>
+            <circle cx="144" cy="140" r="14" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+            <path d="M138 140 L142 144 L150 136" fill="none" stroke="#15803d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <!-- Stethoscope -->
+            <path d="M196 36 V66 C196 92 240 92 240 66 V36" fill="none" stroke="#0f766e" stroke-width="5" stroke-linecap="round"/>
+            <circle cx="196" cy="34" r="5" fill="#1c1917"/>
+            <circle cx="240" cy="34" r="5" fill="#1c1917"/>
+            <path d="M218 86 V120 C218 134 202 138 194 126" fill="none" stroke="#0f766e" stroke-width="5" stroke-linecap="round"/>
+            <circle cx="190" cy="122" r="13" fill="#ffffff" stroke="#0f766e" stroke-width="4.5"/>
+            <circle cx="190" cy="122" r="5" fill="#16a34a"/>
+            <!-- Capsule -->
+            <g transform="rotate(-24 234 134)">
+              <rect x="210" y="122" width="48" height="22" rx="11" fill="#ea580c"/>
+              <rect x="234" y="122" width="24" height="22" rx="11" fill="#ffffff" stroke="#ea580c" stroke-width="2"/>
+            </g>
+          </svg>`,
+
+        helpdesk: `
+          <svg viewBox="0 0 280 180" width="268" height="172" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:0 auto;">
+            <rect x="0" y="0" width="280" height="180" rx="16" fill="${tint}"/>
+            <circle cx="62" cy="138" r="30" fill="#ffffff" opacity="0.52"/>
+            <!-- Smartphone -->
+            <rect x="44" y="18" width="96" height="146" rx="16" fill="#1c1917"/>
+            <rect x="52" y="30" width="80" height="118" rx="9" fill="#ffffff"/>
+            <rect x="78" y="23" width="28" height="4" rx="2" fill="#57534e"/>
+            <rect x="60" y="38" width="64" height="18" rx="5" fill="${c}"/>
+            <rect x="68" y="64" width="48" height="48" rx="5" fill="#fff7ed" stroke="${c}" stroke-width="2"/>
+            <rect x="74" y="70" width="14" height="14" fill="#1c1917"/>
+            <rect x="77" y="73" width="8" height="8" fill="#ffffff"/>
+            <rect x="96" y="70" width="14" height="14" fill="#1c1917"/>
+            <rect x="99" y="73" width="8" height="8" fill="#ffffff"/>
+            <rect x="74" y="92" width="14" height="14" fill="#1c1917"/>
+            <rect x="77" y="95" width="8" height="8" fill="#ffffff"/>
+            <rect x="96" y="92" width="7" height="7" fill="${c}"/>
+            <rect x="103" y="99" width="7" height="7" fill="#1c1917"/>
+            <rect x="62" y="120" width="60" height="8" rx="4" fill="#16a34a"/>
+            <rect x="62" y="133" width="46" height="6" rx="3" fill="#fed7aa"/>
+            <!-- Scan Corner Brackets -->
+            <path d="M58 62 H68 M58 62 V72" fill="none" stroke="#16a34a" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M126 62 H116 M126 62 V72" fill="none" stroke="#16a34a" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M58 114 H68 M58 114 V104" fill="none" stroke="#16a34a" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M126 114 H116 M126 114 V104" fill="none" stroke="#16a34a" stroke-width="2.5" stroke-linecap="round"/>
+            <!-- Speaker + Sound Waves -->
+            <rect x="162" y="54" width="18" height="32" rx="4" fill="${c}"/>
+            <polygon points="180,54 206,36 206,104 180,86" fill="#ea580c"/>
+            <path d="M218 54 Q232 70 218 86" fill="none" stroke="#16a34a" stroke-width="4" stroke-linecap="round"/>
+            <path d="M228 42 Q250 70 228 98" fill="none" stroke="#16a34a" stroke-width="4" stroke-linecap="round"/>
+            <path d="M238 30 Q268 70 238 110" fill="none" stroke="#f59e0b" stroke-width="3.5" stroke-linecap="round"/>
+            <!-- PDF Badge -->
+            <rect x="166" y="120" width="84" height="36" rx="10" fill="#15803d"/>
+            <text x="208" y="143" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" font-weight="800" fill="#ffffff">PDF + AUDIO</text>
+          </svg>`
+      };
+      return svgs[type] || svgs.welcome;
+    }
+
     async function printCampCounterPlacardsPDF() {
       const s = state.settings;
       const publicUrl = `${window.location.origin}${window.location.pathname}`;
       const qrUrl = await generateQRDataURL(publicUrl, 168);
+      const bnFont = "'Noto Serif Bengali', serif";
+      const campDateStr = formatDisplayDate(s.camp_date);
+      const nextCampStr = formatDisplayDate(s.next_followup_date);
 
-      const counters = [
-        { code: 'DESK 01', en: 'REGISTRATION & QR SLIP', bn: 'রোগী নাম নথিভুক্তিকরণ ও স্লিপ কাউন্টার', sub: 'New & Returning Patients · Permanent Patient ID', color: '#ea580c', tint: '#fff7ed' },
-        { code: 'COUNTER 1', en: 'VITALS & AI SCREENING', bn: 'ব্লাড প্রেসার, সুগার ও প্রাথমিক পরীক্ষা', sub: 'BP · Blood Sugar · SpO2 · Weight · Pulse · Temp', color: '#0284c7', tint: '#f0f9ff' },
-        { code: 'COUNTER 2', en: 'BLOOD GROUP LAB', bn: 'রক্তের গ্রুপ পরীক্ষা ল্যাব কাউন্টার', sub: 'Lab-Verified ABO/Rh Testing · Free Blood ID Card', color: '#dc2626', tint: '#fef2f2' },
-        { code: 'COUNTER 3', en: 'DOCTOR CONSULTATION', bn: 'চিকিৎসকের পরামর্শ ও প্রেসক্রিপশন ডেস্ক', sub: 'On-Spot & Tele-Rx Medical Officers · NMC-Aligned Rx', color: '#15803d', tint: '#f0fdf4' },
-        { code: 'HELP DESK', en: 'LIVE REPORT & BANGLA AUDIO', bn: 'কিউআর স্ক্যান করে বাংলায় রিপোর্ট শুনুন', sub: 'Scan QR with phone camera · Download PDF & Pocket ID', color: '#b45309', tint: '#fffbeb' }
+      const flowSteps = [
+        { k: 'reg', label: '01 Registration' },
+        { k: 'vitals', label: '02 Vitals Check' },
+        { k: 'lab', label: '03 Blood Lab' },
+        { k: 'doctor', label: '04 Doctor Rx' },
+        { k: 'help', label: '05 QR & Audio' }
       ];
 
-      showOrbital('Generating Counter Signs PDF...', '5 A4 Landscape Placards (EN + বাংলা)');
+      const placards = [
+        {
+          code: 'WELCOME',
+          stepKey: 'all',
+          svgType: 'welcome',
+          color: '#ea580c',
+          colorDark: '#9a3412',
+          tint: '#fff7ed',
+          softBorder: '#fdba74',
+          en: 'WELCOME TO FREE HEALTH CAMP',
+          bn: 'বিনামূল্যে স্বাস্থ্য পরীক্ষা ও রক্তের গ্রুপ নির্ণয় শিবিরে স্বাগতম',
+          sub: 'Independent Non-Govt Community Healthcare Initiative · সবার জন্য সম্পূর্ণ বিনামূল্যে',
+          imgCapBn: 'সুস্থ গ্রাম, সুরক্ষিত পরিবার — একসাথে সবার পাশে',
+          cards: [
+            { badge: 'STEP 1', en: 'Registration & QR Slip', bn: 'নাম লিখিয়ে স্থায়ী পেশেন্ট আইডি ও কিউআর স্লিপ সংগ্রহ করুন।' },
+            { badge: 'STEP 2', en: 'Vitals & AI Screening', bn: 'ব্লাড প্রেসার, সুগার, অক্সিজেন (SpO2), জ্বর ও ওজন পরীক্ষা।' },
+            { badge: 'STEP 3', en: 'Lab Blood Grouping', bn: 'ল্যাব-যাচাইকৃত রক্তের গ্রুপ পরীক্ষা ও ডিজিটাল পকেট আইডি কার্ড।' },
+            { badge: 'STEP 4', en: 'Doctor Rx & Bangla Audio', bn: 'ডাক্তারবাবুর ডিজিটাল প্রেসক্রিপশন ও বাংলায় অডিও রিপোর্ট।' }
+          ],
+          noteBn: 'বিশেষ অগ্রাধিকার (Priority Line): ৬০ বছরের বেশি বয়সী প্রবীণ নাগরিক, গর্ভবতী মা ও বিশেষভাবে সক্ষম ব্যক্তিদের আগে দেখা হবে।',
+          noteEn: 'Priority queue for Senior Citizens (60+), Pregnant Women & Differently-Abled patients.',
+          nextTitle: 'START HERE · শুরু করুন',
+          nextBn: 'প্রথমে DESK 01 (রেজিস্ট্রেশন)-এ লাইন দিন',
+          nextEn: 'Bring your phone number & old prescriptions (if any)'
+        },
+        {
+          code: 'DESK 01',
+          stepKey: 'reg',
+          svgType: 'registration',
+          color: '#ea580c',
+          colorDark: '#c2410c',
+          tint: '#fff7ed',
+          softBorder: '#fdba74',
+          en: 'REGISTRATION & QR SLIP DESK',
+          bn: 'রোগী নাম নথিভুক্তিকরণ ও কিউআর স্লিপ কাউন্টার',
+          sub: 'New & Repeat Patients · Permanent Patient ID Valid for Every Future Camp',
+          imgCapBn: 'একটি স্থায়ী আইডি কার্ডেই সব ভবিষ্যতের রিপোর্ট সুরক্ষিত থাকবে',
+          cards: [
+            { badge: 'NEW', en: 'New Patient Entry', bn: 'নাম, বয়স, গ্রাম ও ১০ সংখ্যার মোবাইল নম্বর দিয়ে স্থায়ী ID নিন।' },
+            { badge: 'REPEAT', en: 'Returning Camp Patients', bn: 'আগের স্লিপ বা মোবাইল নম্বর দিলে পুরোনো রিপোর্টের সাথে তুলনা হবে।' },
+            { badge: 'PHOTO', en: 'Old Prescription Photo', bn: 'পুরোনো ওষুধ বা প্রেসক্রিপশন থাকলে ছবি তুলে ডাক্তারকে পাঠান।' },
+            { badge: 'SAFETY', en: 'Allergy & Blood Group', bn: 'কোনো ওষুধে অ্যালার্জি থাকলে ও রক্তের গ্রুপ জানা থাকলে অবশ্যই জানান।' }
+          ],
+          noteBn: 'স্বেচ্ছায় রক্তদাতা (Voluntary Blood Donor): ১৮ থেকে ৬৫ বছর বয়সী ও ওজন ৪৫ কেজির বেশি হলে রক্তদাতা তালিকায় নাম লেখাতে পারেন।',
+          noteEn: 'Known or Lab-Verified blood groups skip Counter 2 automatically to save waiting time.',
+          nextTitle: 'এরপর যান · NEXT STEP',
+          nextBn: 'স্লিপ নিয়ে COUNTER 1 (ভাইটালস)-এ যান',
+          nextEn: 'Keep your printed Thermal QR Slip safe until the camp ends'
+        },
+        {
+          code: 'COUNTER 1',
+          stepKey: 'vitals',
+          svgType: 'vitals',
+          color: '#0284c7',
+          colorDark: '#075985',
+          tint: '#f0f9ff',
+          softBorder: '#7dd3fc',
+          en: 'VITALS & AI SCREENING',
+          bn: 'ব্লাড প্রেসার, সুগার, অক্সিজেন ও প্রাথমিক স্বাস্থ্য পরীক্ষা',
+          sub: 'Instant BP · Blood Sugar · SpO2 · Pulse · Weight / Height (BMI) · Temperature',
+          imgCapBn: 'স্মার্ট সেন্সর ও এআই স্ক্রিনিং-এর মাধ্যমে তাৎক্ষণিক ঝুঁকি নির্ণয়',
+          cards: [
+            { badge: 'BP & PULSE', en: 'Blood Pressure & Pulse', bn: 'রিপোর্ট মাপার আগে ৫ মিনিট শান্ত হয়ে বসুন, পা ক্রস করবেন না।' },
+            { badge: 'SUGAR', en: 'Glucometer Sugar Test', bn: 'খালি পেটে (FBS), খাওয়ার পরে (PP) নাকি র‍্যান্ডম (RBS) তা বলুন।' },
+            { badge: 'SpO2 & BMI', en: 'Oxygen, Temp & Weight', bn: 'আঙুলে অক্সিজেন (SpO2), জ্বর (তাপমাত্রা), ওজন ও উচ্চতা মাপা হবে।' },
+            { badge: 'TRIAGE', en: 'Color Alert System', bn: 'সবুজ = স্বাভাবিক · হলুদ = নজর রাখুন · লাল = দ্রুত ডাক্তার দেখান।' }
+          ],
+          noteBn: 'জরুরি সতর্কতা: বুকে ব্যথা, শ্বাসকষ্ট বা অতিরিক্ত মাথা ঘোরা থাকলে লাইনে না দাঁড়িয়ে এখনই ভলান্টিয়ারকে জানান।',
+          noteEn: 'Sit calmly 5 minutes before BP check. Alert staff immediately for chest pain or breathlessness.',
+          nextTitle: 'এরপর যান · NEXT STEP',
+          nextBn: 'রক্তের গ্রুপ অজানা হলে COUNTER 2 · জানা থাকলে COUNTER 3',
+          nextEn: 'Follow the tick-mark checklist printed on your Thermal Slip'
+        },
+        {
+          code: 'COUNTER 2',
+          stepKey: 'lab',
+          svgType: 'lab',
+          color: '#dc2626',
+          colorDark: '#991b1b',
+          tint: '#fef2f2',
+          softBorder: '#fca5a5',
+          en: 'BLOOD GROUP LAB DESK',
+          bn: 'রক্তের গ্রুপ পরীক্ষা ও ডিজিটাল ব্লাড আইডি কাউন্টার',
+          sub: 'Free Lab-Verified ABO / Rh Grouping · Optional Glucometer Blood Sugar Test',
+          imgCapBn: 'মাত্র এক ফোঁটা রক্তেই নিরাপদ ল্যাব-যাচাইকৃত ব্লাড গ্রুপ রিপোর্ট',
+          cards: [
+            { badge: 'ABO / Rh', en: 'Safe Single-Use Test', bn: 'নতুন জীবাণুমুক্ত নিডল ও স্লাইড দিয়ে রক্তের গ্রুপ পরীক্ষা করা হয়।' },
+            { badge: 'SMART SKIP', en: 'Already Verified?', bn: 'আগেই ল্যাব-যাচাইকৃত ব্লাড গ্রুপ থাকলে এই পরীক্ষা লাগবে না।' },
+            { badge: 'ID CARD', en: 'Pocket Blood ID Card', bn: 'ল্যাব ভেরিফিকেশনের পর ফোনে ডিজিটাল পকেট আইডি কার্ড পাবেন।' },
+            { badge: 'PRIVACY', en: 'Hidden Phone Numbers', bn: 'রক্তদাতাদের মোবাইল নম্বর ওয়েবসাইটে গোপন ও সুরক্ষিত রাখা হয়।' }
+          ],
+          noteBn: 'রক্ত পরীক্ষার পর তুলো দিয়ে ২ মিনিট চেপে ধরুন। ব্যবহৃত নিডল ও তুলো কেবল নির্দিষ্ট লাল/হলুদ বর্জ্য বিনেই ফেলা হয়।',
+          noteEn: 'Press cotton gently for 2 mins after finger prick. Zero reuse of sterile needles/lancets.',
+          nextTitle: 'এরপর যান · NEXT STEP',
+          nextBn: 'পরীক্ষা শেষে COUNTER 3 (ডাক্তারবাবু)-র কাছে যান',
+          nextEn: 'Your Lab-Verified Blood Group updates automatically in your QR report'
+        },
+        {
+          code: 'COUNTER 3',
+          stepKey: 'doctor',
+          svgType: 'doctor',
+          color: '#15803d',
+          colorDark: '#166534',
+          tint: '#f0fdf4',
+          softBorder: '#86efac',
+          en: 'DOCTOR CONSULTATION & Rx',
+          bn: 'চিকিৎসকের পরামর্শ ও ডিজিটাল প্রেসক্রিপশন ডেস্ক',
+          sub: 'On-Spot & Remote Tele-Rx Medical Officers · NMC-Aligned A4 Prescription PDF',
+          imgCapBn: 'সঠিক ওষুধ, মাত্রা ও বাংলায় খাওয়ার নিয়মসহ যাচাইকৃত প্রেসক্রিপশন',
+          cards: [
+            { badge: 'PRIORITY', en: 'Red Triage First', bn: 'যাদের প্রেসার/সুগার খুব বেশি বা অক্সিজেন কম, তাঁদের আগে দেখা হবে।' },
+            { badge: 'HISTORY', en: 'Share Full History', bn: 'পুরোনো ওষুধ, অ্যালার্জি, গর্ভাবস্থা বা দীর্ঘদিনের রোগ স্পষ্ট জানান।' },
+            { badge: 'CLEAR Rx', en: 'Bangla Meal Timings', bn: 'কোন ওষুধ খালি পেটে ও কোনটা ভরা পেটে খাবেন বাংলায় লেখা থাকবে।' },
+            { badge: 'REFERRAL', en: 'BPHC / Hospital Slip', bn: 'প্রয়োজনে জরুরি পরীক্ষার বা বিপিএইচসি হাসপাতালের রেফারেল স্লিপ মিলবে।' }
+          ],
+          noteBn: 'ডাক্তারবাবু অনলাইনে (Tele-Rx) প্রেসক্রিপশন যাচাই করলেও আপনার কিউআর স্লিপ স্ক্যান করে সাথে সাথে ডাউনলোড করতে পারবেন।',
+          noteEn: 'Keep your follow-up date & medicine course duration noted before leaving the desk.',
+          nextTitle: 'এরপর যান · NEXT STEP',
+          nextBn: 'রিপোর্ট ও বাংলা অডিও শুনতে HELP DESK-এ আসুন',
+          nextEn: 'Always finish full antibiotic courses & ask doubts before leaving'
+        },
+        {
+          code: 'HELP DESK',
+          stepKey: 'help',
+          svgType: 'helpdesk',
+          color: '#b45309',
+          colorDark: '#78350f',
+          tint: '#fffbeb',
+          softBorder: '#fcd34d',
+          en: 'LIVE REPORT & BANGLA AUDIO',
+          bn: 'কিউআর রিপোর্ট ডাউনলোড ও বাংলায় অডিও হেল্প ডেস্ক',
+          sub: 'Scan QR With Phone Camera · Zero Login · Instant PDF, Health ID & Voice Read-Aloud',
+          imgCapBn: 'ওষুধ খাওয়ার নিয়ম ও রিপোর্ট এখন সহজেই বাংলায় শুনুন',
+          cards: [
+            { badge: '1. SCAN', en: 'Scan Thermal Slip QR', bn: 'ফোনের ক্যামেরা দিয়ে স্লিপের QR কোড স্ক্যান করুন (লগইন লাগবে না)।' },
+            { badge: '2. LISTEN', en: 'Bengali Voice Guide', bn: '“বাংলায় রিপোর্ট শুনুন” বাটনে ক্লিক করে সব তথ্য ও ওষুধের নিয়ম শুনুন।' },
+            { badge: '3. SAVE', en: 'PDF & Pocket ID Card', bn: 'A4 ডায়াগনস্টিক PDF, ডাক্তারের Rx PDF ও পকেট আইডি ডাউনলোড করুন।' },
+            { badge: '4. HELP', en: 'Coordinator Callback', bn: 'কোনো নিয়ম বুঝতে অসুবিধা হলে ওয়েবসাইটে কলব্যাক রিকোয়েস্ট পাঠান।' }
+          ],
+          noteBn: 'পরবর্তী ফলো-আপ ক্যাম্পে আসার সময় অবশ্যই আপনার স্থায়ী Patient ID স্লিপ বা ফোনের Pocket Health ID Card সঙ্গে আনবেন।',
+          noteEn: 'For urgent emergency symptoms (chest pain, breathlessness, fainting), call 108 / 112 immediately.',
+          nextTitle: 'সাহায্য ও জরুরি নম্বর',
+          nextBn: 'জরুরি অ্যাম্বুলেন্স: ১০৮ / ১১২',
+          nextEn: `Camp Helpline: ${s.coordinator_phone || 'Contact Desk'}`
+        }
+      ];
+
+      showOrbital('Generating 6 Illustrated Placards...', 'A4 Landscape HD · EN + বাংলা + Offline Vectors');
       try {
         const { jsPDF } = window.jspdf;
         const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
-        const bnFont = "'Noto Serif Bengali', serif";
 
-        for (let i = 0; i < counters.length; i++) {
-          const c = counters[i];
+        for (let i = 0; i < placards.length; i++) {
+          const p = placards[i];
+          const illuSVG = getPlacardIllustrationSVG(p.svgType, p.color, p.tint);
+          const sealHTML = s.camp_stamp
+            ? `<img src="${s.camp_stamp}" alt="Stamp" style="width:66px;height:66px;object-fit:contain;flex-shrink:0;" />`
+            : getOfficialCampSealSVG(66);
+
+          const flowBarHTML = flowSteps.map((st, idx) => {
+            const active = p.stepKey === 'all' || p.stepKey === st.k;
+            return `
+              <div style="display:flex;align-items:center;gap:6px;">
+                <span style="display:inline-block;padding:4px 11px 6px;border-radius:999px;font-size:10.5px;font-weight:800;line-height:1;background:${active ? p.color : '#ffffff'};color:${active ? '#ffffff' : '#57534e'};border:1.5px solid ${active ? p.color : '#d6d3d1'};">${esc(st.label)}</span>
+                ${idx < flowSteps.length - 1 ? `<span style="color:${p.color};font-weight:800;font-size:13px;">→</span>` : ''}
+              </div>`;
+          }).join('');
+
+          const cardsHTML = p.cards.map(c => `
+            <div style="background:#ffffff;border:1.8px solid ${p.softBorder};border-left:5px solid ${p.color};border-radius:14px;padding:11px 13px;display:flex;flex-direction:column;gap:4px;">
+              <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
+                <span style="display:inline-block;background:${p.tint};color:${p.colorDark};border:1px solid ${p.softBorder};border-radius:6px;padding:2.5px 8px 4.5px;font-size:9.5px;font-weight:800;line-height:1;letter-spacing:0.04em;">${esc(c.badge)}</span>
+                <strong style="font-size:14px;color:#1c1917;line-height:1.15;">${esc(c.en)}</strong>
+              </div>
+              <div style="font-family:${bnFont};font-size:13.2px;font-weight:600;color:#292524;line-height:1.48;margin-top:2px;">${esc(c.bn)}</div>
+            </div>`).join('');
+
           const html = `
-            <div style="box-sizing:border-box;width:1123px;height:794px;background:#ffffff;padding:28px;display:flex;font-family:'Plus Jakarta Sans',Arial,sans-serif;color:#1c1917;">
-              <div style="flex:1;border:8px solid ${c.color};border-radius:26px;background:${c.tint};padding:34px 44px;display:flex;flex-direction:column;justify-content:space-between;text-align:center;">
-                <div style="display:flex;align-items:center;justify-content:space-between;">
+            <div style="box-sizing:border-box;width:1123px;height:794px;background:#ffffff;padding:18px;display:flex;font-family:'Plus Jakarta Sans',Arial,sans-serif;color:#1c1917;">
+              <div style="flex:1;border:6px solid ${p.color};border-radius:24px;background:${p.tint};overflow:hidden;position:relative;display:flex;flex-direction:column;justify-content:space-between;">
+
+                <!-- Decorative Low-Opacity Alpona Corner Watermark -->
+                <svg viewBox="0 0 220 220" width="280" height="280" style="position:absolute;right:-70px;bottom:48px;opacity:0.075;color:${p.color};pointer-events:none;" fill="none" stroke="currentColor" stroke-width="1.6">
+                  <circle cx="110" cy="110" r="96" stroke-dasharray="4 5"/>
+                  <circle cx="110" cy="110" r="68"/>
+                  <ellipse cx="110" cy="44" rx="14" ry="30"/>
+                  <ellipse cx="110" cy="176" rx="14" ry="30"/>
+                  <ellipse cx="44" cy="110" rx="30" ry="14"/>
+                  <ellipse cx="176" cy="110" rx="30" ry="14"/>
+                  <ellipse cx="110" cy="44" rx="14" ry="30" transform="rotate(45 110 110)"/>
+                  <ellipse cx="110" cy="176" rx="14" ry="30" transform="rotate(45 110 110)"/>
+                  <ellipse cx="44" cy="110" rx="30" ry="14" transform="rotate(45 110 110)"/>
+                  <ellipse cx="176" cy="110" rx="30" ry="14" transform="rotate(45 110 110)"/>
+                </svg>
+
+                <!-- 1. TOP COLORED HEADER BAND -->
+                <div style="background:linear-gradient(125deg,${p.colorDark} 0%,${p.color} 100%);color:#ffffff;padding:13px 26px;display:flex;align-items:center;justify-content:space-between;gap:14px;position:relative;z-index:2;">
                   <div style="display:flex;align-items:center;gap:12px;">
-                    ${getPrintLogoHTML(1, 56)}
-                    ${getPrintLogoHTML(2, 56)}
-                    <div style="text-align:left;">
-                      <div style="font-size:20px;font-weight:800;color:#1c1917;">${esc(s.camp_title || 'JibanSathi Care Drive')}</div>
-                      <div style="font-size:13px;font-weight:700;color:${c.color};">${esc(s.org_names || 'EaseLifeConnect × Indian Workers')}</div>
+                    <div style="display:flex;align-items:center;gap:6px;">
+                      ${getPrintLogoHTML(1, 48)}
+                      ${getPrintLogoHTML(2, 48)}
+                    </div>
+                    <div>
+                      <div style="font-size:19px;font-weight:800;line-height:1.15;">${esc(s.camp_title || 'JibanSathi Care Drive')}</div>
+                      <div style="font-size:11.8px;font-weight:700;opacity:0.94;margin-top:2px;">${esc(s.org_names || 'EaseLifeConnect × Indian Workers')} · Community Non-Govt Health Initiative</div>
                     </div>
                   </div>
-                  <span style="display:inline-block;background:${c.color};color:#fff;border-radius:999px;padding:10px 26px 14px;font-size:24px;font-weight:800;line-height:1;letter-spacing:0.06em;">${esc(c.code)}</span>
-                </div>
-
-                <div style="padding:18px 0;">
-                  <div style="font-size:52px;font-weight:800;color:${c.color};line-height:1.12;letter-spacing:-0.02em;">${esc(c.en)}</div>
-                  <div style="font-family:${bnFont};font-size:38px;font-weight:800;color:#1c1917;margin-top:16px;line-height:1.3;">${esc(c.bn)}</div>
-                  <div style="font-size:20px;font-weight:700;color:#44403c;margin-top:18px;">${esc(c.sub)}</div>
-                </div>
-
-                <div style="display:flex;align-items:center;justify-content:space-between;padding-top:18px;border-top:2px dashed ${c.color};">
-                  <div style="text-align:left;font-size:15px;font-weight:700;color:#44403c;">
-                    <div>${esc(s.venue || 'Camp Venue')} · ${esc(formatDisplayDate(s.camp_date))}</div>
-                    <div style="color:${c.color};margin-top:4px;">Emergency: 108 / 112 · Helpline: ${esc(s.coordinator_phone || '—')}</div>
+                  <div style="display:flex;align-items:center;gap:10px;">
+                    <span style="display:inline-block;background:rgba(255,255,255,0.20);border:1.5px solid rgba(255,255,255,0.52);color:#ffffff;border-radius:999px;padding:6px 14px 8px;font-size:11.5px;font-weight:800;line-height:1;letter-spacing:0.05em;">100% FREE · বিনামূল্যে</span>
+                    <span style="display:inline-block;background:#ffffff;color:${p.colorDark};border-radius:999px;padding:8px 22px 11px;font-size:21px;font-weight:800;line-height:1;letter-spacing:0.05em;">${esc(p.code)}</span>
                   </div>
+                </div>
+
+                <!-- 2. BIG HEADLINE ROW -->
+                <div style="padding:13px 28px 6px;position:relative;z-index:2;border-bottom:1.5px dashed ${p.softBorder};">
+                  <div style="font-size:34px;font-weight:800;color:${p.colorDark};line-height:1.1;letter-spacing:-0.02em;">${esc(p.en)}</div>
+                  <div style="font-family:${bnFont};font-size:26px;font-weight:800;color:#1c1917;margin-top:5px;line-height:1.25;">${esc(p.bn)}</div>
+                  <div style="font-size:12.5px;font-weight:700;color:#57534e;margin-top:3px;">${esc(p.sub)}</div>
+                </div>
+
+                <!-- 3. RICH 2-COLUMN ILLUSTRATED CONTENT BODY -->
+                <div style="flex:1;display:grid;grid-template-columns:1fr 312px;gap:18px;padding:13px 28px 10px;align-items:stretch;position:relative;z-index:2;">
+                  <!-- Left Column: 2x2 Detailed Cards + Important Rules Box -->
+                  <div style="display:flex;flex-direction:column;justify-content:space-between;gap:10px;">
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                      ${cardsHTML}
+                    </div>
+                    <div style="background:#ffffff;border:1.8px solid ${p.color};border-radius:14px;padding:11px 15px;display:flex;align-items:flex-start;gap:10px;">
+                      <span style="display:inline-block;background:${p.color};color:#ffffff;border-radius:8px;padding:4px 9px 6px;font-size:10px;font-weight:800;line-height:1;flex-shrink:0;margin-top:2px;">IMPORTANT</span>
+                      <div>
+                        <div style="font-family:${bnFont};font-size:13.2px;font-weight:700;color:#1c1917;line-height:1.45;">${esc(p.noteBn)}</div>
+                        <div style="font-size:11px;font-weight:700;color:#57534e;margin-top:3px;">${esc(p.noteEn)}</div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Right Column: Big Vector Illustration + Next Step Callout -->
+                  <div style="display:flex;flex-direction:column;justify-content:space-between;gap:10px;">
+                    <div style="background:#ffffff;border:2px solid ${p.softBorder};border-radius:18px;padding:12px 12px 10px;text-align:center;box-shadow:0 6px 16px rgba(0,0,0,0.06);">
+                      ${illuSVG}
+                      <div style="font-family:${bnFont};font-size:12.6px;font-weight:700;color:${p.colorDark};margin-top:8px;line-height:1.38;">${esc(p.imgCapBn)}</div>
+                    </div>
+
+                    <div style="background:linear-gradient(135deg,${p.colorDark},${p.color});color:#ffffff;border-radius:15px;padding:12px 15px;text-align:center;">
+                      <div style="font-size:10.5px;font-weight:800;letter-spacing:0.06em;opacity:0.92;">${esc(p.nextTitle)}</div>
+                      <div style="font-family:${bnFont};font-size:14.5px;font-weight:800;margin-top:4px;line-height:1.35;">${esc(p.nextBn)}</div>
+                      <div style="font-size:10.5px;font-weight:600;opacity:0.94;margin-top:3px;">${esc(p.nextEn)}</div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 4. COMPACT 5-STEP CAMP FLOW BAR -->
+                <div style="padding:7px 26px;background:rgba(255,255,255,0.75);border-top:1px solid ${p.softBorder};display:flex;align-items:center;justify-content:center;gap:8px;position:relative;z-index:2;">
+                  ${flowBarHTML}
+                </div>
+
+                <!-- 5. FOOTER: VENUE, DATE, FOLLOW-UP, SEAL & LIVE QR -->
+                <div style="background:#ffffff;border-top:2px solid ${p.color};padding:10px 26px;display:flex;align-items:center;justify-content:space-between;gap:14px;position:relative;z-index:2;">
+                  <div style="font-size:12px;line-height:1.48;color:#44403c;">
+                    <div style="font-weight:800;color:#1c1917;font-size:13px;">${esc(s.venue || 'Camp Venue')}</div>
+                    <div><strong>Camp Date:</strong> ${esc(campDateStr)} &nbsp;·&nbsp; <strong>Next Follow-Up:</strong> ${esc(nextCampStr)}</div>
+                    <div style="color:${p.colorDark};font-weight:800;">Emergency: 108 / 112 &nbsp;·&nbsp; Camp Helpline: ${esc(s.coordinator_phone || 'Contact Desk')}</div>
+                  </div>
+
                   <div style="display:flex;align-items:center;gap:14px;">
-                    <div style="text-align:right;font-family:${bnFont};font-size:16px;font-weight:700;color:#1c1917;">
-                      রিপোর্ট ও বাংলা অডিওর জন্য<br/><span style="color:${c.color};">QR কোড স্ক্যান করুন →</span>
+                    ${sealHTML}
+                    <div style="display:flex;align-items:center;gap:10px;padding-left:12px;border-left:1.5px dashed ${p.softBorder};">
+                      <div style="text-align:right;font-family:${bnFont};font-size:12.5px;font-weight:700;color:#1c1917;line-height:1.38;">
+                        লাইভ রিপোর্ট ও বাংলা<br/><span style="color:${p.colorDark};">অডিওর জন্য স্ক্যান করুন →</span>
+                      </div>
+                      ${qrUrl ? `<img src="${qrUrl}" alt="Portal QR" style="width:76px;height:76px;border:2px solid ${p.color};border-radius:8px;padding:3px;background:#ffffff;" />` : ''}
                     </div>
-                    ${qrUrl ? `<img src="${qrUrl}" alt="Portal QR" style="width:108px;height:108px;border:2px solid ${c.color};border-radius:10px;padding:4px;background:#fff;" />` : ''}
                   </div>
                 </div>
               </div>
@@ -9640,8 +10072,8 @@ async function handleSaveCampUser(e) {
           pdf.addImage(canvas.toDataURL('image/jpeg', 0.94), 'JPEG', 0, 0, 297, 210, undefined, 'FAST');
         }
 
-        pdf.save(`JibanSathi_Counter_Placards_${new Date().toISOString().slice(0, 10)}.pdf`);
-        finishOrbitalSuccess('Counter Placards Ready!', '5 A4 Landscape signs exported');
+        pdf.save(`JibanSathi_Illustrated_Placards_6Pages_${new Date().toISOString().slice(0, 10)}.pdf`);
+        finishOrbitalSuccess('6 Illustrated Placards Ready!', 'A4 Landscape PDF downloaded');
       } catch (err) {
         console.error(err);
         hideOrbital();
