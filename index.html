@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" ontent="#ea580c" />
+  <meta name="theme-color" content="#ea580c" />
   <title>JibanSathi Care Drive v3.0 — EaseLifeConnect × Indian Workers</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='l' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ea580c'/%3E%3Cstop offset='100%25' stop-color='%239a3412'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='1.5' y='1.5' width='61' height='61' rx='17' fill='url(%23l)' stroke='%23fbbf24' stroke-width='2.5'/%3E%3Cg fill='%23fed7aa'%3E%3Cpath d='M32 20 Q40 32 32 46 Q24 32 32 20 Z' transform='rotate(-65 32 46)'/%3E%3Cpath d='M32 20 Q40 32 32 46 Q24 32 32 20 Z' transform='rotate(65 32 46)'/%3E%3C/g%3E%3Cg fill='%23fff7ed'%3E%3Cpath d='M32 14 Q41 28 32 46 Q23 28 32 14 Z' transform='rotate(-34 32 46)'/%3E%3Cpath d='M32 14 Q41 28 32 46 Q23 28 32 14 Z' transform='rotate(34 32 46)'/%3E%3C/g%3E%3Cpath d='M32 10 Q46 27 32 46 Q18 27 32 10 Z' fill='%23ffffff'/%3E%3Cpath d='M32 24 C32 24 28.5 29.5 28.5 32.5 A3.5 3.5 0 0 0 35.5 32.5 C35.5 29.5 32 24 32 24 Z' fill='%23dc2626'/%3E%3Cpath d='M16 51 Q32 56 48 51' fill='none' stroke='%234ade80' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -3620,8 +3620,8 @@
       MEDICINES: 'jibansathi_v30_medicines',
       SYNC_QUEUE: 'jibansathi_v30_sync_queue',
       SB_CONFIG: 'jibansathi_v30_sb_config',
-      THEME: 'jibansathi_v30_theme'
-      TOKEN: 'jibansathi_v30_token',
+      THEME: 'jibansathi_v30_theme',
+      TOKEN: 'jibansathi_v30_token'
     };
 
     const DEFAULT_SETTINGS = {
@@ -4094,6 +4094,70 @@ const CLOUD_PROXY_ENDPOINT = '/api/db';
         localStorage.removeItem(STORAGE_KEYS.MEDICINES);
       }
       updateSyncStatusUI();
+    }
+    function updateSyncStatusUI() {
+      const dot = document.getElementById('sync-dot');
+      const txt = document.getElementById('sync-status-text');
+      const qBadge = document.getElementById('sync-queue-count');
+      if (!dot || !txt || !qBadge) return;
+
+      const qLen = state.syncQueue.length;
+      if (qLen > 0) {
+        qBadge.textContent = `${qLen}`;
+        qBadge.classList.remove('hidden');
+      } else {
+        qBadge.classList.add('hidden');
+      }
+
+      if (!navigator.onLine) {
+        dot.className = 'sync-dot offline';
+        txt.textContent = 'Offline Queue';
+      } else if (state.isCloudConnected) {
+        dot.className = 'sync-dot';
+        txt.textContent = 'Cloud Secure';
+      } else {
+        dot.className = 'sync-dot offline';
+        txt.textContent = 'Local Ready';
+      }
+    }
+
+    async function enqueueAndSync(table, op, record) {
+      persistLocalState();
+      if (!canUseCloudProxy()) {
+        state.syncQueue.push({ id: uid('sq'), table, op, record, ts: Date.now() });
+        persistLocalState();
+        return;
+      }
+
+      try {
+        if (op === 'delete') {
+          await cloudApi({ table, action: 'delete', id: record.id });
+        } else {
+          await cloudApi({ table, action: 'upsert', record });
+        }
+      } catch (err) {
+        console.warn(`Cloud push deferred (${table}):`, err.message);
+        state.syncQueue.push({ id: uid('sq'), table, op, record, ts: Date.now() });
+        persistLocalState();
+      }
+    }
+
+    async function flushOfflineSyncQueue() {
+      if (!canUseCloudProxy() || state.syncQueue.length === 0) return;
+      const remaining = [];
+      for (const item of state.syncQueue) {
+        try {
+          if (item.op === 'delete') {
+            await cloudApi({ table: item.table, action: 'delete', id: item.record.id });
+          } else {
+            await cloudApi({ table: item.table, action: 'upsert', record: item.record });
+          }
+        } catch {
+          remaining.push(item);
+        }
+      }
+      state.syncQueue = remaining;
+      persistLocalState();
     }
 
     async function loadPublicBootstrap() {
@@ -5258,91 +5322,6 @@ const CLOUD_PROXY_ENDPOINT = '/api/db';
       speakNext();
     }
 
-      const resetBtn = () => {
-        state.isSpeaking = false;
-        if (btn) {
-          btn.innerHTML = '<i data-lucide="volume-2" style="width:16px;height:16px;"></i> বাংলায় রিপোর্ট শুনুন (Audio)';
-          if (window.lucide) lucide.createIcons();
-        }
-      };
-
-      if (state.isSpeaking) {
-        window.speechSynthesis.cancel();
-        resetBtn();
-        return;
-      }
-
-      const p = state.publicPatient;
-      if (!p) return;
-
-      const lines = [];
-      lines.push(`নমস্কার ${p.name}। জীবনসাথী কেয়ার ড্রাইভ স্বাস্থ্য ক্যাম্পের রিপোর্টে আপনাকে স্বাগত।`);
-      lines.push(`আপনার পেশেন্ট আইডি ${String(p.patient_id || '').replace(/-/g, ' ')}, ভিজিট নম্বর ${p.visit_count || 1}।`);
-
-      if (p.blood_group && p.blood_group !== 'Unknown') {
-        const bgSpoken = p.blood_group.replace('+', ' পজিটিভ').replace('-', ' নেগেটিভ');
-        lines.push(`আপনার রক্তের গ্রুপ ${bgSpoken}।`);
-      }
-
-      if (p.vitals?.bp_sys && p.vitals?.bp_dia) {
-        lines.push(`আপনার ব্লাড প্রেসার ${p.vitals.bp_sys} বাই ${p.vitals.bp_dia}।`);
-      }
-      if (p.vitals?.sugar) {
-        const sTypeBn = p.vitals.sugar_type === 'Fasting' ? 'খালি পেটে' : p.vitals.sugar_type === 'PP' ? 'খাওয়ার পরে' : 'র‍্যান্ডম';
-        lines.push(`আপনার ${sTypeBn} ব্লাড সুগার ${p.vitals.sugar}।`);
-      }
-      if (p.vitals?.weight) lines.push(`আপনার ওজন ${p.vitals.weight} কেজি।`);
-      if (p.vitals?.spo2) lines.push(`রক্তে অক্সিজেনের মাত্রা ${p.vitals.spo2} শতাংশ।`);
-
-      if (p.triage_level === 'RED') {
-        lines.push('সতর্কতা: আপনার রিপোর্টে উচ্চ ঝুঁকি ধরা পড়েছে। অনুগ্রহ করে দ্রুত ডাক্তারবাবু বা নিকটবর্তী হাসপাতালে দেখান।');
-      } else if (p.triage_level === 'YELLOW') {
-        lines.push('আপনার রিপোর্টে মাঝারি সতর্কতা রয়েছে। ডাক্তারের পরামর্শ ও সঠিক খাদ্যাভ্যাস মেনে চলুন।');
-      } else if (p.triage_level === 'GREEN') {
-        lines.push('আপনার প্রাথমিক শারীরিক পরীক্ষা স্বাভাবিক রয়েছে।');
-      }
-
-      const meds = p.prescription?.medicines || [];
-      if (meds.length > 0) {
-        lines.push(`ডাক্তারবাবু আপনার জন্য মোট ${meds.length} টি ওষুধ দিয়েছেন। মন দিয়ে শুনুন।`);
-        meds.forEach((m, i) => {
-          const sigBn = BENGALI_SIG_SPOKEN[m.sig] || BENGALI_SIG_SPOKEN.BDPC;
-          const doseBn = formatBengaliDose(m.dose);
-          const routeBn = m.route && m.route !== 'Oral' ? `, ${BENGALI_ROUTE_SPOKEN[m.route] || m.route}` : '';
-          lines.push(`ওষুধ নম্বর ${i + 1}: ${m.brand}। মাত্রা: ${doseBn}${routeBn}, ${sigBn}, মোট ${m.days} দিন ব্যবহার করবেন।`);
-        });
-        if (p.prescription.followup_date) {
-          lines.push(`পরবর্তী ফলো-আপ চেকআপের তারিখ ${formatDisplayDate(p.prescription.followup_date)}।`);
-        }
-        if (p.prescription.advice) {
-          lines.push(`ডাক্তারবাবুর বিশেষ পরামর্শ: ${p.prescription.advice}।`);
-        }
-      } else {
-        lines.push('আপনার ডাক্তারের প্রেসক্রিপশন এখনো আপলোড হয়নি। অনুগ্রহ করে কিছুক্ষণ পরে আবার দেখুন।');
-      }
-
-      lines.push('সুস্থ থাকুন, ভালো থাকুন। ধন্যবাদ।');
-
-      const utter = new SpeechSynthesisUtterance(lines.join(' '));
-      utter.lang = 'bn-IN';
-      utter.rate = 0.90;
-      utter.pitch = 1.0;
-
-      const bnVoice = getBestBengaliVoice();
-      if (bnVoice) utter.voice = bnVoice;
-
-      utter.onend = resetBtn;
-      utter.onerror = resetBtn;
-
-      state.isSpeaking = true;
-      if (btn) {
-        btn.innerHTML = '<i data-lucide="square" style="width:16px;height:16px;"></i> পড়া বন্ধ করুন (Stop)';
-        if (window.lucide) lucide.createIcons();
-      }
-
-      window.speechSynthesis.cancel();
-      window.speechSynthesis.speak(utter);
-    }
 
     if ('speechSynthesis' in window) {
       window.speechSynthesis.onvoiceschanged = () => { window.speechSynthesis.getVoices(); };
@@ -5374,7 +5353,8 @@ const CLOUD_PROXY_ENDPOINT = '/api/db';
         groups.forEach(g => { counts[g] = 0; });
         eligible.forEach(p => { if (counts[p.blood_group] !== undefined) counts[p.blood_group]++; });
       }
-
+      
+      const maxVal = Math.max(1, ...Object.values(counts));
       const barsEl = document.getElementById('public-donor-bars');
       if (barsEl) {
         barsEl.innerHTML = groups.map(g => {
@@ -7354,9 +7334,10 @@ async function handleSaveCampUser(e) {
         return (m.brand || '').toLowerCase().includes(q) || (m.salt || '').toLowerCase().includes(q) || (m.category || '').toLowerCase().includes(q);
       });
       updateMedicineCountUI();
+      const shown = list.slice(0, 200);
       const tbody = document.getElementById('admin-med-tbody');
       if (tbody) {
-        tbody.innerHTML = list.map(m => `
+        const rowsHtml = shown.map(m => `
           <tr>
             <td><strong>[${esc(m.form)}] ${esc(m.brand)}</strong> <small style="color:var(--text-muted);">${esc(m.strength || '')}</small></td>
             <td><span class="med-salt">${esc(m.salt)}</span></td>
@@ -7369,6 +7350,10 @@ async function handleSaveCampUser(e) {
               </div>
             </td>
           </tr>`).join('');
+        const noteHtml = list.length > 200
+          ? `<tr><td colspan="5" style="text-align:center;color:var(--text-muted);font-weight:700;padding:12px;">Showing first 200 of ${list.length.toLocaleString('en-IN')} matching medicines — type Brand / Salt above to narrow down.</td></tr>`
+          : '';
+        tbody.innerHTML = rowsHtml + noteHtml;
       }
     }
 
@@ -7857,6 +7842,7 @@ async function handleSaveCampUser(e) {
     }
 
     function renderFrontPageShowcase() {
+      const s = state.settings;
       const useCloudStats = !state.currentUser && state.publicStats;
       const pts = state.patients || [];
       const screenedCount = useCloudStats ? state.publicStats.screened : pts.length;
