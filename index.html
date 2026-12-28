@@ -891,9 +891,12 @@
     .rx-watermark-symbol { position: absolute; right: 26px; top: 32%; font-size: 170px; font-weight: 800; color: rgba(234, 88, 12, 0.055); pointer-events: none; line-height: 1; user-select: none; }
 
     @media print {
-      body * { visibility: hidden !important; }
-      #thermal-direct-print, #thermal-direct-print * { visibility: visible !important; }
-      #thermal-direct-print { position: fixed; inset: 0; background: #ffffff !important; color: #000000 !important; display: block !important; }
+      @page { margin: 0; size: auto; }
+      body.printing-thermal { background: #ffffff !important; padding: 0 !important; margin: 0 !important; }
+      body.printing-thermal > :not(#thermal-direct-print) { display: none !important; }
+      #thermal-direct-print { display: block !important; position: static !important; background: #ffffff !important; color: #000000 !important; margin: 0 !important; padding: 0 !important; }
+      #thermal-direct-print .thermal-sheet { border: none !important; box-shadow: none !important; margin: 0 !important; }
+      #thermal-direct-print .th-keep { break-inside: avoid; page-break-inside: avoid; }
     }
     /* =========================================================================
        10. ATTRACTIVE FRONT PAGE: MARQUEE, SCROLLABLE NOTICE BOARD & SHOWCASE
@@ -1728,8 +1731,11 @@
               <button type="button" class="btn btn-outline btn-sm" onclick="generatePocketIDCardPNG(state.publicPatient)">
                 <i data-lucide="credit-card" style="width:16px;height:16px;"></i> Pocket Health ID (PNG)
               </button>
-              <button type="button" class="btn btn-outline btn-sm" onclick="openThermalStudio(state.publicPatient)">
+              <button type="button" class="btn btn-outline btn-sm" onclick="openThermalStudio(state.publicPatient, 'slip')">
                 <i data-lucide="qr-code" style="width:16px;height:16px;"></i> Thermal QR Slip
+              </button>
+              <button type="button" id="pub-th-rx-btn" class="btn btn-outline btn-sm" onclick="openThermalStudio(state.publicPatient, 'rx')">
+                <i data-lucide="printer" style="width:16px;height:16px;"></i> Thermal Rx Slip
               </button>
             </div>
           </div>
@@ -2919,6 +2925,9 @@
                   <button type="button" class="btn btn-primary" style="height:46px;" onclick="generatePrescriptionPDF(getPatientById(state.docSelectedId))">
                     <i data-lucide="file-down" style="width:17px;height:17px;"></i> A4 NMC Rx PDF
                   </button>
+                  <button type="button" class="btn btn-outline" style="height:46px;" onclick="openThermalStudio(getPatientById(state.docSelectedId), 'rx')">
+                    <i data-lucide="printer" style="width:17px;height:17px;"></i> Thermal Rx Slip
+                  </button>
                   <button type="button" class="btn btn-whatsapp" style="height:46px;" onclick="sharePatientReportWhatsApp(getPatientById(state.docSelectedId))">
                     <i data-lucide="message-circle" style="width:17px;height:17px;"></i> WhatsApp Link
                   </button>
@@ -3548,11 +3557,21 @@
             <i data-lucide="printer" style="width:20px;height:20px;"></i>
           </div>
           <div>
-            <h3 style="margin:0;font-size:17px;font-weight:800;">Thermal QR Slip Studio</h3>
-            <div style="font-size:12px;color:var(--text-muted);font-weight:600;">58mm &amp; 80mm Roll · RawBT / Thermer Bluetooth Ready</div>
+            <h3 id="thermal-modal-title" style="margin:0;font-size:17px;font-weight:800;">Thermal QR &amp; Rx Slip Studio</h3>
+            <div style="font-size:12px;color:var(--text-muted);font-weight:600;">58mm &amp; 80mm Roll · High-Contrast B&amp;W · RawBT / Thermer Ready</div>
           </div>
         </div>
         <button type="button" class="icon-btn" onclick="closeModal('modal-thermal')"><i data-lucide="x" style="width:18px;height:18px;"></i></button>
+      </div>
+
+      <!-- Slip Type Switcher -->
+      <div class="portal-mode-tabs" style="margin-bottom:12px;">
+        <button type="button" id="th-mode-slip-btn" class="portal-mode-btn active" onclick="setThermalOption('mode', 'slip')">
+          <i data-lucide="qr-code" style="width:14px;height:14px;"></i> Reg / Lab QR Slip
+        </button>
+        <button type="button" id="th-mode-rx-btn" class="portal-mode-btn" onclick="setThermalOption('mode', 'rx')">
+          <i data-lucide="file-badge" style="width:14px;height:14px;"></i> Prescription (Rx) Slip
+        </button>
       </div>
 
       <div class="form-grid cols-2" style="margin-bottom:14px;padding:12px;border-radius:14px;background:var(--surface-subtle);border:1px solid var(--glass-border);">
@@ -3563,11 +3582,20 @@
             <button type="button" id="th-w80-btn" class="quick-chip" onclick="setThermalOption('width', '80')">80mm Roll</button>
           </div>
         </div>
-        <div class="form-group">
-          <label class="form-label">Slip Mode</label>
+
+        <div id="th-slip-opts-wrap" class="form-group">
+          <label class="form-label">Reg Slip Mode</label>
           <div class="chip-row">
             <button type="button" id="th-single-btn" class="quick-chip" onclick="setThermalOption('dual', false)">Patient Only</button>
             <button type="button" id="th-dual-btn" class="quick-chip active" onclick="setThermalOption('dual', true)">Dual (+ Lab Stub)</button>
+          </div>
+        </div>
+
+        <div id="th-rx-opts-wrap" class="form-group hidden">
+          <label class="form-label">Rx Slip Options</label>
+          <div class="chip-row">
+            <button type="button" id="th-rx-salt-btn" class="quick-chip active" onclick="setThermalOption('rxSalt', !state.thermalRxSalt)">Generic Salt</button>
+            <button type="button" id="th-rx-qr-btn" class="quick-chip active" onclick="setThermalOption('rxQr', !state.thermalRxQr)">Bottom QR</button>
           </div>
         </div>
       </div>
@@ -3930,6 +3958,9 @@
       thermalPatient: null,
       thermalWidth: '58',
       thermalDual: true,
+      thermalMode: 'slip',
+      thermalRxSalt: true,
+      thermalRxQr: true,
       isSpeaking: false,
       badgeUserId: null,
       badgeOrientation: 'portrait',
@@ -4956,12 +4987,14 @@ const CLOUD_PROXY_ENDPOINT = '/api/db';
 
       const rxBadge = document.getElementById('pub-rx-status-badge');
       const dlRxBtn = document.getElementById('pub-dl-rx-btn');
+      const thRxBtn = document.getElementById('pub-th-rx-btn');
       if (rxDone) {
         if (rxBadge) {
           rxBadge.textContent = `Verified by ${p.prescription.doctor_name || state.settings.doctor_name}`;
           rxBadge.className = 'badge badge-green';
         }
         if (dlRxBtn) dlRxBtn.disabled = false;
+        if (thRxBtn) thRxBtn.disabled = false;
         document.getElementById('pub-rx-content').innerHTML = `
           <div style="margin-bottom:12px;font-size:13.5px;">
             <strong>Provisional Diagnosis:</strong> ${esc(p.prescription.diagnosis || 'General Consultation')}
@@ -4992,6 +5025,7 @@ const CLOUD_PROXY_ENDPOINT = '/api/db';
           rxBadge.className = 'badge badge-muted';
         }
         if (dlRxBtn) dlRxBtn.disabled = true;
+        if (thRxBtn) thRxBtn.disabled = true;
         document.getElementById('pub-rx-content').innerHTML = `<div style="color:var(--text-muted);font-size:13.5px;">Your vitals are queued for Remote / On-Spot Doctor review. Scan your QR slip anytime for live updates.</div>`;
       }
 
@@ -6424,7 +6458,12 @@ const CLOUD_PROXY_ENDPOINT = '/api/db';
             <i data-lucide="package-check" style="width:17px;height:17px;"></i> ${p.dispensed ? 'Already Dispensed (Mark Pending)' : 'Confirm Free Medicines Packed & Handed Over'}
           </button>
           <button type="button" class="btn btn-outline btn-sm" onclick="generatePrescriptionPDF(getPatientById('${esc(p.id)}'))">
+            <button type="button" class="btn btn-outline btn-sm" onclick="generatePrescriptionPDF(getPatientById('${esc(p.id)}'))">
             <i data-lucide="printer" style="width:15px;height:15px;"></i> Print A4 Rx
+          </button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="openThermalStudio(getPatientById('${esc(p.id)}'), 'rx')">
+            <i data-lucide="printer" style="width:15px;height:15px;"></i> Thermal Rx Slip
+          </button>
           </button>
         </div>`;
       if (window.lucide) lucide.createIcons();
@@ -9000,34 +9039,266 @@ async function handleSaveCampUser(e) {
     /* =========================================================================
        22. PRO-GRADE THERMAL QR SLIP STUDIO (58mm / 80mm + DUAL STUB + RawBT PNG)
        ========================================================================= */
-    function openThermalStudio(patient) {
+    function openThermalStudio(patient, mode = 'slip') {
       if (!patient) { showToast('No patient selected for thermal slip.', 'warn'); return; }
+      const hasRx = Boolean(patient.prescription && Array.isArray(patient.prescription.medicines) && patient.prescription.medicines.length > 0);
+      if (mode === 'rx' && !hasRx) {
+        showToast('Age prescription "Verify & Save" korun, tarpor Thermal Rx Slip print hobe.', 'warn');
+        return;
+      }
+
       state.thermalPatient = patient;
+      state.thermalMode = mode === 'rx' ? 'rx' : 'slip';
+      syncThermalStudioControls();
       openModal('modal-thermal');
       renderThermalPreview();
     }
 
-    function setThermalOption(key, value) {
-      if (key === 'width') state.thermalWidth = value;
-      if (key === 'dual') state.thermalDual = value;
+    function syncThermalStudioControls() {
+      const isRx = state.thermalMode === 'rx';
+      setElText('thermal-modal-title', isRx ? 'Thermal Prescription (Rx) Studio' : 'Thermal QR Slip Studio');
+      document.getElementById('th-mode-slip-btn')?.classList.toggle('active', !isRx);
+      document.getElementById('th-mode-rx-btn')?.classList.toggle('active', isRx);
+      document.getElementById('th-slip-opts-wrap')?.classList.toggle('hidden', isRx);
+      document.getElementById('th-rx-opts-wrap')?.classList.toggle('hidden', !isRx);
       document.getElementById('th-w58-btn')?.classList.toggle('active', state.thermalWidth === '58');
       document.getElementById('th-w80-btn')?.classList.toggle('active', state.thermalWidth === '80');
       document.getElementById('th-single-btn')?.classList.toggle('active', !state.thermalDual);
       document.getElementById('th-dual-btn')?.classList.toggle('active', state.thermalDual);
+      document.getElementById('th-rx-salt-btn')?.classList.toggle('active', state.thermalRxSalt);
+      document.getElementById('th-rx-qr-btn')?.classList.toggle('active', state.thermalRxQr);
+    }
+
+    function setThermalOption(key, value) {
+      if (key === 'mode') {
+        const p = state.thermalPatient;
+        const hasRx = Boolean(p?.prescription?.medicines?.length);
+        if (value === 'rx' && !hasRx) {
+          showToast('Ei patient-er prescription ekhono save hoyni.', 'warn');
+          return;
+        }
+        state.thermalMode = value;
+      } else if (key === 'width') {
+        state.thermalWidth = value;
+      } else if (key === 'dual') {
+        state.thermalDual = value;
+      } else if (key === 'rxSalt') {
+        state.thermalRxSalt = Boolean(value);
+      } else if (key === 'rxQr') {
+        state.thermalRxQr = Boolean(value);
+      }
+      syncThermalStudioControls();
       renderThermalPreview();
+    }
+
+    function getThermalBnSchedule(sigCode) {
+      const map = {
+        ODAC:   { slots: [1, 0, 0], meal: 'খাবারের ৩০ মি. আগে (সকালে ১ বার)' },
+        ODPC:   { slots: [1, 0, 0], meal: 'খাবারের পরে (সকালে ১ বার)' },
+        BDAC:   { slots: [1, 0, 1], meal: 'খাবারের ৩০ মি. আগে (সকাল ও রাত)' },
+        BDPC:   { slots: [1, 0, 1], meal: 'খাবারের পরে (সকাল ও রাত)' },
+        TDSAC:  { slots: [1, 1, 1], meal: 'খাবারের আগে (সকাল, দুপুর, রাত)' },
+        TDSPC:  { slots: [1, 1, 1], meal: 'খাবারের পরে (সকাল, দুপুর, রাত)' },
+        QIDPC:  { slots: [1, 1, 1], meal: 'দিনে ৪ বার (প্রতি ৬ ঘণ্টা পর)' },
+        HS:     { slots: [0, 0, 1], meal: 'রাতে ঘুমোনোর আগে' },
+        SOS:    { slots: null,      meal: 'প্রয়োজন হলেই খাবেন (SOS)' },
+        STAT:   { slots: null,      meal: 'এখনই ১ বার গ্রহণ করবেন' },
+        Weekly: { slots: null,      meal: 'সপ্তাহে মাত্র ১ বার (খাবারের পরে)' }
+      };
+      return map[sigCode] || map.BDPC;
+    }
+
+    function getThermalBnRoute(route) {
+      const map = {
+        'Right Eye': 'ডান চোখে',
+        'Left Eye': 'বাঁ চোখে',
+        'Both Eyes': 'দুই চোখে',
+        'Right Ear': 'ডান কানে',
+        'Left Ear': 'বাঁ কানে',
+        'Both Ears': 'দুই কানে',
+        'Topical / Local Application': 'আক্রান্ত স্থানে লাগাবেন',
+        'Inhalation': 'শ্বাসের মাধ্যমে নেবেন',
+        'Intramuscular / IV Injection': 'ইনজেকশন'
+      };
+      return route && route !== 'Oral' ? (map[route] || route) : '';
+    }
+
+    async function renderThermalRxSlipHTML(p) {
+      const s = state.settings;
+      const rx = p.prescription || {};
+      const meds = Array.isArray(rx.medicines) ? rx.medicines : [];
+      const v = p.vitals || {};
+      const is58 = state.thermalWidth === '58';
+      const wClass = is58 ? 'w58' : 'w80';
+      const bnFont = "'Noto Serif Bengali', sans-serif";
+      const hasAllergy = p.allergies && !/^none|nil|no|-$/i.test(p.allergies.trim());
+
+      const qrSize = is58 ? 88 : 108;
+      const qrUrl = state.thermalRxQr ? await generateQRDataURL(getPublicReportUrl(p), qrSize) : '';
+
+      const docShort = rx.doctor_short_name || s.doctor_name;
+      const docQual = rx.doctor_qual || s.doctor_qual;
+      const docReg = rx.doctor_reg || s.doctor_reg;
+      const docSigImg = rx.doctor_signature || s.doctor_signature || '';
+      const rxDate = formatDisplayDate(rx.verified_at || s.camp_date);
+      const nextFollow = formatDisplayDate(rx.followup_date || s.next_followup_date);
+
+      const customAdvice = String(rx.advice || '').trim();
+      const autoBnTips = typeof buildBengaliClinicalAdvice === 'function'
+        ? buildBengaliClinicalAdvice(p, { advice: '' })
+        : '';
+
+      const vitalBits = [];
+      if (v.bp_sys && v.bp_dia) vitalBits.push(`BP:${v.bp_sys}/${v.bp_dia}`);
+      if (v.sugar) vitalBits.push(`Sugar:${v.sugar}(${v.sugar_type === 'Fasting' ? 'F' : v.sugar_type === 'PP' ? 'PP' : 'R'})`);
+      if (v.spo2) vitalBits.push(`SpO2:${v.spo2}%`);
+      if (v.temp) vitalBits.push(`T:${v.temp}F`);
+      if (v.pulse) vitalBits.push(`P:${v.pulse}`);
+      if (v.weight) vitalBits.push(`Wt:${v.weight}kg`);
+
+      const toBn = (n) => (typeof toBnDigits === 'function' ? toBnDigits(n) : String(n));
+
+      const medsHtml = meds.map((m, idx) => {
+        const sched = getThermalBnSchedule(m.sig);
+        const bnRoute = getThermalBnRoute(m.route);
+        const slotBoxes = sched.slots
+          ? `<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:3px;margin:4px 0 3px;text-align:center;font-family:${bnFont};">
+              <div style="border:1.5px solid #000;padding:2px 0;font-weight:800;font-size:0.88em;background:${sched.slots[0] ? '#000' : '#fff'};color:${sched.slots[0] ? '#fff' : '#000'};">সকাল ${sched.slots[0] ? '✓' : '—'}</div>
+              <div style="border:1.5px solid #000;padding:2px 0;font-weight:800;font-size:0.88em;background:${sched.slots[1] ? '#000' : '#fff'};color:${sched.slots[1] ? '#fff' : '#000'};">দুপুর ${sched.slots[1] ? '✓' : '—'}</div>
+              <div style="border:1.5px solid #000;padding:2px 0;font-weight:800;font-size:0.88em;background:${sched.slots[2] ? '#000' : '#fff'};color:${sched.slots[2] ? '#fff' : '#000'};">রাত ${sched.slots[2] ? '✓' : '—'}</div>
+            </div>`
+          : '';
+
+        return `
+          <div class="th-keep" style="border-bottom:1px dashed #000;padding:6px 0;">
+            <div style="font-weight:800;font-size:1.03em;line-height:1.25;">
+              ${idx + 1}. [${esc(m.form)}] ${esc(m.brand)} ${m.strength ? esc(m.strength) : ''}
+            </div>
+            ${state.thermalRxSalt && m.salt ? `<div style="font-size:0.78em;font-weight:700;line-height:1.25;margin-top:1px;">${esc(m.salt)}</div>` : ''}
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;margin-top:3px;font-weight:800;font-size:0.9em;">
+              <span>${esc(m.dose)} · ${esc(m.sig)}</span>
+              <span style="border:1.2px solid #000;padding:0 4px;">${esc(m.days)}d | ${esc(m.total_qty)}</span>
+            </div>
+            ${slotBoxes}
+            <div style="font-family:${bnFont};font-size:0.96em;font-weight:700;line-height:1.38;margin-top:2px;">
+              • ${esc(sched.meal)}${bnRoute ? ` (${esc(bnRoute)})` : ''}
+            </div>
+            ${m.special_note ? `<div style="font-size:0.82em;font-weight:700;line-height:1.3;margin-top:1px;">Note: ${esc(m.special_note)}</div>` : ''}
+          </div>`;
+      }).join('');
+
+      return `
+        <div id="thermal-render-node" class="thermal-sheet ${wClass}" style="border:1px solid #cbd5e1;color:#000000;background:#ffffff;padding:${is58 ? '10px 8px' : '14px 12px'};">
+          <!-- Header -->
+          <div style="text-align:center;border-bottom:2px solid #000;padding-bottom:6px;margin-bottom:6px;">
+            <div style="font-weight:800;font-size:1.12em;line-height:1.2;">${esc(s.camp_title)}</div>
+            <div style="font-size:0.85em;font-weight:700;">${esc(s.org_names)}</div>
+            <div style="font-size:0.78em;line-height:1.25;">${esc(s.venue)}</div>
+            <div style="margin-top:4px;background:#000;color:#fff;font-weight:800;padding:2px 6px;font-size:0.92em;letter-spacing:0.04em;">
+              Rx PRESCRIPTION SLIP
+            </div>
+            <div style="font-size:0.78em;font-weight:700;margin-top:2px;">Date: ${esc(rxDate)}</div>
+          </div>
+
+          <!-- Allergy Alert -->
+          ${hasAllergy ? `
+            <div style="border:2px solid #000;background:#000;color:#fff;text-align:center;padding:3px 4px;font-weight:800;font-size:0.88em;margin-bottom:6px;">
+              ! ALLERGY: ${esc(p.allergies).toUpperCase()} !
+            </div>` : ''}
+
+          <!-- Patient Info -->
+          <div style="border-bottom:1.5px dashed #000;padding-bottom:5px;margin-bottom:5px;font-size:0.9em;line-height:1.35;">
+            <div><strong>ID:</strong> ${esc(p.patient_id)} (V#${p.visit_count || 1})</div>
+            <div><strong>Name:</strong> ${esc(p.name)}</div>
+            <div><strong>Age/Sex:</strong> ${p.age}Y/${esc(p.gender)} &nbsp;<strong>BG:</strong> ${esc(p.blood_group)}</div>
+            <div><strong>Vill:</strong> ${esc(p.village)}</div>
+            <div><strong>Mob:</strong> ${esc(p.mobile)}</div>
+          </div>
+
+          <!-- Vitals Compact -->
+          ${vitalBits.length ? `
+            <div style="border-bottom:1.5px dashed #000;padding-bottom:5px;margin-bottom:5px;font-size:0.84em;font-weight:700;line-height:1.38;">
+              <div style="text-decoration:underline;margin-bottom:1px;">VITALS (${esc(p.triage_level || 'GREEN')}):</div>
+              <div>${esc(vitalBits.join(' | '))}</div>
+            </div>` : ''}
+
+          <!-- Diagnosis -->
+          <div style="border:1.5px solid #000;padding:4px 5px;margin-bottom:5px;font-size:0.9em;line-height:1.3;">
+            <div style="font-size:0.78em;font-weight:800;">DIAGNOSIS / রোগ:</div>
+            <div style="font-weight:800;">${esc(rx.diagnosis || 'General Consultation')}</div>
+          </div>
+
+          <!-- Rx Medicines List -->
+          <div style="border-bottom:2px solid #000;margin-bottom:3px;">
+            <div style="font-weight:800;font-size:1.05em;border-bottom:1.5px solid #000;padding-bottom:2px;display:flex;justify-content:space-between;align-items:center;">
+              <span>Rx (${meds.length} Meds)</span>
+              <span style="font-family:${bnFont};font-size:0.86em;">ওষুধের নিয়ম</span>
+            </div>
+            ${medsHtml}
+          </div>
+
+          <!-- Advice (Dual Mode: Doctor Custom + Auto Bengali Care Tips) -->
+          <div class="th-keep" style="border-bottom:1.5px dashed #000;padding:5px 0;margin-bottom:6px;line-height:1.42;">
+            ${customAdvice ? `
+              <div style="font-size:0.84em;font-weight:700;margin-bottom:4px;white-space:pre-line;">
+                <span style="font-family:${bnFont};">পরামর্শ:</span> ${esc(customAdvice)}
+              </div>` : ''}
+            ${autoBnTips ? `
+              <div style="font-family:${bnFont};font-size:0.88em;font-weight:700;">
+                • ${esc(autoBnTips)}
+              </div>` : ''}
+          </div>
+
+          <!-- Follow-Up Highlight -->
+          <div class="th-keep" style="border:1.5px solid #000;text-align:center;padding:4px;margin-bottom:6px;">
+            <div style="font-family:${bnFont};font-size:0.86em;font-weight:800;">পরবর্তী চেকআপ / FOLLOW-UP</div>
+            <div style="font-size:1.04em;font-weight:800;">${esc(nextFollow)}</div>
+            <div style="font-family:${bnFont};font-size:0.78em;font-weight:700;">মোট ${toBn(meds.length)} টি ওষুধ · এই স্লিপটি সঙ্গে আনবেন</div>
+          </div>
+
+          <!-- Doctor Verification & Signature -->
+          <div class="th-keep" style="text-align:right;border-bottom:1.5px dashed #000;padding-bottom:5px;margin-bottom:6px;line-height:1.3;">
+            ${docSigImg ? `<img src="${docSigImg}" alt="Sign" style="max-height:32px;max-width:120px;object-fit:contain;margin:0 0 2px auto;filter:grayscale(1) contrast(2.2);" />` : ''}
+            <div style="font-size:0.84em;font-weight:800;">${esc(docShort)}</div>
+            <div style="font-size:0.76em;font-weight:700;">${esc(docQual)}</div>
+            <div style="font-size:0.76em;font-weight:800;">Reg: ${esc(docReg)}</div>
+          </div>
+
+          <!-- Optional Bottom QR (For relatives with smartphones) -->
+          ${qrUrl ? `
+            <div class="th-keep" style="text-align:center;margin-bottom:5px;">
+              <img src="${qrUrl}" alt="QR" style="width:${qrSize}px;height:${qrSize}px;margin:0 auto 3px;" />
+              <div style="font-family:${bnFont};font-size:0.76em;font-weight:700;">ফোন থাকলে স্ক্যান করে বাংলায় শুনুন</div>
+            </div>` : ''}
+
+          <div style="text-align:center;font-size:0.76em;font-weight:800;line-height:1.3;">
+            <div>EMERGENCY: 108 / 112</div>
+            <div>Helpline: ${esc(s.coordinator_phone || 'Camp Desk')}</div>
+            <div style="font-family:${bnFont};margin-top:2px;">সুস্থ থাকুন, ভালো থাকুন</div>
+          </div>
+        </div>`;
     }
 
     async function renderThermalPreview() {
       const p = state.thermalPatient;
       const host = document.getElementById('thermal-preview-host');
       if (!p || !host) return;
+      if (document.fonts && document.fonts.ready) {
+        await document.fonts.ready;
+      }
+
+      if (state.thermalMode === 'rx') {
+        host.innerHTML = await renderThermalRxSlipHTML(p);
+        return;
+      }
+
       const s = state.settings;
       const qrSize = state.thermalWidth === '58' ? 112 : 138;
       const qrUrl = await generateQRDataURL(getPublicReportUrl(p), qrSize);
       const c2Skipped = p.blood_status !== 'Pending' && p.blood_group !== 'Unknown';
       const wClass = state.thermalWidth === '58' ? 'w58' : 'w80';
 
-      const slipHTML = `
+      host.innerHTML = `
         <div id="thermal-render-node" class="thermal-sheet ${wClass}" style="border:1px solid #cbd5e1;">
           <div style="text-align:center;border-bottom:1.5px dashed #000;padding-bottom:7px;margin-bottom:7px;">
             <div style="font-weight:800;font-size:1.12em;">${esc(s.camp_title)}</div>
@@ -9073,15 +9344,16 @@ async function handleSaveCampUser(e) {
               <div><strong>Donor Consent:</strong> ${p.donor_consent ? 'YES' : 'NO'}</div>
             </div>` : ''}
         </div>`;
-
-      host.innerHTML = slipHTML;
     }
 
     async function exportThermalPNG() {
       const node = document.getElementById('thermal-render-node');
       if (!node || !state.thermalPatient) return;
+      const isRx = state.thermalMode === 'rx';
       showOrbital('Exporting High-Contrast PNG...', 'Ready for RawBT / Thermer Bluetooth Printer');
       try {
+        if (document.fonts && document.fonts.ready) await document.fonts.ready;
+        await new Promise(r => setTimeout(r, 80));
         const canvas = await html2canvas(node, {
           scale: 3,
           backgroundColor: '#ffffff',
@@ -9090,11 +9362,12 @@ async function handleSaveCampUser(e) {
         });
         const a = document.createElement('a');
         a.href = canvas.toDataURL('image/png');
-        a.download = `Thermal_${state.thermalWidth}mm_${state.thermalPatient.patient_id}.png`;
+        const prefix = isRx ? 'ThermalRx' : 'ThermalSlip';
+        a.download = `${prefix}_${state.thermalWidth}mm_${state.thermalPatient.patient_id}.png`;
         document.body.appendChild(a);
         a.click();
         a.remove();
-        finishOrbitalSuccess('Thermal PNG Ready!', 'Share directly to RawBT / Thermer app');
+        finishOrbitalSuccess(isRx ? 'Thermal Rx PNG Ready!' : 'Thermal PNG Ready!', 'Share directly to RawBT / Thermer app');
       } catch (err) {
         hideOrbital();
         showToast('Thermal PNG export failed.', 'error');
@@ -9107,11 +9380,15 @@ async function handleSaveCampUser(e) {
       if (!node || !target) return;
       target.innerHTML = node.outerHTML;
       target.classList.remove('hidden');
-      window.print();
+      document.body.classList.add('printing-thermal');
       setTimeout(() => {
-        target.classList.add('hidden');
-        target.innerHTML = '';
-      }, 400);
+        window.print();
+        setTimeout(() => {
+          document.body.classList.remove('printing-thermal');
+          target.classList.add('hidden');
+          target.innerHTML = '';
+        }, 500);
+      }, 120);
     }
     /* =========================================================================
        22B. STAFF & DOCTOR CAMP LANYARD ID BADGE STUDIO (CR80 + BULK A4 SHEET)
