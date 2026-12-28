@@ -1573,6 +1573,11 @@
           </div>
         </div>
         <div class="btn-row">
+          <div id="active-camp-switcher-wrap" class="hidden" style="display:inline-flex;align-items:center;gap:6px;background:var(--surface-subtle);padding:4px 9px;border-radius:10px;border:1px solid var(--glass-border);">
+            <i data-lucide="map-pinned" style="width:14px;height:14px;color:#ea580c;flex-shrink:0;"></i>
+            <select id="active-camp-select" onchange="onSwitchActiveCamp(this.value)" style="border:none;background:transparent;font-size:12.5px;font-weight:800;outline:none;max-width:220px;cursor:pointer;"></select>
+          </div>
+          <span id="role-banner-counter" class="badge badge-green hidden"></span>
           <button type="button" id="btn-go-my-panel" class="btn btn-sm btn-primary" onclick="goToLoggedInPanel()">
             <i data-lucide="layout-dashboard" style="width:15px;height:15px;"></i> My Workspace
           </button>
@@ -2498,9 +2503,24 @@
 
               <div id="c1-live-triage-box" style="margin:16px 0;padding:14px;border-radius:14px;background:var(--surface-subtle);border:1.5px solid var(--glass-border);"></div>
 
+              <!-- Multi-Doctor Routing Card (Vitals Checker assigns patient to a Camp Doctor) -->
+              <div id="c1-doctor-assign-card" style="margin:14px 0 16px;padding:14px;border-radius:14px;background:linear-gradient(135deg,#f0fdf4 0%,#ffffff 100%);border:1.5px solid rgba(22,163,74,0.34);">
+                <input type="hidden" id="c1-assigned-doctor-id" value="" />
+                <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+                  <div style="font-size:13px;font-weight:800;color:#15803d;display:flex;align-items:center;gap:6px;">
+                    <i data-lucide="stethoscope" style="width:16px;height:16px;"></i>
+                    Assign to Camp Doctor &amp; Chamber (Load-Balanced)
+                  </div>
+                  <button type="button" class="btn btn-xs btn-outline" onclick="loadCampDoctors(state.activeCampId, true)">
+                    <i data-lucide="refresh-cw" style="width:12px;height:12px;"></i> Refresh
+                  </button>
+                </div>
+                <div id="c1-doctor-cards-host" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;"></div>
+              </div>
+
               <div class="btn-row">
                 <button type="submit" class="btn btn-primary" style="flex:1;min-width:200px;height:46px;">
-                  <i data-lucide="save" style="width:17px;height:17px;"></i> Save Vitals &amp; Run AI Screening
+                  <i data-lucide="save" style="width:17px;height:17px;"></i> Save Vitals &amp; Route to Doctor
                 </button>
                 <button type="button" class="btn btn-danger" style="height:46px;" onclick="generateBPHCReferralPDF(getPatientById(state.c1SelectedId))">
                   <i data-lucide="ambulance" style="width:17px;height:17px;"></i> Emergency BPHC Referral PDF
@@ -2674,14 +2694,17 @@
               </h3>
               <span id="doc-queue-count" class="badge badge-teal">0</span>
             </div>
+            <div id="doc-chamber-strip" class="hidden" style="margin-bottom:10px;padding:8px 11px;border-radius:11px;background:rgba(22,163,74,0.10);border:1px solid rgba(22,163,74,0.32);font-size:12px;font-weight:800;color:#15803d;"></div>
             <input id="doc-search" class="form-control" type="text" placeholder="Search name, ID, village..." oninput="renderDoctorQueue()" style="margin-bottom:10px;" />
             <div class="chip-row" style="margin-bottom:12px;">
-              <button type="button" class="quick-chip active" data-doc-filter="pending" onclick="setDoctorFilter('pending', this)">Pending Rx</button>
+              <button type="button" class="quick-chip active" data-doc-filter="mine" onclick="setDoctorFilter('mine', this)">My Assigned</button>
+              <button type="button" class="quick-chip" data-doc-filter="my_done" onclick="setDoctorFilter('my_done', this)">My Done</button>
+              <button type="button" class="quick-chip" data-doc-filter="pending" onclick="setDoctorFilter('pending', this)">All Pending</button>
               <button type="button" class="quick-chip" data-doc-filter="RED" onclick="setDoctorFilter('RED', this)">Red</button>
               <button type="button" class="quick-chip" data-doc-filter="YELLOW" onclick="setDoctorFilter('YELLOW', this)">Yellow</button>
               <button type="button" class="quick-chip" data-doc-filter="GREEN" onclick="setDoctorFilter('GREEN', this)">Green</button>
               <button type="button" class="quick-chip" data-doc-filter="done" onclick="setDoctorFilter('done', this)">Rx Done</button>
-              <button type="button" class="quick-chip" data-doc-filter="all" onclick="setDoctorFilter('all', this)">All</button>
+              <button type="button" class="quick-chip" data-doc-filter="all" onclick="setDoctorFilter('all', this)">All Camp</button>
             </div>
             <div id="doc-queue-list" class="queue-list"></div>
           </div>
@@ -2973,8 +2996,12 @@
         </div>
 
         <div class="subtab-bar">
+          <button type="button" class="subtab-btn" data-admin-tab="camps" onclick="switchAdminTab('camps')">
+            <i data-lucide="calendar-heart" style="width:15px;height:15px;"></i> Camps &amp; Roster
+            <span id="badge-camps-count" class="badge badge-teal">0</span>
+          </button>
           <button type="button" class="subtab-btn active" data-admin-tab="analytics" onclick="switchAdminTab('analytics')">
-            <i data-lucide="bar-chart-3" style="width:15px;height:15px;"></i> Analytics & PDF
+            <i data-lucide="bar-chart-3" style="width:15px;height:15px;"></i> Analytics &amp; PDF
           </button>
           <button type="button" class="subtab-btn" data-admin-tab="users" onclick="switchAdminTab('users')">
             <i data-lucide="user-cog" style="width:15px;height:15px;"></i> Doctors Approval & Staff IDs
@@ -3004,6 +3031,148 @@
           <button type="button" class="subtab-btn" data-admin-tab="cloud" onclick="switchAdminTab('cloud')">
             <i data-lucide="cloud-cog" style="width:15px;height:15px;"></i> Supabase SQL & Backup
           </button>
+        </div>
+
+        <!-- ================= ADMIN TAB: MULTI-CAMP, COUNTER ROSTER & PARTNERS ================= -->
+        <div id="admin-tab-camps" class="admin-pane hidden">
+          <!-- Create / Edit Camp -->
+          <div class="glass-card">
+            <div class="card-header">
+              <h2 class="card-title">
+                <span class="title-icon"><i data-lucide="calendar-plus" style="width:20px;height:20px;"></i></span>
+                Create / Manage Health Camps
+              </h2>
+              <span id="ac-total-badge" class="badge badge-teal">0 Camps</span>
+            </div>
+
+            <form id="admin-camp-form" class="form-grid cols-4" onsubmit="handleSaveCamp(event)" style="padding:14px;border-radius:14px;background:var(--surface-subtle);border:1px solid var(--glass-border);margin-bottom:16px;">
+              <input type="hidden" id="camp-edit-id" value="" />
+              <input type="hidden" id="camp-stamp-data" value="" />
+
+              <div class="form-group">
+                <label class="form-label" for="camp-code">Camp Code * (For Patient ID)</label>
+                <input id="camp-code" class="form-control" type="text" maxlength="10" required placeholder="e.g., C02" style="text-transform:uppercase;font-family:var(--font-mono);font-weight:700;" />
+              </div>
+              <div class="form-group" style="grid-column:span 2;">
+                <label class="form-label" for="camp-title">Camp Title *</label>
+                <input id="camp-title" class="form-control" type="text" required placeholder="e.g., JibanSathi Care Drive — Garhbeta" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="camp-status">Camp Status</label>
+                <select id="camp-status" class="form-control">
+                  <option value="live">Live (Active Camp)</option>
+                  <option value="upcoming">Upcoming</option>
+                  <option value="completed">Completed (Archive)</option>
+                </select>
+              </div>
+
+              <div class="form-group" style="grid-column:span 2;">
+                <label class="form-label" for="camp-venue">Venue / Village *</label>
+                <input id="camp-venue" class="form-control" type="text" required placeholder="Primary School Ground, Village, Block" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="camp-date">Camp Date *</label>
+                <input id="camp-date" class="form-control" type="date" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="camp-followup-date">Next Follow-Up Date</label>
+                <input id="camp-followup-date" class="form-control" type="date" />
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="camp-org-names">Co-Organizers</label>
+                <input id="camp-org-names" class="form-control" type="text" value="EaseLifeConnect × Indian Workers" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="camp-coord-phone">Helpline / Coordinator</label>
+                <input id="camp-coord-phone" class="form-control" type="tel" maxlength="10" placeholder="10-digit mobile" />
+              </div>
+              <div class="form-group" style="grid-column:span 2;">
+                <label class="form-label" for="camp-stamp-file">Camp-Specific Stamp PNG (Optional)</label>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <input id="camp-stamp-file" class="form-control" type="file" accept="image/*" onchange="handleCampStampFile(event)" style="padding:6px;" />
+                  <img id="camp-stamp-preview" src="" alt="" class="hidden" style="width:40px;height:40px;object-fit:contain;background:#fff;border:1px solid var(--glass-border);border-radius:7px;padding:2px;" />
+                  <button type="button" class="btn btn-xs btn-outline" onclick="clearCampStampFile()">Clear</button>
+                </div>
+              </div>
+
+              <div class="form-group" style="grid-column:span 2;">
+                <div style="display:flex;gap:16px;flex-wrap:wrap;padding-top:6px;">
+                  <label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;cursor:pointer;">
+                    <input id="camp-enable-c3" type="checkbox" checked /> Enable Counter 3 (Doctor)
+                  </label>
+                  <label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;cursor:pointer;">
+                    <input id="camp-enable-c4" type="checkbox" /> Enable Counter 4 (Medicine Pack)
+                  </label>
+                </div>
+              </div>
+              <div class="form-group" style="grid-column:span 2;">
+                <div class="btn-row" style="justify-content:flex-end;">
+                  <button type="submit" class="btn btn-primary btn-sm">
+                    <i data-lucide="save" style="width:14px;height:14px;"></i> <span id="camp-submit-lbl">Create Camp</span>
+                  </button>
+                  <button type="button" class="btn btn-outline btn-sm" onclick="resetCampForm()">Reset</button>
+                </div>
+              </div>
+            </form>
+
+            <div id="admin-camps-list" class="queue-list"></div>
+          </div>
+
+          <!-- Counter Assignment Roster & Per-Camp Partners -->
+          <div id="admin-roster-card" class="glass-card hidden" style="border-left:5px solid #ea580c;">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">
+                  <span class="title-icon"><i data-lucide="users-round" style="width:18px;height:18px;"></i></span>
+                  <span id="roster-camp-title">Camp Roster &amp; Counter Assignment</span>
+                </h3>
+                <div id="roster-camp-sub" style="font-size:12.5px;color:var(--text-muted);font-weight:600;margin-top:3px;">Assign Registrars, Vitals Checkers, Lab Assistants, Doctors &amp; Voluntary Partners</div>
+              </div>
+              <select id="roster-camp-select" class="form-control" style="width:auto;min-width:220px;font-size:13px;font-weight:700;" onchange="selectRosterCamp(this.value)"></select>
+            </div>
+
+            <!-- Add Assignment Form -->
+            <form id="admin-assign-form" class="form-grid cols-4" onsubmit="handleSaveCampAssignment(event)" style="padding:13px;border-radius:14px;background:var(--surface-subtle);border:1px solid var(--glass-border);margin-bottom:16px;">
+              <div class="form-group">
+                <label class="form-label" for="asgn-role">Counter Role *</label>
+                <select id="asgn-role" class="form-control" onchange="populateAssignableUsers()">
+                  <option value="registrar">Registrar (Desk)</option>
+                  <option value="vitals">Vitals Checker</option>
+                  <option value="lab">Lab Assistant</option>
+                  <option value="doctor">Doctor (Chamber)</option>
+                </select>
+              </div>
+              <div class="form-group" style="grid-column:span 2;">
+                <label class="form-label" for="asgn-user">Approved Staff / Doctor *</label>
+                <select id="asgn-user" class="form-control" required></select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="asgn-counter">Counter / Chamber Label *</label>
+                <input id="asgn-counter" class="form-control" type="text" required placeholder="e.g., Chamber 1 / Desk 1" />
+              </div>
+              <div class="form-group span-full">
+                <button type="submit" class="btn btn-emerald btn-sm">
+                  <i data-lucide="user-plus" style="width:14px;height:14px;"></i> Assign to Selected Camp
+                </button>
+              </div>
+            </form>
+
+            <!-- 4-Role Assigned Grid -->
+            <div id="admin-roster-grid" class="form-grid cols-2" style="margin-bottom:18px;"></div>
+
+            <!-- Per-Camp Voluntary Partners Picker -->
+            <div style="padding-top:14px;border-top:1.5px dashed rgba(234,88,12,0.28);">
+              <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+                <strong style="font-size:13.5px;display:flex;align-items:center;gap:6px;">
+                  <i data-lucide="handshake" style="width:16px;height:16px;color:#ea580c;"></i>
+                  Assign Voluntary Partners to This Camp
+                </strong>
+                <button type="button" class="btn btn-xs btn-outline" onclick="switchAdminTab('partners')">Manage Master Pool →</button>
+              </div>
+              <div id="roster-partners-picker" style="display:flex;flex-wrap:wrap;gap:8px;"></div>
+            </div>
+          </div>
         </div>
 
         <!-- ================= ADMIN TAB: LIVE ANALYTICS ================= -->
@@ -3996,7 +4165,8 @@
       SYNC_QUEUE: 'jibansathi_v30_sync_queue',
       SB_CONFIG: 'jibansathi_v30_sb_config',
       THEME: 'jibansathi_v30_theme',
-      TOKEN: 'jibansathi_v30_token'
+      TOKEN: 'jibansathi_v30_token',
+      ACTIVE_CAMP: 'jibansathi_v40_active_camp'
     };
 
     const DEFAULT_SETTINGS = {
@@ -4210,6 +4380,15 @@
       bnSpeechSegments: [],
       bnSpeechIdx: -1,
 
+      camps: [],
+      campAssignments: [],
+      campDoctors: [],
+      assignedCamps: [],
+      activeCampId: '',
+      rosterCampId: '',
+      publicPatientCamp: null,
+      publicPatientPartners: [],
+
       thermalPatient: null,
       thermalWidth: '58',
       thermalDual: true,
@@ -4416,6 +4595,13 @@ const CLOUD_PROXY_ENDPOINT = '/api/db';
       state.bloodRequests = [];
       state.medicines = [];
       state.syncQueue = [];
+      state.camps = [];
+      state.campAssignments = [];
+      state.campDoctors = [];
+      state.assignedCamps = [];
+      state.activeCampId = '';
+      state.rosterCampId = '';
+      localStorage.removeItem(STORAGE_KEYS.ACTIVE_CAMP);
       localStorage.removeItem(STORAGE_KEYS.TOKEN);
       localStorage.removeItem(STORAGE_KEYS.SESSION);
       localStorage.removeItem(STORAGE_KEYS.PATIENTS);
@@ -4440,6 +4626,7 @@ const CLOUD_PROXY_ENDPOINT = '/api/db';
         const tok = localStorage.getItem(STORAGE_KEYS.TOKEN) || '';
         const savedSession = JSON.parse(localStorage.getItem(STORAGE_KEYS.SESSION) || 'null');
         if (tok && savedSession && savedSession.login_id) {
+          state.activeCampId = localStorage.getItem(STORAGE_KEYS.ACTIVE_CAMP) || '';
           state.sessionToken = tok;
           state.currentUser = savedSession;
           // Load cached staff records only when a valid session exists
@@ -4463,6 +4650,7 @@ const CLOUD_PROXY_ENDPOINT = '/api/db';
       try {
         localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(state.settings));
         if (state.currentUser && state.sessionToken) {
+          if (state.activeCampId) localStorage.setItem(STORAGE_KEYS.ACTIVE_CAMP, state.activeCampId);
           localStorage.setItem(STORAGE_KEYS.TOKEN, state.sessionToken);
           localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(state.currentUser));
           localStorage.setItem(STORAGE_KEYS.PATIENTS, JSON.stringify(state.patients));
@@ -4554,7 +4742,12 @@ const CLOUD_PROXY_ENDPOINT = '/api/db';
         if (res.settings) state.settings = { ...DEFAULT_SETTINGS, ...res.settings };
         if (typeof res.medicineCount === 'number') state.cloudMedicineCount = res.medicineCount;
         if (res.stats) state.publicStats = res.stats;
+        if (res.activeCamp) {
+          state.camps = [res.activeCamp];
+          state.activeCampId = res.activeCamp.id;
+        }
         if (Array.isArray(res.activePartners)) state.activePartners = res.activePartners;
+        
         state.isCloudConnected = true;
         persistLocalState();
         refreshAllUI();
@@ -4622,18 +4815,54 @@ const CLOUD_PROXY_ENDPOINT = '/api/db';
 
     async function pullAllCloudTables(includeMedicines = false) {
       if (!canUseCloudProxy()) return;
-      if (!state.currentUser || !state.sessionToken) {
-        return loadPublicBootstrap();
-      }
+      if (!state.currentUser || !state.sessionToken) return loadPublicBootstrap();
 
       try {
         const isAdmin = state.currentUser.role === 'admin';
         const isDocOrAdmin = ['doctor', 'admin'].includes(state.currentUser.role);
 
-        const reqs = [
+        // Step 1: Refresh camps & assignments first so activeCampId is always accurate
+        const [setRes, campsRes, asgnRes] = await Promise.all([
           cloudApi({ table: 'camp_settings', action: 'select', filters: { id: 'eq.primary' } }),
-          fetchAllTableChunks('camp_patients', 'updated_at.desc.nullslast,id.asc', 1000, 15000)
-        ];
+          cloudApi({ table: 'camps', action: 'select', order: 'camp_date.desc,created_at.desc' }).catch(() => ({ data: [] })),
+          cloudApi({ table: 'camp_assignments', action: 'select' }).catch(() => ({ data: [] }))
+        ]);
+
+        if (Array.isArray(setRes.data) && setRes.data[0]) {
+          state.settings = { ...DEFAULT_SETTINGS, ...setRes.data[0] };
+        }
+        if (Array.isArray(campsRes.data)) state.camps = campsRes.data;
+        if (Array.isArray(asgnRes.data)) {
+          if (isAdmin) {
+            state.campAssignments = asgnRes.data;
+          } else {
+            const campMap = new Map(state.camps.map(c => [c.id, c]));
+            state.assignedCamps = asgnRes.data
+              .filter(a => a.is_active !== false && campMap.has(a.camp_id))
+              .map(a => ({
+                assignment_id: a.id,
+                camp_id: a.camp_id,
+                role: String(a.role || state.currentUser.role).toLowerCase(),
+                counter_label: a.counter_label || '',
+                camp: campMap.get(a.camp_id)
+              }));
+            state.campAssignments = asgnRes.data;
+          }
+        }
+
+        ensureValidActiveCampId();
+
+        // Step 2: Load camp-scoped patients + Admin tables
+        const ptOpts = { table: 'camp_patients', action: 'select', order: 'updated_at.desc.nullslast,id.asc', limit: 1000, offset: 0 };
+        const reqs = [];
+        if (state.activeCampId) {
+          reqs.push(fetchAllTableChunksFiltered('camp_patients', 'updated_at.desc.nullslast,id.asc', { camp_id: `eq.${state.activeCampId}` }));
+        } else if (isAdmin) {
+          reqs.push(fetchAllTableChunks('camp_patients', 'updated_at.desc.nullslast,id.asc', 1000, 15000));
+        } else {
+          reqs.push(Promise.resolve({ data: [] }));
+        }
+
         if (isAdmin) {
           reqs.push(
             cloudApi({ table: 'camp_users', action: 'select', order: 'created_at.desc' }),
@@ -4644,31 +4873,27 @@ const CLOUD_PROXY_ENDPOINT = '/api/db';
         }
 
         const results = await Promise.all(reqs);
-        const setRes = results[0];
-        const ptRes = results[1];
-
-        if (Array.isArray(setRes.data) && setRes.data[0]) {
-          state.settings = { ...DEFAULT_SETTINGS, ...setRes.data[0] };
-        }
-        if (Array.isArray(ptRes.data)) state.patients = ptRes.data;
+        if (Array.isArray(results[0]?.data)) state.patients = results[0].data;
 
         if (isAdmin) {
-          const usrRes = results[2];
-          const cbRes = results[3];
-          const brRes = results[4];
-          const partRes = results[5];
-     if (partRes && Array.isArray(partRes.data)) {
-       state.partners = partRes.data;
-       const activeSet = new Set(Array.isArray(state.settings.active_partner_ids) ? state.settings.active_partner_ids : []);
-       state.activePartners = state.partners.filter(pt => pt.status === 'approved' && activeSet.has(pt.id));
-     }
-          if (Array.isArray(usrRes.data)) {
-            state.users = usrRes.data.filter(u => u && u.role !== 'volunteer');
+          if (Array.isArray(results[1]?.data)) {
+            state.users = results[1].data.filter(u => u && u.role !== 'volunteer');
             const freshSelf = state.users.find(u => u.id === state.currentUser.id);
             if (freshSelf && freshSelf.status === 'approved') state.currentUser = freshSelf;
           }
-          if (Array.isArray(cbRes.data)) state.callbacks = cbRes.data;
-          if (Array.isArray(brRes.data)) state.bloodRequests = brRes.data;
+          if (Array.isArray(results[2]?.data)) state.callbacks = results[2].data;
+          if (Array.isArray(results[3]?.data)) state.bloodRequests = results[3].data;
+          if (Array.isArray(results[4]?.data)) state.partners = results[4].data;
+        }
+
+        const activeCamp = getActiveCamp();
+        if (activeCamp && Array.isArray(state.partners) && state.partners.length) {
+          const idSet = new Set(Array.isArray(activeCamp.active_partner_ids) ? activeCamp.active_partner_ids : []);
+          state.activePartners = state.partners.filter(pt => pt.status === 'approved' && idSet.has(pt.id));
+        }
+
+        if (state.activeCampId) {
+          await loadCampDoctors(state.activeCampId, false);
         }
 
         state.isCloudConnected = true;
@@ -4685,7 +4910,6 @@ const CLOUD_PROXY_ENDPOINT = '/api/db';
         updateSyncStatusUI();
       }
     }
-
     function initSupabaseRealtime() {
       if (!canUseCloudProxy()) {
         state.isCloudConnected = false;
@@ -4698,7 +4922,9 @@ const CLOUD_PROXY_ENDPOINT = '/api/db';
           .then(res => {
             if (res.user) {
               state.currentUser = res.user;
-              if (res.token) state.sessionToken = res.token;
+              if (res.token) state.sessionToken = res.token; 
+              if (Array.isArray(res.camps)) state.camps = res.camps; 
+              if (Array.isArray(res.assignedCamps)) state.assignedCamps = res.assignedCamps; ensureValidActiveCampId();
               syncSessionUI();
               return flushOfflineSyncQueue().then(() => pullAllCloudTables(true));
             }
@@ -4764,7 +4990,7 @@ const CLOUD_PROXY_ENDPOINT = '/api/db';
     window.addEventListener('online', () => {
       updateSyncStatusUI();
       showToast('Internet restored! Auto-syncing offline camp queue...', 'success');
-      flushOfflineSyncQueue().then(pullAllCloudTables);
+      flushOfflineSyncQueue().then(() => pullAllCloudTables(false));
     });
     window.addEventListener('offline', () => {
       updateSyncStatusUI();
@@ -4817,16 +5043,23 @@ const CLOUD_PROXY_ENDPOINT = '/api/db';
 
     function applyBrandingUI() {
       const s = state.settings;
-      setElText('header-camp-title', s.camp_title || DEFAULT_SETTINGS.camp_title);
-      setElText('header-camp-subtitle', `${s.org_names || DEFAULT_SETTINGS.org_names} · Community Rural Health Portal`);
-      setElText('notice-camp-meta', `${formatDisplayDate(s.camp_date)} · ${s.venue || 'Camp Venue'}`);
-      setElText('notice-followup-date', formatDisplayDate(s.next_followup_date));
+      const ac = getActiveCamp();
+      const dispTitle = ac?.title || s.camp_title || DEFAULT_SETTINGS.camp_title;
+      const dispOrgs = ac?.org_names || s.org_names || DEFAULT_SETTINGS.org_names;
+      const dispVenue = ac?.venue || s.venue || 'Camp Venue';
+      const dispDate = ac?.camp_date || s.camp_date;
+      const dispFollow = ac?.next_followup_date || s.next_followup_date;
+      const dispPhone = ac?.coordinator_phone || s.coordinator_phone || '';
+      setElText('header-camp-title', dispTitle);
+      setElText('header-camp-subtitle', `${dispOrgs} · Community Rural Health Portal`);
+      setElText('notice-camp-meta', `${formatDisplayDate(dispDate)} · ${dispVenue}`);
+      setElText('notice-followup-date', formatDisplayDate(dispFollow));
 
       const waEl = document.getElementById('top-wa-coordinator');
       if (waEl) {
-        const waNum = String(s.coordinator_phone || '').replace(/\D/g, '');
+        const waNum = String(dispPhone).replace(/\D/g, '');
         waEl.href = waNum
-          ? `https://wa.me/91${waNum}?text=${encodeURIComponent(`Hello Camp Coordinator (${s.camp_title}), I need assistance.`)}`
+          ? `https://wa.me/91${waNum}?text=${encodeURIComponent(`Hello Camp Coordinator (${dispTitle}), I need assistance.`)}`
           : '#';
       }
 
@@ -4835,7 +5068,8 @@ const CLOUD_PROXY_ENDPOINT = '/api/db';
       if (l1) l1.innerHTML = s.logo1 ? `<img src="${s.logo1}" alt="Org 1 Logo" />` : 'ELC';
       if (l2) l2.innerHTML = s.logo2 ? `<img src="${s.logo2}" alt="Org 2 Logo" />` : 'IW';
 
-    document.getElementById('admin-jump-c4')?.classList.toggle('hidden', s.enable_c4 === false);
+      const c4Off = ac ? ac.enable_c4 === false : s.enable_c4 === false;
+      document.getElementById('admin-jump-c4')?.classList.toggle('hidden', c4Off);
     }
 
     /* Unified Portal Icon Click: Opens Login/Doctor-Reg Modal OR Jumps to Logged-In Panel */
@@ -4906,6 +5140,7 @@ const CLOUD_PROXY_ENDPOINT = '/api/db';
 
       const iconWrap = document.getElementById('role-banner-icon');
       if (iconWrap) iconWrap.setAttribute('data-lucide', meta.icon);
+      refreshCampContextUI();
       if (window.lucide) lucide.createIcons();
     }
 
@@ -4948,10 +5183,10 @@ const CLOUD_PROXY_ENDPOINT = '/api/db';
 
       if (view === 'donors') renderPublicDonorBoard();
       if (view === 'registrar') renderRecentRegistrations();
-      if (view === 'vitals') renderCounter1Queue();
+      if (view === 'vitals') { renderCounter1Queue(); loadCampDoctors(state.activeCampId, false); }
       if (view === 'dispensing') renderCounter4Queue();
       if (view === 'lab') renderLabDeskQueue();
-      if (view === 'doctor') { initSigPickerUI(); populateCategoryFilters(); renderDoctorQueue(); loadMedicinesIfAllowed(false); }
+      if (view === 'doctor') { initSigPickerUI(); populateCategoryFilters(); syncDoctorFilterChipsUI(); renderDoctorQueue(); loadMedicinesIfAllowed(false); }
       if (view === 'admin') { renderAdminAllTabs(); loadMedicinesIfAllowed(false); }
 
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -4969,6 +5204,7 @@ const CLOUD_PROXY_ENDPOINT = '/api/db';
         b.classList.toggle('active', b.dataset.adminTab === tab);
       });
 
+      if (tab === 'camps') renderAdminCampsPanel();
       if (tab === 'analytics') renderAdminAnalytics();
       if (tab === 'users') renderAdminUsersPanel();
       if (tab === 'settings') populateAdminSettingsForm();
@@ -5205,7 +5441,12 @@ const CLOUD_PROXY_ENDPOINT = '/api/db';
       setElText('pub-res-name', p.name);
       setElText('pub-res-pid', p.patient_id);
       setElText('pub-res-visit', `Visit #${p.visit_count || 1}`);
-      setElText('pub-res-meta', `${p.age} yrs · ${p.gender} · Village/Para: ${p.village} · Mobile: ${p.mobile}`);
+      const pCamp = state.publicPatientCamp || getCampMetaForPatient(p);
+      const chamberTxt = p.assigned_chamber || p.prescription?.doctor_chamber || '';
+      setElText(
+        'pub-res-meta',
+        `${p.age} yrs · ${p.gender} · ${p.village} · Mobile: ${p.mobile} · Camp: ${pCamp.camp_code || 'C01'} (${pCamp.venue || ''})${chamberTxt ? ' · ' + chamberTxt : ''}`
+      );
 
       const triage = p.triage_level || 'PENDING';
       const tEl = document.getElementById('pub-res-triage');
@@ -5790,6 +6031,11 @@ const CLOUD_PROXY_ENDPOINT = '/api/db';
 
         state.sessionToken = res.token;
         state.currentUser = res.user;
+        state.camps = Array.isArray(res.camps) ? res.camps : [];
+        state.assignedCamps = Array.isArray(res.assignedCamps) ? res.assignedCamps : [];
+        state.activeCampId = '';
+        ensureValidActiveCampId();
+        state.docFilter = res.user.role === 'doctor' ? 'mine' : 'pending';
         persistLocalState();
         syncSessionUI();
         document.getElementById('unified-login-form')?.reset();
@@ -5865,10 +6111,14 @@ const CLOUD_PROXY_ENDPOINT = '/api/db';
 
       showOrbital('Verifying Health Record...', `Checking ${pid} securely`);
       let match = null;
+      state.publicPatientCamp = null;
+      state.publicPatientPartners = [];
       try {
         if (canUseCloudProxy()) {
           const res = await cloudApi({ action: 'public_lookup', patient_id: pid, mobile: mob }, 10000);
           match = res.data || null;
+          state.publicPatientCamp = res.camp || null;
+          state.publicPatientPartners = Array.isArray(res.campPartners) ? res.campPartners : [];
         }
       } catch (err) {
         console.warn('Public lookup warning:', err.message);
@@ -5952,11 +6202,12 @@ const CLOUD_PROXY_ENDPOINT = '/api/db';
        11. VIEW 3: VOLUNTEER DESK (REGISTRATION, COUNTER 1, COUNTER 3, COUNTER 4)
        ========================================================================= */
     function generateNextPatientId() {
-      const yr = (state.settings.camp_date || String(new Date().getFullYear())).slice(0, 4);
-      const prefix = `JSP-${yr}-`;
+      const camp = getActiveCamp();
+      const code = String(camp?.camp_code || 'C01').trim().toUpperCase().replace(/[^A-Z0-9]/g, '') || 'C01';
+      const prefix = `JSP-${code}-`;
       let maxNum = 0;
       state.patients.forEach(p => {
-        if (String(p.patient_id || '').startsWith(prefix)) {
+        if (String(p.patient_id || '').toUpperCase().startsWith(prefix)) {
           const n = parseInt(p.patient_id.slice(prefix.length), 10);
           if (!isNaN(n) && n > maxNum) maxNum = n;
         }
@@ -6087,6 +6338,10 @@ const CLOUD_PROXY_ENDPOINT = '/api/db';
 
     async function handleSaveRegistration(e) {
       e.preventDefault();
+      if (!state.activeCampId) {
+   showToast('No active camp selected or assigned. Ask Admin to assign you to a camp.', 'error');
+   return;
+ }
       const existingId = document.getElementById('reg-existing-id').value;
       const chipSymptoms = [...document.querySelectorAll('#reg-symptom-chips .quick-chip.active')].map(b => b.textContent.trim());
       const extraSym = document.getElementById('reg-symptoms-text').value.trim();
@@ -6111,6 +6366,11 @@ const CLOUD_PROXY_ENDPOINT = '/api/db';
 
         record = {
           ...prev,
+          camp_id: state.activeCampId,
+          assigned_doctor_id: '',
+          assigned_doctor_name: '',
+          assigned_chamber: '',
+          assigned_at: null,
           name: document.getElementById('reg-name').value.trim(),
           age: parseInt(document.getElementById('reg-age').value, 10) || prev.age,
           gender: document.getElementById('reg-gender').value,
@@ -6141,7 +6401,12 @@ const CLOUD_PROXY_ENDPOINT = '/api/db';
         const newPid = generateNextPatientId();
         record = {
           id: uid('pt'),
+          camp_id: state.activeCampId,
           patient_id: newPid,
+          assigned_doctor_id: '',
+          assigned_doctor_name: '',
+          assigned_chamber: '',
+          assigned_at: null,
           name: document.getElementById('reg-name').value.trim(),
           age: parseInt(document.getElementById('reg-age').value, 10) || 0,
           gender: document.getElementById('reg-gender').value,
@@ -6301,6 +6566,10 @@ const CLOUD_PROXY_ENDPOINT = '/api/db';
       document.getElementById('v-height').value = v.height || '';
       document.getElementById('v-temp').value = v.temp || '';
       previewLiveTriage();
+      renderC1DoctorAssignCards(p.assigned_doctor_id || '');
+      if (state.activeCampId && state.campDoctors.length === 0) {
+        loadCampDoctors(state.activeCampId, false).then(() => renderC1DoctorAssignCards(p.assigned_doctor_id || ''));
+      }
     }
 
     function readVitalsForm() {
@@ -6341,17 +6610,40 @@ const CLOUD_PROXY_ENDPOINT = '/api/db';
       e.preventDefault();
       const p = getPatientById(state.c1SelectedId);
       if (!p) return;
+
+      const selectedDocId = document.getElementById('c1-assigned-doctor-id')?.value || '';
+      if (state.campDoctors.length > 0 && !selectedDocId) {
+        showToast('Please select a Doctor / Chamber to assign this patient.', 'warn');
+        return;
+      }
+
       const vitals = readVitalsForm();
       const ai = evaluateTriageAndAI(vitals, p.symptoms, p.medical_history);
       p.vitals = vitals;
       p.triage_level = ai.level;
       p.ai_report = ai;
-      p.updated_at = new Date().toISOString();
+      p.camp_id = p.camp_id || state.activeCampId;
 
-      showOrbital('Saving Vitals & AI Report...', `Assigned ${ai.level} Triage on Supabase`);
+      if (selectedDocId) {
+        const doc = state.campDoctors.find(d => d.id === selectedDocId);
+        if (doc) {
+          p.assigned_doctor_id = doc.id;
+          p.assigned_doctor_name = doc.full_name;
+          p.assigned_chamber = doc.counter_label || '';
+          p.assigned_at = new Date().toISOString();
+        }
+      }
+
+      p.updated_at = new Date().toISOString();
+      const routeNote = p.assigned_doctor_name
+        ? `Assigned → ${p.assigned_doctor_name}${p.assigned_chamber ? ' (' + p.assigned_chamber + ')' : ''}`
+        : `Assigned ${ai.level} Triage`;
+
+      showOrbital('Saving Vitals & Routing...', routeNote);
       await enqueueAndSync('camp_patients', 'upsert', p);
       renderVolunteerAllQueues();
-      finishOrbitalSuccess('Vitals Synced!', `${p.name} marked ${ai.level} Triage`);
+      renderC1DoctorAssignCards(p.assigned_doctor_id || '');
+      finishOrbitalSuccess('Vitals Synced!', routeNote);
     }
     /* =========================================================================
        ESP32 HARDWARE VITALS BRIDGE (WEB BLUETOOTH BLE + USB SERIAL + WI-FI)
@@ -6724,12 +7016,10 @@ const CLOUD_PROXY_ENDPOINT = '/api/db';
             <i data-lucide="package-check" style="width:17px;height:17px;"></i> ${p.dispensed ? 'Already Dispensed (Mark Pending)' : 'Confirm Free Medicines Packed & Handed Over'}
           </button>
           <button type="button" class="btn btn-outline btn-sm" onclick="generatePrescriptionPDF(getPatientById('${esc(p.id)}'))">
-            <button type="button" class="btn btn-outline btn-sm" onclick="generatePrescriptionPDF(getPatientById('${esc(p.id)}'))">
             <i data-lucide="printer" style="width:15px;height:15px;"></i> Print A4 Rx
           </button>
           <button type="button" class="btn btn-primary btn-sm" onclick="openThermalStudio(getPatientById('${esc(p.id)}'), 'rx')">
             <i data-lucide="printer" style="width:15px;height:15px;"></i> Thermal Rx Slip
-          </button>
           </button>
         </div>`;
       if (window.lucide) lucide.createIcons();
@@ -6878,13 +7168,35 @@ const CLOUD_PROXY_ENDPOINT = '/api/db';
       renderDoctorQueue();
     }
 
+    function syncDoctorFilterChipsUI() {
+      document.querySelectorAll('[data-doc-filter]').forEach(b => {
+        b.classList.toggle('active', b.dataset.docFilter === state.docFilter);
+      });
+      const strip = document.getElementById('doc-chamber-strip');
+      if (strip) {
+        const camp = getActiveCamp();
+        const myAsgn = getMyActiveAssignment();
+        if (camp) {
+          strip.textContent = `${camp.camp_code || 'C01'} · ${camp.title}${myAsgn?.counter_label ? ' · ' + myAsgn.counter_label : ''}`;
+          strip.classList.remove('hidden');
+        } else {
+          strip.classList.add('hidden');
+        }
+      }
+    }
+
     function renderDoctorQueue() {
+      syncDoctorFilterChipsUI();
       const q = (document.getElementById('doc-search')?.value || '').trim().toLowerCase();
       const f = state.docFilter;
+      const myUid = state.currentUser?.id || '';
       const order = { RED: 0, YELLOW: 1, GREEN: 2, PENDING: 3 };
 
       let list = state.patients.filter(p => {
         const hasRx = Boolean(p.prescription?.medicines?.length);
+        const isMine = myUid && p.assigned_doctor_id === myUid;
+        if (f === 'mine' && (!isMine || hasRx)) return false;
+        if (f === 'my_done' && (!isMine || !hasRx)) return false;
         if (f === 'pending' && hasRx) return false;
         if (f === 'done' && !hasRx) return false;
         if (['RED', 'YELLOW', 'GREEN'].includes(f) && p.triage_level !== f) return false;
@@ -6900,19 +7212,21 @@ const CLOUD_PROXY_ENDPOINT = '/api/db';
       host.innerHTML = list.length ? list.map(p => {
         const hasRx = Boolean(p.prescription?.medicines?.length);
         const t = p.triage_level || 'PENDING';
+        const docTag = p.assigned_chamber || p.assigned_doctor_name || '';
         return `
           <div class="queue-item ${state.docSelectedId === p.id ? 'selected' : ''}" onclick="selectDoctorPatient('${esc(p.id)}')">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
               <strong>${esc(p.name)}</strong>
               <span class="badge ${t === 'RED' ? 'triage-red' : t === 'YELLOW' ? 'triage-yellow' : t === 'GREEN' ? 'triage-green' : 'badge-muted'}">${t}</span>
             </div>
-            <div style="font-size:12px;color:var(--text-muted);margin-top:3px;display:flex;justify-content:space-between;">
+            <div style="font-size:12px;color:var(--text-muted);margin-top:3px;display:flex;justify-content:space-between;gap:6px;">
               <span>${esc(p.patient_id)} · ${p.age}y · ${esc(p.village)}</span>
               ${hasRx ? '<span style="color:var(--emerald-600);font-weight:800;">✓ Rx Ready</span>' : '<span style="color:var(--amber-600);font-weight:700;">Pending Rx</span>'}
             </div>
+            ${docTag ? `<div style="font-size:11px;font-weight:700;color:#15803d;margin-top:3px;">→ ${esc(docTag)}${p.assigned_chamber && p.assigned_doctor_name ? ' · ' + esc(p.assigned_doctor_name) : ''}</div>` : ''}
           </div>`;
       }).join('')
-        : `<div style="font-size:13px;color:var(--text-muted);padding:10px;">No patients match this clinical filter.</div>`;
+        : `<div style="font-size:13px;color:var(--text-muted);padding:10px;">No patients in this filter.${f === 'mine' ? ' Check "All Pending" or wait for Vitals Desk assignment.' : ''}</div>`;
     }
 
     function getActiveDoctorSignatureString() {
@@ -7222,9 +7536,16 @@ const CLOUD_PROXY_ENDPOINT = '/api/db';
         doctor_reg: docUser ? docUser.nmc_reg : state.settings.doctor_reg,
         doctor_uid: docUser ? docUser.id : '',
         doctor_signature: (docUser?.signature_png || state.settings.doctor_signature || ''),
+        doctor_chamber: getMyActiveAssignment()?.counter_label || p.assigned_chamber || '',
         verified_at: new Date().toISOString()
       };
       p.updated_at = new Date().toISOString();
+      p.camp_id = p.camp_id || state.activeCampId;
+      if (docUser && !p.assigned_doctor_id) {
+        p.assigned_doctor_id = docUser.id;
+        p.assigned_doctor_name = docUser.full_name;
+        p.assigned_chamber = getMyActiveAssignment()?.counter_label || '';
+      }
 
       showOrbital('Verifying & Syncing Prescription...', `${p.name} (${p.patient_id})`);
       await enqueueAndSync('camp_patients', 'upsert', p);
@@ -7260,6 +7581,7 @@ const CLOUD_PROXY_ENDPOINT = '/api/db';
       renderAdminBloodRequests();
       renderAdminCallbacks();
       renderAdminPartnersPanel();
+      renderAdminCampsPanel();
       setElText(
         'sql-schema-box',
         typeof SAFE_SQL_SCHEMA === 'string'
@@ -8615,7 +8937,9 @@ async function handleSaveCampUser(e) {
     function getCampMetaForPatient(p) {
       const s = state.settings || {};
       const camps = Array.isArray(state.camps) ? state.camps : [];
-      const camp = (p?.camp_id && camps.find(c => c.id === p.camp_id)) || state.activeCamp || null;
+      const camp = (state.publicPatient && p?.id === state.publicPatient.id && state.publicPatientCamp)
+        ? state.publicPatientCamp
+        : ((p?.camp_id && camps.find(c => c.id === p.camp_id)) || getActiveCamp() || null);
       return {
         camp_code: camp?.camp_code || 'C01',
         title: camp?.title || s.camp_title || 'JibanSathi Care Drive',
@@ -8632,9 +8956,9 @@ async function handleSaveCampUser(e) {
     }
 
     function getCampPartnersPrintHTML(campMeta) {
-      const pool = (Array.isArray(state.partners) && state.partners.length)
-        ? state.partners
-        : (Array.isArray(state.activePartners) ? state.activePartners : []);
+      const pool = (state.publicPatientPartners && state.publicPatientPartners.length && !state.currentUser)
+   ? state.publicPatientPartners
+   : ((Array.isArray(state.partners) && state.partners.length) ? state.partners : (Array.isArray(state.activePartners) ? state.activePartners : []));
       const ids = new Set(campMeta.active_partner_ids || []);
       const list = pool.filter(pt =>
         pt &&
@@ -11150,7 +11474,8 @@ async function handleSaveCampUser(e) {
 
     function renderAdminPartnersPanel() {
       const partners = Array.isArray(state.partners) ? state.partners : [];
-      const activeIds = new Set(Array.isArray(state.settings.active_partner_ids) ? state.settings.active_partner_ids : []);
+      const ac = getActiveCamp();
+      const activeIds = new Set(Array.isArray(ac?.active_partner_ids) ? ac.active_partner_ids : []);
       const pending = partners.filter(p => p.status === 'pending');
       const pool = partners.filter(p => p.status !== 'pending');
       const selectedCount = pool.filter(p => p.status === 'approved' && activeIds.has(p.id)).length;
@@ -11328,34 +11653,13 @@ async function handleSaveCampUser(e) {
     }
 
     async function togglePartnerForCurrentCamp(id) {
-      const p = state.partners.find(x => x.id === id);
-      if (!p) return;
-      const ids = new Set(Array.isArray(state.settings.active_partner_ids) ? state.settings.active_partner_ids : []);
-      const campTag = getCurrentCampTag();
-
-      if (ids.has(id)) {
-        ids.delete(id);
-      } else {
-        ids.add(id);
-        const hist = new Set(Array.isArray(p.camps_joined) ? p.camps_joined : []);
-        hist.add(campTag);
-        p.camps_joined = [...hist];
-        p.updated_at = new Date().toISOString();
-        await cloudApi({ table: 'camp_partners', action: 'upsert', record: p }, 10000).catch(() => {});
+      if (!state.activeCampId) {
+        showToast('Create or select an active camp in Camps & Roster first.', 'warn');
+        return;
       }
-
-      state.settings.active_partner_ids = [...ids];
-      state.settings.updated_at = new Date().toISOString();
-      try {
-        await cloudApi({ table: 'camp_settings', action: 'upsert', record: state.settings }, 10000);
-        state.activePartners = state.partners.filter(pt => pt.status === 'approved' && ids.has(pt.id));
-        persistLocalState();
-        renderAdminPartnersPanel();
-        renderPublicActivePartners();
-        showToast(ids.has(id) ? `${p.org_name} added to this camp.` : `${p.org_name} removed from this camp (kept in pool).`, 'success');
-      } catch (err) {
-        showToast('Could not update camp selection: ' + err.message, 'error');
-      }
+      state.rosterCampId = state.activeCampId;
+      await togglePartnerForRosterCamp(id);
+      renderAdminPartnersPanel();
     }
 
     async function togglePartnerPrintFlag(id) {
@@ -11602,6 +11906,498 @@ async function handleSaveCampUser(e) {
         console.error(err);
         hideOrbital();
         showToast('Summary PDF failed.', 'error');
+      }
+    }
+    /* =========================================================================
+       22D. MULTI-CAMP MANAGER, COUNTER ROSTER & VITALS -> DOCTOR ROUTING ENGINE
+       ========================================================================= */
+    function getActiveCamp() {
+      const camps = Array.isArray(state.camps) ? state.camps : [];
+      if (state.activeCampId) {
+        const hit = camps.find(c => c.id === state.activeCampId);
+        if (hit) return hit;
+      }
+      return camps.find(c => String(c.status).toLowerCase() === 'live') || camps[0] || null;
+    }
+
+    function getMyActiveAssignment() {
+      if (!state.currentUser || state.currentUser.role === 'admin') return null;
+      return (state.assignedCamps || []).find(a => a.camp_id === state.activeCampId) || null;
+    }
+
+    function ensureValidActiveCampId() {
+      const available = state.currentUser?.role === 'admin'
+        ? (state.camps || [])
+        : (state.assignedCamps || []).map(a => a.camp).filter(Boolean);
+
+      if (state.activeCampId && available.some(c => c.id === state.activeCampId)) return;
+      const picked = available.find(c => String(c.status).toLowerCase() === 'live') || available[0] || null;
+      state.activeCampId = picked ? picked.id : '';
+      if (state.activeCampId) localStorage.setItem(STORAGE_KEYS.ACTIVE_CAMP, state.activeCampId);
+    }
+
+    function refreshCampContextUI() {
+      const wrap = document.getElementById('active-camp-switcher-wrap');
+      const sel = document.getElementById('active-camp-select');
+      const badge = document.getElementById('role-banner-counter');
+      if (!wrap || !sel || !state.currentUser) return;
+
+      const available = state.currentUser.role === 'admin'
+        ? (state.camps || [])
+        : (state.assignedCamps || []).map(a => a.camp).filter(Boolean);
+
+      if (available.length > 0) {
+        wrap.classList.remove('hidden');
+        sel.innerHTML = available.map(c =>
+          `<option value="${esc(c.id)}">${esc(c.camp_code || 'C01')} — ${esc(String(c.title || '').slice(0, 28))} (${String(c.status || 'live').toUpperCase()})</option>`
+        ).join('');
+        sel.value = state.activeCampId || available[0].id;
+      } else {
+        wrap.classList.add('hidden');
+      }
+
+      if (badge) {
+        const myAsgn = getMyActiveAssignment();
+        if (state.currentUser.role !== 'admin' && available.length === 0) {
+          badge.textContent = 'No Camp Assigned';
+          badge.className = 'badge badge-red';
+          badge.classList.remove('hidden');
+        } else if (myAsgn?.counter_label) {
+          badge.textContent = myAsgn.counter_label;
+          badge.className = 'badge badge-green';
+          badge.classList.remove('hidden');
+        } else {
+          badge.classList.add('hidden');
+        }
+      }
+      setElText('badge-camps-count', (state.camps || []).length);
+    }
+
+    async function onSwitchActiveCamp(campId) {
+      if (!campId || campId === state.activeCampId) return;
+      state.activeCampId = campId;
+      state.c1SelectedId = null;
+      state.c2SelectedId = null;
+      state.c4SelectedId = null;
+      state.docSelectedId = null;
+      localStorage.setItem(STORAGE_KEYS.ACTIVE_CAMP, campId);
+      showOrbital('Switching Active Camp...', 'Loading camp-specific patients & roster');
+      await pullAllCloudTables(false);
+      finishOrbitalSuccess('Camp Switched!', getActiveCamp()?.camp_code || 'Loaded');
+    }
+
+    async function fetchAllTableChunksFiltered(table, order, filters = {}, chunkSize = 1000, maxRows = 15000) {
+      const first = await cloudApi({ table, action: 'select', order, filters, limit: chunkSize, offset: 0 }, 15000);
+      const total = typeof first.count === 'number' ? first.count : null;
+      const rows = Array.isArray(first.data) ? [...first.data] : [];
+      if (total === null || rows.length === 0 || rows.length >= total) {
+        return { data: rows, count: total ?? rows.length };
+      }
+      const step = rows.length;
+      const targetTotal = Math.min(total, maxRows);
+      for (let off = step; off < targetTotal; off += step) {
+        const next = await cloudApi({ table, action: 'select', order, filters, limit: step, offset: off }, 15000);
+        if (Array.isArray(next.data)) rows.push(...next.data);
+      }
+      const seen = new Set();
+      return { data: rows.filter(r => r && r.id && !seen.has(r.id) && seen.add(r.id)), count: total };
+    }
+
+    async function loadCampDoctors(campId, notify = false) {
+      if (!campId || !canUseCloudProxy() || !state.sessionToken) return;
+      try {
+        const res = await cloudApi({ action: 'get_camp_doctors', camp_id: campId }, 10000);
+        state.campDoctors = Array.isArray(res.doctors) ? res.doctors : [];
+        if (state.c1SelectedId) {
+          const p = getPatientById(state.c1SelectedId);
+          renderC1DoctorAssignCards(p?.assigned_doctor_id || '');
+        }
+        if (notify) showToast(`${state.campDoctors.length} camp doctor(s) loaded.`, 'success');
+      } catch (err) {
+        if (notify) showToast('Could not load camp doctors: ' + err.message, 'error');
+      }
+    }
+
+    function selectC1Doctor(docId) {
+      const inp = document.getElementById('c1-assigned-doctor-id');
+      if (inp) inp.value = docId;
+      document.querySelectorAll('#c1-doctor-cards-host .c1-doc-card').forEach(card => {
+        const active = card.dataset.docId === docId;
+        card.style.borderColor = active ? '#15803d' : 'var(--glass-border)';
+        card.style.background = active ? '#dcfce7' : '#ffffff';
+        card.style.boxShadow = active ? '0 0 0 2.5px rgba(22,163,74,0.28)' : 'none';
+      });
+    }
+
+    function renderC1DoctorAssignCards(preferredDocId = '') {
+      const host = document.getElementById('c1-doctor-cards-host');
+      const inp = document.getElementById('c1-assigned-doctor-id');
+      if (!host || !inp) return;
+
+      const docs = state.campDoctors || [];
+      if (!docs.length) {
+        inp.value = '';
+        host.innerHTML = `<div style="grid-column:1/-1;font-size:12.5px;color:#b45309;font-weight:700;">No doctors assigned to this camp yet — ask Admin to assign doctors in Camps &amp; Roster (you can still save vitals now).</div>`;
+        return;
+      }
+
+      // Calculate live pending queue count per doctor for load balancing
+      const waitCounts = {};
+      docs.forEach(d => { waitCounts[d.id] = 0; });
+      state.patients.forEach(pt => {
+        const hasRx = Boolean(pt.prescription?.medicines?.length);
+        if (!hasRx && pt.assigned_doctor_id && waitCounts[pt.assigned_doctor_id] !== undefined) {
+          waitCounts[pt.assigned_doctor_id]++;
+        }
+      });
+
+      let chosen = preferredDocId && docs.some(d => d.id === preferredDocId) ? preferredDocId : '';
+      if (!chosen) {
+        // Smart default: doctor with fewest waiting patients
+        chosen = docs.slice().sort((a, b) => waitCounts[a.id] - waitCounts[b.id])[0].id;
+      }
+      inp.value = chosen;
+
+      host.innerHTML = docs.map(d => {
+        const active = d.id === chosen;
+        const cnt = waitCounts[d.id] || 0;
+        return `
+          <button type="button" class="c1-doc-card" data-doc-id="${esc(d.id)}" onclick="selectC1Doctor('${esc(d.id)}')"
+                  style="text-align:left;padding:10px 11px;border-radius:11px;border:1.8px solid ${active ? '#15803d' : 'var(--glass-border)'};background:${active ? '#dcfce7' : '#ffffff'};box-shadow:${active ? '0 0 0 2.5px rgba(22,163,74,0.28)' : 'none'};cursor:pointer;transition:all 150ms ease;">
+            <div style="font-weight:800;font-size:13px;color:#0f172a;">${esc(d.full_name)}</div>
+            <div style="font-size:11px;font-weight:700;color:#15803d;margin-top:2px;">${esc(d.counter_label || 'Doctor Desk')}${d.specialization ? ' · ' + esc(d.specialization) : ''}</div>
+            <div style="font-size:10.5px;font-weight:700;color:${cnt >= 6 ? '#dc2626' : '#475569'};margin-top:3px;">${cnt} waiting in queue</div>
+          </button>`;
+      }).join('');
+    }
+
+    function handleCampStampFile(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const ratio = Math.min(260 / img.width, 260 / img.height, 1);
+          const c = document.createElement('canvas');
+          c.width = Math.max(1, Math.round(img.width * ratio));
+          c.height = Math.max(1, Math.round(img.height * ratio));
+          const ctx = c.getContext('2d');
+          ctx.clearRect(0, 0, c.width, c.height);
+          ctx.drawImage(img, 0, 0, c.width, c.height);
+          const png = c.toDataURL('image/png');
+          document.getElementById('camp-stamp-data').value = png;
+          const prev = document.getElementById('camp-stamp-preview');
+          if (prev) { prev.src = png; prev.classList.remove('hidden'); }
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearCampStampFile() {
+      document.getElementById('camp-stamp-data').value = '';
+      document.getElementById('camp-stamp-file').value = '';
+      const prev = document.getElementById('camp-stamp-preview');
+      if (prev) { prev.src = ''; prev.classList.add('hidden'); }
+    }
+
+    function renderAdminCampsPanel() {
+      const camps = Array.isArray(state.camps) ? state.camps : [];
+      setElText('badge-camps-count', camps.length);
+      setElText('ac-total-badge', `${camps.length} Camp${camps.length === 1 ? '' : 's'}`);
+
+      const listHost = document.getElementById('admin-camps-list');
+      if (listHost) {
+        listHost.innerHTML = camps.length ? camps.map(c => {
+          const isActive = c.id === state.activeCampId;
+          const asgnCount = (state.campAssignments || []).filter(a => a.camp_id === c.id && a.is_active !== false).length;
+          const ptnrCount = Array.isArray(c.active_partner_ids) ? c.active_partner_ids.length : 0;
+          const stCls = c.status === 'live' ? 'badge-green' : c.status === 'upcoming' ? 'badge-yellow' : 'badge-muted';
+          return `
+            <div class="queue-item" style="border-left:4px solid ${isActive ? '#ea580c' : 'var(--glass-border)'};">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;">
+                <div>
+                  <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
+                    <span class="badge badge-teal" style="font-family:var(--font-mono);">${esc(c.camp_code)}</span>
+                    <strong>${esc(c.title)}</strong>
+                    <span class="badge ${stCls}">${esc(String(c.status || 'upcoming').toUpperCase())}</span>
+                    ${isActive ? '<span class="badge badge-blue">ACTIVE VIEW</span>' : ''}
+                  </div>
+                  <div style="font-size:12.5px;color:var(--text-muted);margin-top:4px;">
+                    ${esc(c.venue)} · <strong>${esc(formatDisplayDate(c.camp_date))}</strong> · ${asgnCount} Staff Assigned · ${ptnrCount} Partners
+                  </div>
+                </div>
+                <div class="btn-row">
+                  ${!isActive ? `<button type="button" class="btn btn-xs btn-primary" onclick="onSwitchActiveCamp('${esc(c.id)}')">Switch Here</button>` : ''}
+                  <button type="button" class="btn btn-xs btn-emerald" onclick="openCampRoster('${esc(c.id)}')">Roster &amp; Partners</button>
+                  <button type="button" class="btn btn-xs btn-outline" onclick="editCamp('${esc(c.id)}')">Edit</button>
+                </div>
+              </div>
+            </div>`;
+        }).join('')
+          : `<div style="font-size:13px;color:var(--text-muted);padding:10px;">No camps created yet — create your first camp above.</div>`;
+      }
+
+      const rosterCard = document.getElementById('admin-roster-card');
+      const rosterSel = document.getElementById('roster-camp-select');
+      if (!rosterCard || !rosterSel) return;
+
+      if (!camps.length) {
+        rosterCard.classList.add('hidden');
+        return;
+      }
+      rosterCard.classList.remove('hidden');
+
+      if (!state.rosterCampId || !camps.some(c => c.id === state.rosterCampId)) {
+        state.rosterCampId = state.activeCampId || camps[0].id;
+      }
+      rosterSel.innerHTML = camps.map(c => `<option value="${esc(c.id)}">${esc(c.camp_code)} — ${esc(c.title)}</option>`).join('');
+      rosterSel.value = state.rosterCampId;
+
+      const rCamp = camps.find(c => c.id === state.rosterCampId);
+      setElText('roster-camp-title', `Roster & Partners — ${rCamp.camp_code} (${rCamp.title})`);
+      setElText('roster-camp-sub', `${rCamp.venue} · ${formatDisplayDate(rCamp.camp_date)} · Assign counters, multiple doctors & voluntary partners`);
+
+      populateAssignableUsers();
+      renderRosterAssignmentsGrid();
+      renderRosterPartnersPicker();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    async function handleSaveCamp(e) {
+      e.preventDefault();
+      const editId = document.getElementById('camp-edit-id').value;
+      const code = document.getElementById('camp-code').value.trim().toUpperCase().replace(/[^A-Z0-9\-_]/g, '');
+      if (!code) { showToast('Enter a valid Camp Code (e.g. C02).', 'error'); return; }
+
+      const dup = (state.camps || []).find(c => String(c.camp_code || '').toUpperCase() === code && c.id !== editId);
+      if (dup) { showToast(`Camp Code "${code}" already exists!`, 'error'); return; }
+
+      const existing = editId ? state.camps.find(c => c.id === editId) : null;
+      const obj = {
+        id: editId || uid('camp'),
+        camp_code: code,
+        title: document.getElementById('camp-title').value.trim(),
+        org_names: document.getElementById('camp-org-names').value.trim() || 'EaseLifeConnect × Indian Workers',
+        venue: document.getElementById('camp-venue').value.trim(),
+        camp_date: document.getElementById('camp-date').value,
+        next_followup_date: document.getElementById('camp-followup-date').value || null,
+        coordinator_phone: document.getElementById('camp-coord-phone').value.trim().replace(/\D/g, ''),
+        status: document.getElementById('camp-status').value,
+        enable_c3: document.getElementById('camp-enable-c3').checked,
+        enable_c4: document.getElementById('camp-enable-c4').checked,
+        active_partner_ids: Array.isArray(existing?.active_partner_ids) ? existing.active_partner_ids : [],
+        camp_stamp: document.getElementById('camp-stamp-data').value || ''
+      };
+
+      showOrbital('Saving Camp...', `${obj.camp_code} — ${obj.title}`);
+      try {
+        const res = await cloudApi({ table: 'camps', action: 'upsert', record: obj }, 10000);
+        const saved = Array.isArray(res.data) && res.data[0] ? res.data[0] : obj;
+        if (editId) {
+          const i = state.camps.findIndex(c => c.id === editId);
+          if (i >= 0) state.camps[i] = saved;
+        } else {
+          state.camps.unshift(saved);
+          state.rosterCampId = saved.id;
+        }
+        if (!state.activeCampId) state.activeCampId = saved.id;
+        resetCampForm();
+        refreshCampContextUI();
+        renderAdminCampsPanel();
+        applyBrandingUI();
+        finishOrbitalSuccess('Camp Saved!', `Ready for Roster & Patient IDs (${saved.camp_code})`);
+      } catch (err) {
+        hideOrbital();
+        showToast('Could not save camp: ' + err.message, 'error');
+      }
+    }
+
+    function editCamp(id) {
+      const c = (state.camps || []).find(x => x.id === id);
+      if (!c) return;
+      document.getElementById('camp-edit-id').value = c.id;
+      document.getElementById('camp-code').value = c.camp_code || '';
+      document.getElementById('camp-title').value = c.title || '';
+      document.getElementById('camp-status').value = c.status || 'upcoming';
+      document.getElementById('camp-venue').value = c.venue || '';
+      document.getElementById('camp-date').value = c.camp_date || '';
+      document.getElementById('camp-followup-date').value = c.next_followup_date || '';
+      document.getElementById('camp-org-names').value = c.org_names || '';
+      document.getElementById('camp-coord-phone').value = c.coordinator_phone || '';
+      document.getElementById('camp-enable-c3').checked = c.enable_c3 !== false;
+      document.getElementById('camp-enable-c4').checked = c.enable_c4 === true;
+      document.getElementById('camp-stamp-data').value = c.camp_stamp || '';
+      const prev = document.getElementById('camp-stamp-preview');
+      if (prev) { prev.src = c.camp_stamp || ''; prev.classList.toggle('hidden', !c.camp_stamp); }
+      setElText('camp-submit-lbl', 'Update Camp');
+      document.getElementById('admin-camp-form')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function resetCampForm() {
+      document.getElementById('admin-camp-form')?.reset();
+      const ed = document.getElementById('camp-edit-id');
+      if (ed) ed.value = '';
+      clearCampStampFile();
+      setElText('camp-submit-lbl', 'Create Camp');
+    }
+
+    function openCampRoster(campId) {
+      state.rosterCampId = campId;
+      renderAdminCampsPanel();
+      document.getElementById('admin-roster-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function selectRosterCamp(campId) {
+      state.rosterCampId = campId;
+      renderAdminCampsPanel();
+    }
+
+    function populateAssignableUsers() {
+      const role = document.getElementById('asgn-role')?.value || 'registrar';
+      const sel = document.getElementById('asgn-user');
+      if (!sel) return;
+      const users = (state.users || []).filter(u => u.role === role && u.status === 'approved');
+      sel.innerHTML = users.length
+        ? users.map(u => `<option value="${esc(u.id)}">${esc(u.full_name)} (${esc(u.login_id)})${u.nmc_reg ? ' · ' + esc(u.nmc_reg) : ''}</option>`).join('')
+        : `<option value="">No approved ${role} accounts found</option>`;
+      const lblInp = document.getElementById('asgn-counter');
+      if (lblInp) {
+        const defaults = { registrar: 'Desk 1', vitals: 'Vitals 1', lab: 'Lab Counter 1', doctor: 'Chamber 1' };
+        lblInp.placeholder = `e.g., ${defaults[role] || 'Counter 1'}`;
+      }
+    }
+
+    async function handleSaveCampAssignment(e) {
+      e.preventDefault();
+      const campId = state.rosterCampId;
+      const role = document.getElementById('asgn-role').value;
+      const userId = document.getElementById('asgn-user').value;
+      const label = document.getElementById('asgn-counter').value.trim();
+      if (!campId || !userId || !label) {
+        showToast('Select Camp, Approved Staff/Doctor, and Counter Label.', 'warn');
+        return;
+      }
+
+      const rec = {
+        id: `asgn_${campId}_${userId}`,
+        camp_id: campId,
+        user_id: userId,
+        role,
+        counter_label: label,
+        is_active: true
+      };
+
+      showOrbital('Assigning to Camp...', label);
+      try {
+        const res = await cloudApi({ table: 'camp_assignments', action: 'upsert', record: rec }, 10000);
+        const saved = Array.isArray(res.data) && res.data[0] ? res.data[0] : rec;
+        const idx = state.campAssignments.findIndex(a => a.camp_id === campId && a.user_id === userId);
+        if (idx >= 0) state.campAssignments[idx] = saved;
+        else state.campAssignments.push(saved);
+
+        document.getElementById('asgn-counter').value = '';
+        if (campId === state.activeCampId) await loadCampDoctors(campId, false);
+        renderAdminCampsPanel();
+        finishOrbitalSuccess('Assigned!', label);
+      } catch (err) {
+        hideOrbital();
+        showToast('Assignment failed: ' + err.message, 'error');
+      }
+    }
+
+    async function removeCampAssignment(asgnId) {
+      if (!confirm('Remove this staff/doctor from the selected camp?')) return;
+      try {
+        await cloudApi({ table: 'camp_assignments', action: 'delete', id: asgnId }, 10000);
+        state.campAssignments = state.campAssignments.filter(a => a.id !== asgnId);
+        if (state.rosterCampId === state.activeCampId) await loadCampDoctors(state.activeCampId, false);
+        renderAdminCampsPanel();
+        showToast('Removed from camp roster.', 'info');
+      } catch (err) {
+        showToast('Remove failed: ' + err.message, 'error');
+      }
+    }
+
+    function renderRosterAssignmentsGrid() {
+      const host = document.getElementById('admin-roster-grid');
+      if (!host) return;
+      const campId = state.rosterCampId;
+      const userMap = new Map((state.users || []).map(u => [u.id, u]));
+      const roleGroups = [
+        { role: 'registrar', title: 'Registrars (Desk)', color: '#c2410c' },
+        { role: 'vitals', title: 'Vitals Checkers', color: '#0369a1' },
+        { role: 'lab', title: 'Lab Assistants', color: '#b91c1c' },
+        { role: 'doctor', title: 'Assigned Doctors (Chambers)', color: '#15803d' }
+      ];
+
+      host.innerHTML = roleGroups.map(g => {
+        const items = (state.campAssignments || []).filter(a => a.camp_id === campId && a.role === g.role && a.is_active !== false);
+        return `
+          <div style="padding:12px;border-radius:13px;background:var(--surface-subtle);border:1px solid var(--glass-border);">
+            <div style="font-size:12px;font-weight:800;color:${g.color};text-transform:uppercase;margin-bottom:8px;">${g.title} (${items.length})</div>
+            ${items.length ? items.map(a => {
+              const u = userMap.get(a.user_id);
+              return `
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 9px;background:#fff;border:1px solid var(--glass-border);border-radius:9px;margin-bottom:6px;font-size:12.5px;">
+                  <div>
+                    <strong>${esc(u?.full_name || a.user_id)}</strong>
+                    <span class="badge badge-teal" style="margin-left:5px;font-size:10px;">${esc(a.counter_label)}</span>
+                  </div>
+                  <button type="button" class="btn btn-xs btn-danger" onclick="removeCampAssignment('${esc(a.id)}')">×</button>
+                </div>`;
+            }).join('') : `<div style="font-size:12px;color:var(--text-muted);">None assigned yet.</div>`}
+          </div>`;
+      }).join('');
+    }
+
+    function renderRosterPartnersPicker() {
+      const host = document.getElementById('roster-partners-picker');
+      if (!host) return;
+      const camp = (state.camps || []).find(c => c.id === state.rosterCampId);
+      const pool = (state.partners || []).filter(pt => pt.status === 'approved');
+      if (!pool.length) {
+        host.innerHTML = `<span style="font-size:12.5px;color:var(--text-muted);">Master Partner Pool is empty — approve organizations in the Partners Pool tab first.</span>`;
+        return;
+      }
+      const activeIds = new Set(Array.isArray(camp?.active_partner_ids) ? camp.active_partner_ids : []);
+      host.innerHTML = pool.map(pt => {
+        const on = activeIds.has(pt.id);
+        return `
+          <button type="button" class="btn btn-xs ${on ? 'btn-emerald' : 'btn-outline'}" onclick="togglePartnerForRosterCamp('${esc(pt.id)}')">
+            ${on ? '✓ ' : '+ '}${esc(pt.org_name)} (${esc(PARTNER_TYPE_LABELS[pt.partner_type] || pt.partner_type)})
+          </button>`;
+      }).join('');
+    }
+
+    async function togglePartnerForRosterCamp(partnerId) {
+      const camp = (state.camps || []).find(c => c.id === state.rosterCampId);
+      const partner = (state.partners || []).find(p => p.id === partnerId);
+      if (!camp || !partner) return;
+
+      const ids = new Set(Array.isArray(camp.active_partner_ids) ? camp.active_partner_ids : []);
+      if (ids.has(partnerId)) {
+        ids.delete(partnerId);
+      } else {
+        ids.add(partnerId);
+        const hist = new Set(Array.isArray(partner.camps_joined) ? partner.camps_joined : []);
+        hist.add(`${camp.camp_code} · ${camp.camp_date}`);
+        partner.camps_joined = [...hist];
+        await cloudApi({ table: 'camp_partners', action: 'upsert', record: partner }, 10000).catch(() => {});
+      }
+
+      camp.active_partner_ids = [...ids];
+      try {
+        await cloudApi({ table: 'camps', action: 'upsert', record: camp }, 10000);
+        if (camp.id === state.activeCampId) {
+          state.activePartners = state.partners.filter(pt => pt.status === 'approved' && ids.has(pt.id));
+          renderPublicActivePartners();
+        }
+        renderAdminCampsPanel();
+        showToast(ids.has(partnerId) ? `${partner.org_name} added to ${camp.camp_code}.` : `${partner.org_name} removed from ${camp.camp_code}.`, 'success');
+      } catch (err) {
+        showToast('Could not update camp partners: ' + err.message, 'error');
       }
     }
 
