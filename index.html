@@ -9439,8 +9439,9 @@ async function handleSaveCampUser(e) {
                   </div>
                 </div>
 
-                <div style="display:flex;align-items:center;gap:12px;">
-                  ${campStampImg ? `<img src="${campStampImg}" alt="Camp Stamp" style="width:74px;height:74px;object-fit:contain;flex-shrink:0;" />` : getOfficialCampSealSVG(74)}
+                <div style="display:flex;align-items:center;gap:11px;">
+                  ${getSealSideSponsorsHTML(camp, { logoH: 28, maxW: 74, headSize: 6.8, borderSide: 'right' })}
+                  ${campStampImg ? `<img src="${campStampImg}" alt="Camp Stamp" style="width:70px;height:70px;object-fit:contain;flex-shrink:0;" />` : getOfficialCampSealSVG(70)}
                   <div style="text-align:right;min-width:175px;">
                     <div style="margin-bottom:5px;">${pill('✓ PHYSICIAN VERIFIED', '#f0fdf4', '#15803d', '1.2px solid #15803d', 'font-size:8.5px;')}</div>
                     ${docSigImg
@@ -9793,6 +9794,7 @@ async function handleSaveCampUser(e) {
                   </div>
                 </div>
                 <div style="display:flex;align-items:center;gap:12px;">
+                  ${getSealSideSponsorsHTML(camp, { logoH: 30, maxW: 78, headSize: 7, borderSide: 'right' })}
                   ${stampHTML}
                   <div style="text-align:right;font-size:10.5px;line-height:1.45;">
                     <div style="font-weight:800;color:#1c1917;">Camp Screening Desk</div>
@@ -9963,8 +9965,9 @@ async function handleSaveCampUser(e) {
                   </div>
                 </div>
                 <div style="display:flex;align-items:center;gap:12px;">
+                  ${getSealSideSponsorsHTML(camp, { logoH: 28, maxW: 72, headSize: 6.8, borderSide: 'right' })}
                   ${stampHTML}
-                  <div style="text-align:right;font-size:10px;min-width:180px;">
+                  <div style="text-align:right;font-size:10px;min-width:170px;">
                     <div style="border-top:1.2px solid #475569;padding-top:4px;margin-top:24px;font-weight:800;color:#0f172a;">Referring Camp Officer</div>
                     <div style="color:#475569;margin-top:2px;">${esc(refOfficer)}</div>
                   </div>
@@ -10123,6 +10126,7 @@ async function handleSaveCampUser(e) {
                     </div>
 
                     <div style="display:flex;align-items:center;gap:14px;">
+                      ${getSealSideSponsorsHTML(camp, { logoH: 32, maxW: 84, headSize: 7.4, borderSide: 'right' })}
                       ${sealHTML}
                       <div style="text-align:left;">
                         ${qrUrl ? `<img src="${qrUrl}" alt="Cert QR" style="width:66px;height:66px;border:1px solid #fed7aa;padding:2px;" />` : ''}
@@ -10258,9 +10262,15 @@ async function handleSaveCampUser(e) {
               ${getImpactReportSponsorHTML(camp, false)}
             </div>
 
-            <div style="margin-top:14px;padding-top:10px;border-top:2px solid #ea580c;display:flex;justify-content:space-between;align-items:center;font-size:10.5px;">
-              <div><strong>Next Follow-Up Camp:</strong> ${esc(formatDisplayDate(camp.next_followup_date))} · Helpline: ${esc(camp.coordinator_phone || '—')}</div>
-              <div><strong>Prepared by:</strong> ${esc(camp.org_names)}</div>
+            <div style="margin-top:14px;padding-top:10px;border-top:2px solid #ea580c;display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:10.5px;">
+              <div style="line-height:1.45;">
+                <div><strong>Next Follow-Up Camp:</strong> ${esc(formatDisplayDate(camp.next_followup_date))}</div>
+                <div style="color:#57534e;">Helpline: ${esc(camp.coordinator_phone || '—')} · ${esc(camp.org_names)}</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:12px;">
+                ${getSealSideSponsorsHTML(camp, { logoH: 30, maxW: 80, headSize: 7.2, borderSide: 'right' })}
+                ${sealHTML}
+              </div>
             </div>
           </div>`;
 
@@ -11713,6 +11723,7 @@ async function handleSaveCampUser(e) {
                   </div>
 
                   <div style="display:flex;align-items:center;gap:14px;">
+                    ${getSealSideSponsorsHTML(camp, { logoH: 34, maxW: 90, headSize: 7.6, borderSide: 'right', titleColor: p.colorDark })}
                     ${sealHTML}
                     <div style="display:flex;align-items:center;gap:10px;padding-left:12px;border-left:1.5px dashed ${p.softBorder};">
                       <div style="text-align:right;font-family:${bnFont};font-size:12px;font-weight:700;color:#1c1917;line-height:1.38;">
@@ -12168,6 +12179,7 @@ async function handleSaveCampUser(e) {
                       <div style="font-size:12.5px;font-weight:800;">Program Director, EaseLifeConnect</div>
                     </div>
                     <div style="display:flex;align-items:center;gap:12px;">
+                      ${isPersonalDoctor ? getSealSideSponsorsHTML(camp, { logoH: 30, maxW: 80, headSize: 7.2, borderSide: 'right' }) : ''}
                       ${sealHTML}
                       <div style="text-align:left;">
                         ${qrUrl ? `<img src="${qrUrl}" alt="QR" style="width:62px;height:62px;border:1px solid #fed7aa;padding:2px;" />` : ''}
@@ -12261,7 +12273,10 @@ async function handleSaveCampUser(e) {
                 <div style="font-weight:800;color:#c2410c;">${esc(camp.org_names)}</div>
                 <div style="color:#57534e;">Coordinator Contact: ${esc(camp.coordinator_phone || 'Camp Desk')}</div>
               </div>
-              ${sealHTML}
+              <div style="display:flex;align-items:center;gap:12px;">
+                ${getSealSideSponsorsHTML(camp, { logoH: 30, maxW: 80, headSize: 7.2, borderSide: 'right' })}
+                ${sealHTML}
+              </div>
             </div>
           </div>`;
 
@@ -12378,9 +12393,15 @@ async function handleSaveCampUser(e) {
               </div>
             </div>
 
-            <div style="margin-top:16px;padding-top:10px;border-top:1.5px solid #ea580c;font-size:10px;color:#78716c;display:flex;justify-content:space-between;">
-              <span>Aggregated anonymous counts only · Zero patient personal data shared</span>
-              <span>${esc(camp.org_names)}</span>
+            <div style="margin-top:16px;padding-top:10px;border-top:1.5px solid #ea580c;font-size:10px;color:#78716c;display:flex;justify-content:space-between;align-items:center;gap:12px;">
+              <div>
+                <div>Aggregated anonymous counts only · Zero patient personal data shared</div>
+                <div style="font-weight:700;color:#44403c;margin-top:2px;">${esc(camp.org_names)}</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:12px;">
+                ${getSealSideSponsorsHTML(camp, { logoH: 30, maxW: 80, headSize: 7.2, borderSide: 'right' })}
+                ${sealHTML}
+              </div>
             </div>
           </div>`;
 
@@ -12892,9 +12913,19 @@ async function handleSaveCampUser(e) {
         showToast('Could not update camp partners: ' + err.message, 'error');
       }
     }
-    /* =========================================================================
-       22E. UNIVERSAL 11-EXPORT CAMP SPONSOR + TITLE SPONSOR ENGINE (ZERO EMPTY)
+/* =========================================================================
+       22E. UNIVERSAL FOOTER SEAL-SIDE LOGO-ONLY SPONSOR ENGINE (ALL EXPORTS)
+       Shows ONLY Sponsor Type Heading on Top + Logo Underneath Beside Official Seal
        ========================================================================= */
+    const PARTNER_TYPE_HEADINGS = {
+      company: 'SPONSORED BY',
+      hospital: 'HOSPITAL PARTNER',
+      nursing_home: 'NURSING HOME',
+      lab: 'LAB PARTNER',
+      pharmacy: 'PHARMA PARTNER',
+      community: 'COMMUNITY PARTNER'
+    };
+
     function resolveCampSponsors(campMeta, requirePrintFlag = true) {
       const c = campMeta || getCampMetaForPatient(null);
       const pool = (!state.currentUser && Array.isArray(state.publicPatientPartners) && state.publicPatientPartners.length)
@@ -12921,198 +12952,119 @@ async function handleSaveCampUser(e) {
       return { titleSponsor, associates, hasAny: Boolean(titleSponsor || associates.length) };
     }
 
-    // 1. Original A4 Rx PDF (Multi-Page Footer: Title Sponsor Badge + Supported By Strip)
-    function getA4RxSponsorBlockHTML(campMeta) {
-      const { titleSponsor, associates, hasAny } = resolveCampSponsors(campMeta, true);
-      if (!hasAny) return '';
+    function collectSponsorLogoItems(campMeta, requirePrintFlag = true) {
+      const { titleSponsor, associates } = resolveCampSponsors(campMeta, requirePrintFlag);
+      const items = [];
+      if (titleSponsor) {
+        items.push({ heading: 'TITLE SPONSOR / POWERED BY', pt: titleSponsor, isTitle: true });
+      }
+      associates.forEach(pt => {
+        items.push({
+          heading: PARTNER_TYPE_HEADINGS[pt.partner_type] || 'SPONSORED BY',
+          pt,
+          isTitle: false
+        });
+      });
+      return items;
+    }
+
+    /* MAIN HELPER: Placed Directly Beside Official Camp Seal in Every A4 PDF Footer */
+    function getSealSideSponsorsHTML(campMeta, opts = {}) {
+      const items = collectSponsorLogoItems(campMeta, true);
+      if (!items.length) return '';
+
+      const logoH = opts.logoH || 30;
+      const maxW = opts.maxW || 80;
+      const headSize = opts.headSize || 7.2;
+      const borderSide = opts.borderSide || 'right';
+      const titleColor = opts.titleColor || '#b45309';
+      const assocColor = opts.assocColor || '#475569';
+
+      const sideBorder = borderSide === 'right'
+        ? 'padding-right:10px;border-right:1.2px dashed #cbd5e1;'
+        : (borderSide === 'left' ? 'padding-left:10px;border-left:1.2px dashed #cbd5e1;' : '');
+
       return `
-        <div style="margin-top:8px;display:flex;flex-direction:column;gap:5px;">
-          ${titleSponsor ? `
-            <div style="padding:5px 10px 6px;border:1.2px solid #d97706;background:#fffbeb;border-radius:6px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:9.2px;">
-              <span style="display:inline-block;background:#1e3a5f;color:#fde68a;border-radius:4px;padding:2px 7px 4px;font-size:8px;font-weight:800;letter-spacing:0.06em;line-height:1;">★ POWERED BY</span>
-              ${titleSponsor.logo_png ? `<img src="${titleSponsor.logo_png}" alt="" style="height:18px;max-width:52px;object-fit:contain;" />` : ''}
-              <strong style="color:#0f172a;font-size:10px;">${esc(titleSponsor.org_name)}</strong>
-              ${titleSponsor.support_note ? `<span style="color:#78716c;font-size:8.5px;">· ${esc(String(titleSponsor.support_note).slice(0, 55))}</span>` : ''}
-            </div>` : ''}
-          ${associates.length ? `
-            <div style="padding:4px 10px 6px;border:1px solid #cbd5e1;background:#f8fafc;border-radius:6px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:11px;font-size:8.6px;color:#334155;">
-              <strong style="color:#1e3a5f;letter-spacing:0.04em;text-transform:uppercase;">Supported By:</strong>
-              ${associates.map(pt => `
-                <span style="display:inline-flex;align-items:center;gap:4px;font-weight:700;color:#0f172a;">
-                  ${pt.logo_png ? `<img src="${pt.logo_png}" alt="" style="height:14px;max-width:38px;object-fit:contain;" />` : ''}
-                  <span>${esc(pt.org_name)}</span>
-                </span>`).join('')}
-            </div>` : ''}
+        <div style="display:inline-flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px;${sideBorder}">
+          ${items.map((it, idx) => `
+            <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;${idx > 0 ? 'padding-left:10px;border-left:1px solid #e2e8f0;' : ''}">
+              <div style="font-family:Arial,sans-serif;font-size:${headSize}px;font-weight:800;letter-spacing:0.04em;color:${it.isTitle ? titleColor : assocColor};text-transform:uppercase;line-height:1.15;margin-bottom:3px;white-space:nowrap;">
+                ${esc(it.heading)}
+              </div>
+              ${it.pt.logo_png
+                ? `<img src="${it.pt.logo_png}" alt="" style="height:${logoH}px;max-width:${maxW}px;width:auto;object-fit:contain;display:block;margin:0 auto;" />`
+                : `<span style="display:inline-block;padding:2px 6px 4px;border:1px solid ${it.isTitle ? '#d97706' : '#cbd5e1'};border-radius:4px;font-family:Arial,sans-serif;font-size:8.2px;font-weight:800;color:#0f172a;line-height:1.15;">${esc(it.pt.org_name)}</span>`}
+            </div>`).join('')}
         </div>`;
     }
 
-    // 2. Diagnostic PDF Header Title Pill + Footer Strip
-    function getA4TitleSponsorPillHTML(campMeta) {
-      const { titleSponsor } = resolveCampSponsors(campMeta, true);
-      if (!titleSponsor) return '';
-      return `
-        <div style="margin-top:8px;padding:5px 12px 6px;border:1.2px solid #d97706;background:#fffbeb;border-radius:7px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:10px;">
-          <span style="font-weight:800;color:#b45309;letter-spacing:0.05em;">★ TITLE PARTNER</span>
-          <span style="display:inline-flex;align-items:center;gap:7px;font-weight:800;color:#1c1917;">
-            ${titleSponsor.logo_png ? `<img src="${titleSponsor.logo_png}" alt="" style="height:20px;max-width:56px;object-fit:contain;" />` : ''}
-            <span>${esc(titleSponsor.org_name)}</span>
-          </span>
-        </div>`;
-    }
-
-    function getA4CampSponsorsStripHTML(campMeta) {
-      const { associates } = resolveCampSponsors(campMeta, true);
-      if (!associates.length) return '';
-      return `
-        <div style="margin-top:8px;padding:6px 10px;border:1px solid #fed7aa;background:#fffaf5;border-radius:7px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px;font-size:9px;color:#57534e;">
-          <strong style="color:#c2410c;letter-spacing:0.04em;text-transform:uppercase;">Camp Partners:</strong>
-          ${associates.map(pt => `
-            <span style="display:inline-flex;align-items:center;gap:4px;font-weight:700;color:#1c1917;">
-              ${pt.logo_png ? `<img src="${pt.logo_png}" alt="" style="height:16px;max-width:44px;object-fit:contain;" />` : ''}
-              <span>${esc(pt.org_name)}</span>
-            </span>`).join('')}
-        </div>`;
-    }
-
-    // 3. Emergency BPHC Referral Slip (Subtle 1-line Footer Credit Only)
-    function getSubtleTextSponsorLineHTML(campMeta) {
-      const { titleSponsor, associates, hasAny } = resolveCampSponsors(campMeta, true);
-      if (!hasAny) return '';
-      const parts = [];
-      if (titleSponsor) parts.push(`Title Partner: ${titleSponsor.org_name}`);
-      if (associates.length) parts.push(`Supported by: ${associates.map(a => a.org_name).join(', ')}`);
-      return `<div style="margin-top:7px;padding-top:5px;border-top:1px dashed #fca5a5;text-align:center;font-size:8.8px;color:#57534e;">${esc(parts.join(' · '))}</div>`;
-    }
-
-    // 4. CR80 Pocket Digital Health & Blood ID Card (Micro Strip Above Bottom Bar)
+    /* Compact CR80 Pocket Health ID Footer — Heading + Logo Only Beside Mini Seal */
     function getPocketIDCardSponsorHTML(campMeta) {
-      const { titleSponsor, associates, hasAny } = resolveCampSponsors(campMeta, true);
-      if (!hasAny) return '';
-      const assocNames = associates.slice(0, 3).map(a => a.org_name).join(', ');
+      const items = collectSponsorLogoItems(campMeta, true).slice(0, 3);
+      if (!items.length) return '';
+      const sealHTML = campMeta.camp_stamp
+        ? `<img src="${campMeta.camp_stamp}" alt="" style="width:26px;height:26px;object-fit:contain;flex-shrink:0;" />`
+        : getOfficialCampSealSVG(26);
+
       return `
-        <div style="padding:3px 14px;background:#fffbeb;border-top:1px dashed #fcd34d;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:8.2px;color:#44403c;">
-          ${titleSponsor
-            ? `<span style="display:inline-flex;align-items:center;gap:4px;font-weight:800;color:#9a3412;">
-                 <span>★ Powered by</span>
-                 ${titleSponsor.logo_png ? `<img src="${titleSponsor.logo_png}" alt="" style="height:13px;max-width:36px;object-fit:contain;" />` : ''}
-                 <span>${esc(titleSponsor.org_name)}</span>
-               </span>`
-            : '<span></span>'}
-          ${assocNames ? `<span style="font-weight:700;color:#57534e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Supporters: ${esc(assocNames)}</span>` : ''}
+        <div style="padding:4px 14px;background:#fffaf5;border-top:1px dashed #fdba74;display:flex;align-items:center;justify-content:center;gap:10px;">
+          ${items.map((it, idx) => `
+            <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;${idx > 0 ? 'padding-left:9px;border-left:1px solid #fed7aa;' : ''}">
+              <div style="font-family:Arial,sans-serif;font-size:6.3px;font-weight:800;letter-spacing:0.04em;color:${it.isTitle ? '#b45309' : '#57534e'};text-transform:uppercase;line-height:1.1;margin-bottom:2px;white-space:nowrap;">
+                ${esc(it.heading)}
+              </div>
+              ${it.pt.logo_png
+                ? `<img src="${it.pt.logo_png}" alt="" style="height:17px;max-width:54px;width:auto;object-fit:contain;display:block;" />`
+                : `<span style="font-size:7.5px;font-weight:800;color:#1c1917;">${esc(it.pt.org_name)}</span>`}
+            </div>`).join('')}
+          <div style="padding-left:8px;border-left:1px dashed #fdba74;display:flex;align-items:center;">${sealHTML}</div>
         </div>`;
     }
 
-    // 5 & 6. Thermal Reg QR Slip & Thermal Rx Slip (Crisp Pure B&W)
-    function getThermalSponsorBlockHTML(campMeta, variant = 'rx') {
-      const { titleSponsor, associates, hasAny } = resolveCampSponsors(campMeta, true);
-      if (!hasAny) return '';
-      const assocNames = associates.map(a => a.org_name).join(', ');
-      const titleLabel = variant === 'rx' ? 'TITLE SPONSOR' : 'POWERED BY';
-      return `
-        <div class="th-keep" style="margin:5px 0;text-align:center;color:#000;">
-          ${titleSponsor ? `
-            <div style="border:1.5px solid #000;padding:3px 4px;margin-bottom:${assocNames ? '3px' : '0'};line-height:1.25;">
-              <div style="background:#000;color:#fff;font-size:0.66em;font-weight:800;padding:1px 4px;letter-spacing:0.05em;">★ ${titleLabel} ★</div>
-              <div style="font-size:0.84em;font-weight:800;margin-top:2px;">${esc(titleSponsor.org_name)}</div>
-            </div>` : ''}
-          ${assocNames ? `
-            <div style="border-top:1px dashed #000;border-bottom:1px dashed #000;padding:3px 2px;font-size:0.72em;font-weight:700;line-height:1.3;">
-              ${variant === 'rx' ? 'Supported by' : 'Partners'}: ${esc(assocNames)}
-            </div>` : ''}
-        </div>`;
-    }
-
-    // 7. Staff & Doctor Duty Lanyard Badges (CR80 PNG/PDF & Bulk A4)
+    /* Staff & Doctor Duty Lanyard Badge — Heading + Logo Only Above Footer */
     function getBadgeSponsorStripHTML(campMeta, isPortrait = true) {
-      const { titleSponsor, associates, hasAny } = resolveCampSponsors(campMeta, true);
-      if (!hasAny) return '';
-      const assocShort = associates.slice(0, 2).map(a => a.org_name).join(' · ');
+      const items = collectSponsorLogoItems(campMeta, true).slice(0, isPortrait ? 2 : 3);
+      if (!items.length) return '';
       return `
-        <div style="padding:${isPortrait ? '4px 10px' : '3px 14px'};background:#fffbeb;border-top:1px solid #fde68a;display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;font-size:${isPortrait ? '7.8px' : '8.2px'};color:#44403c;line-height:1.2;">
-          ${titleSponsor ? `
-            <span style="display:inline-flex;align-items:center;gap:4px;font-weight:800;color:#9a3412;">
-              <span>★ Powered by</span>
-              ${titleSponsor.logo_png ? `<img src="${titleSponsor.logo_png}" alt="" style="height:12px;max-width:34px;object-fit:contain;" />` : ''}
-              <span>${esc(titleSponsor.org_name)}</span>
-            </span>` : ''}
-          ${assocShort ? `<span style="font-weight:700;color:#57534e;">${titleSponsor ? '· ' : 'Supported by: '}${esc(assocShort)}</span>` : ''}
-        </div>`;
-    }
-
-    // 8. 6-Page Illustrated Counter Placards (Prominent Title Spotlight + Supporters Ribbon)
-    function getPlacardSponsorHTML(campMeta, accent = '#ea580c', dark = '#9a3412') {
-      const { titleSponsor, associates, hasAny } = resolveCampSponsors(campMeta, true);
-      if (!hasAny) return '';
-      return `
-        <div style="padding:6px 26px;background:#fffbeb;border-top:1.5px solid #f59e0b;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;position:relative;z-index:2;">
-          ${titleSponsor ? `
-            <div style="display:inline-flex;align-items:center;gap:8px;">
-              <span style="display:inline-block;background:${dark};color:#fde68a;border-radius:6px;padding:3px 9px 5px;font-size:9.5px;font-weight:800;line-height:1;letter-spacing:0.05em;">★ TITLE SPONSOR</span>
-              ${titleSponsor.logo_png ? `<img src="${titleSponsor.logo_png}" alt="" style="height:26px;max-width:72px;object-fit:contain;background:#fff;border-radius:5px;padding:2px;border:1px solid #fde68a;" />` : ''}
-              <strong style="font-size:13px;color:#1c1917;">${esc(titleSponsor.org_name)}</strong>
-            </div>` : '<span></span>'}
-          ${associates.length ? `
-            <div style="display:flex;align-items:center;flex-wrap:wrap;gap:10px;font-size:11px;color:#44403c;">
-              <strong style="color:${accent};font-size:10px;text-transform:uppercase;">Camp Supporters:</strong>
-              ${associates.map(pt => `
-                <span style="display:inline-flex;align-items:center;gap:4px;font-weight:700;color:#1c1917;">
-                  ${pt.logo_png ? `<img src="${pt.logo_png}" alt="" style="height:20px;max-width:50px;object-fit:contain;" />` : ''}
-                  <span>${esc(pt.org_name)}</span>
-                </span>`).join('')}
-            </div>` : ''}
-        </div>`;
-    }
-
-    // 9. Staff / Doctor / Partner Appreciation Certificates
-    function getCertSponsorHTML(campMeta) {
-      const { titleSponsor, associates, hasAny } = resolveCampSponsors(campMeta, true);
-      if (!hasAny) return '';
-      return `
-        <div style="margin-top:8px;padding-top:6px;border-top:1px dashed #fcd34d;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:14px;font-size:10.5px;color:#44403c;">
-          ${titleSponsor ? `
-            <span style="display:inline-flex;align-items:center;gap:6px;font-weight:800;color:#9a3412;">
-              <span>In Association With:</span>
-              ${titleSponsor.logo_png ? `<img src="${titleSponsor.logo_png}" alt="" style="height:24px;max-width:68px;object-fit:contain;" />` : ''}
-              <span>${esc(titleSponsor.org_name)}</span>
-            </span>` : ''}
-          ${associates.length ? `
-            <span style="font-size:9.8px;color:#57534e;">
-              <strong>Supported By:</strong> ${esc(associates.map(a => a.org_name).join(', '))}
-            </span>` : ''}
-        </div>`;
-    }
-
-    // 10 & 11. Panchayat Impact Report, Collaboration Summary & Open Invite PDF
-    function getImpactReportSponsorHTML(campMeta, compact = false) {
-      const { titleSponsor, associates, hasAny } = resolveCampSponsors(campMeta, true);
-      if (!hasAny) return '';
-      return `
-        <div style="margin-top:14px;display:flex;flex-direction:column;gap:10px;">
-          ${titleSponsor ? `
-            <div style="padding:12px 15px;border:1.8px solid #d97706;background:#fffbeb;border-radius:10px;display:flex;align-items:center;justify-content:space-between;gap:12px;">
-              <div style="display:flex;align-items:center;gap:12px;">
-                ${titleSponsor.logo_png ? `<img src="${titleSponsor.logo_png}" alt="" style="height:40px;max-width:96px;object-fit:contain;background:#fff;border:1px solid #fde68a;border-radius:7px;padding:3px;" />` : ''}
-                <div>
-                  <div style="font-size:9.5px;font-weight:800;color:#b45309;letter-spacing:0.06em;">★ TITLE SPONSOR / POWERED BY</div>
-                  <div style="font-size:14.5px;font-weight:800;color:#1c1917;">${esc(titleSponsor.org_name)}</div>
-                  ${titleSponsor.support_note ? `<div style="font-size:11px;color:#57534e;margin-top:2px;">${esc(titleSponsor.support_note)}</div>` : ''}
-                </div>
+        <div style="padding:${isPortrait ? '4px 10px' : '4px 14px'};background:#fffaf5;border-top:1px dashed #fdba74;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;">
+          ${items.map((it, idx) => `
+            <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;${idx > 0 ? 'padding-left:9px;border-left:1px solid #fed7aa;' : ''}">
+              <div style="font-family:Arial,sans-serif;font-size:6.2px;font-weight:800;letter-spacing:0.04em;color:${it.isTitle ? '#b45309' : '#57534e'};text-transform:uppercase;line-height:1.1;margin-bottom:2px;white-space:nowrap;">
+                ${esc(it.heading)}
               </div>
-              <span style="font-size:10px;font-weight:800;color:#15803d;">Voluntary Partner</span>
-            </div>` : ''}
-          ${(!compact && associates.length) ? `
-            <div style="padding:11px 14px;border:1px solid #fed7aa;background:#fffaf5;border-radius:10px;">
-              <div style="font-size:10.5px;font-weight:800;color:#c2410c;margin-bottom:7px;letter-spacing:0.04em;">VOLUNTARY CAMP PARTNERS (${associates.length})</div>
-              <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;font-size:11px;">
-                ${associates.map(pt => `
-                  <span style="display:inline-flex;align-items:center;gap:5px;padding:4px 8px;background:#fff;border:1px solid #fed7aa;border-radius:7px;font-weight:700;">
-                    ${pt.logo_png ? `<img src="${pt.logo_png}" alt="" style="height:18px;max-width:44px;object-fit:contain;" />` : ''}
-                    <span>${esc(pt.org_name)}</span>
-                  </span>`).join('')}
-              </div>
-            </div>` : ''}
+              ${it.pt.logo_png
+                ? `<img src="${it.pt.logo_png}" alt="" style="height:${isPortrait ? 17 : 18}px;max-width:${isPortrait ? 58 : 66}px;width:auto;object-fit:contain;display:block;" />`
+                : `<span style="font-size:7.5px;font-weight:800;color:#1c1917;">${esc(it.pt.org_name)}</span>`}
+            </div>`).join('')}
         </div>`;
     }
+
+    /* 58mm & 80mm Thermal Slip (Pure High-Contrast B&W) — Heading + Logo Only */
+    function getThermalSponsorBlockHTML(campMeta) {
+      const items = collectSponsorLogoItems(campMeta, true);
+      if (!items.length) return '';
+      return `
+        <div class="th-keep" style="margin:5px 0;padding:5px 4px;border-top:1.5px dashed #000;border-bottom:1.5px dashed #000;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;text-align:center;color:#000;">
+          ${items.map(it => `
+            <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px 4px;">
+              <div style="font-size:0.62em;font-weight:800;letter-spacing:0.04em;text-transform:uppercase;line-height:1.15;margin-bottom:3px;">
+                ${esc(it.heading)}
+              </div>
+              ${it.pt.logo_png
+                ? `<img src="${it.pt.logo_png}" alt="" style="height:24px;max-width:74px;width:auto;object-fit:contain;display:block;filter:grayscale(1) contrast(2.3);" />`
+                : `<span style="border:1.2px solid #000;padding:1px 5px;font-size:0.74em;font-weight:800;">${esc(it.pt.org_name)}</span>`}
+            </div>`).join('')}
+        </div>`;
+    }
+
+    /* Disable Old Top/Middle Text Sponsor Banners so ONLY Footer Seal-Side Logos Show */
+    function getA4RxSponsorBlockHTML() { return ''; }
+    function getA4TitleSponsorPillHTML() { return ''; }
+    function getA4CampSponsorsStripHTML() { return ''; }
+    function getSubtleTextSponsorLineHTML() { return ''; }
+    function getPlacardSponsorHTML() { return ''; }
+    function getCertSponsorHTML() { return ''; }
+    function getImpactReportSponsorHTML() { return ''; }
 
     async function setTitleSponsorForRosterCamp(partnerId) {
       const camp = (state.camps || []).find(c => c.id === state.rosterCampId);
