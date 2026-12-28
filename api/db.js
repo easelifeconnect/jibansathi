@@ -1,16 +1,21 @@
-// api/db.js — Secure Server-Side Auth, Privacy Gate & Chunked Supabase Proxy
+// api/db.js — Multi-Camp v4 Secure Proxy (Auth, Strict camp_id Isolation, Roster & Partners)
 const crypto = require('crypto');
 
 const ALLOWED_TABLES = new Set([
   'camp_users',
   'camp_settings',
+  'camps',
+  'camp_assignments',
   'camp_patients',
   'camp_callbacks',
   'camp_blood_requests',
-  'camp_medicines'
+  'camp_medicines',
+  'camp_partners'
 ]);
 
 const STAFF_ROLES = new Set(['admin', 'registrar', 'vitals', 'lab', 'doctor']);
+const ASSIGNABLE_ROLES = new Set(['registrar', 'vitals', 'lab', 'doctor']);
+const CAMP_STATUSES = new Set(['upcoming', 'live', 'completed']);
 const REQUEST_TIMEOUT_MS = 12000;
 const MAX_PAGE_SIZE = 1000;
 const TOKEN_TTL_SEC = 12 * 60 * 60; // 12 hours
@@ -25,7 +30,6 @@ function getEnv() {
 
 function makeHeaders(key, extra = {}) {
   const h = { apikey: key, 'Content-Type': 'application/json', ...extra };
-  // Attach Bearer header only for legacy eyJ... JWT keys (not sb_publishable_ / sb_secret_)
   if (key.startsWith('eyJ')) h.Authorization = `Bearer ${key}`;
   return h;
 }
@@ -38,6 +42,19 @@ function parseContentRangeTotal(rangeHeader) {
 
 function sanitizeLoginId(val) {
   return String(val || '').trim().toUpperCase().replace(/[^A-Z0-9\-_.@]/g, '');
+}
+
+function sanitizeCampCode(val) {
+  return String(val || '').trim().toUpperCase().replace(/[^A-Z0-9\-_]/g, '').slice(0, 12);
+}
+
+function sanitizeCampId(val) {
+  return String(val || '').trim().replace(/[^a-zA-Z0-9\-_]/g, '').slice(0, 64);
+}
+
+function cleanOptionalDate(val) {
+  const s = String(val ?? '').trim();
+  return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : null;
 }
 
 function normalizeUser(row) {
@@ -81,7 +98,6 @@ function verifyPassword(plain, stored) {
     }
   }
 
-  // Backward-compatible check for legacy plain-text rows (ignores accidental DB whitespace)
   const a = crypto.createHash('sha256').update(input).digest();
   const b = crypto.createHash('sha256').update(target).digest();
   return crypto.timingSafeEqual(a, b);
@@ -167,6 +183,81 @@ function uid(prefix = 'id') {
   return `${prefix}_${Date.now().toString(36)}_${crypto.randomBytes(3).toString('hex')}`;
 }
 
+async function fetchPublicPartnersByIds(SUPABASE_URL, SUPABASE_KEY, partnerIds, signal) {
+  const idSet = new Set(Array.isArray(partnerIds) ? partnerIds : []);
+  if (idSet.size === 0) return [];
+  try {
+    const partRes = await sbFetch(
+      `${SUPABASE_URL}/rest/v1/camp_partners?select=id,org_name,partner_type,address,support_note,logo_png,show_in_print&status=eq.approved`,
+      { method: 'GET', headers: makeHeaders(SUPABASE_KEY), signal }
+    );
+    return Array.isArray(partRes.data) ? partRes.data.filter(pt => pt && idSet.has(pt.id)) : [];
+  } catch {
+    return [];
+  }
+}
+
+async function fetchAllCampsSafe(SUPABASE_URL, SUPABASE_KEY, signal) {
+  try {
+    const r = await sbFetch(
+      `${SUPABASE_URL}/rest/v1/camps?select=*&order=camp_date.desc,created_at.desc`,
+      { method: 'GET', headers: makeHeaders(SUPABASE_KEY), signal }
+    );
+    return Array.isArray(r.data) ? r.data : [];
+  } catch {
+    return [];
+  }
+}
+
+async function fetchUserAssignedCamps(SUPABASE_URL, SUPABASE_KEY, userId, role, signal) {
+  const allCamps = await fetchAllCampsSafe(SUPABASE_URL, SUPABASE_KEY, signal);
+  if (role === 'admin') {
+    return { camps: allCamps, assignedCamps: [] };
+  }
+  try {
+    const asgnRes = await sbFetch(
+      `${SUPABASE_URL}/rest/v1/camp_assignments?select=*&user_id=eq.${encodeURIComponent(userId)}&is_active=eq.true`,
+      { method: 'GET', headers: makeHeaders(SUPABASE_KEY), signal }
+    );
+    const asgnRows = Array.isArray(asgnRes.data) ? asgnRes.data : [];
+    const campMap = new Map(allCamps.map(c => [c.id, c]));
+    const assignedCamps = asgnRows
+      .map(a => {
+        const camp = campMap.get(a.camp_id);
+        if (!camp) return null;
+        return {
+          assignment_id: a.id,
+          camp_id: a.camp_id,
+          role: String(a.role || role).trim().toLowerCase(),
+          counter_label: a.counter_label || '',
+          camp
+        };
+      })
+      .filter(Boolean);
+    return { camps: assignedCamps.map(x => x.camp), assignedCamps };
+  } catch {
+    return { camps: [], assignedCamps: [] };
+  }
+}
+
+async function isUserAssignedToCamp(SUPABASE_URL, SUPABASE_KEY, userId, campId, signal) {
+  if (!userId || !campId) return false;
+  try {
+    const r = await sbFetch(
+      `${SUPABASE_URL}/rest/v1/camp_assignments?select=id&user_id=eq.${encodeURIComponent(userId)}&camp_id=eq.${encodeURIComponent(campId)}&is_active=eq.true&limit=1`,
+      { method: 'GET', headers: makeHeaders(SUPABASE_KEY), signal }
+    );
+    return Array.isArray(r.data) && r.data.length > 0;
+  } catch {
+    return false;
+  }
+}
+
+function extractEqFilterValue(expr) {
+  const s = String(expr || '').trim();
+  return s.startsWith('eq.') ? sanitizeCampId(s.slice(3)) : '';
+}
+
 module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
@@ -193,30 +284,22 @@ module.exports = async function handler(req, res) {
   try {
     /* -------------------- 1. PUBLIC BOOTSTRAP (ZERO PII) -------------------- */
     if (action === 'public_bootstrap') {
-      const [setRes, medCountRes, reqCountRes] = await Promise.all([
+      const [setRes, medCountRes, reqCountRes, allCamps] = await Promise.all([
         sbFetch(`${SUPABASE_URL}/rest/v1/camp_settings?select=*&id=eq.primary`, {
-          method: 'GET',
-          headers: makeHeaders(SUPABASE_KEY),
-          signal: controller.signal
+          method: 'GET', headers: makeHeaders(SUPABASE_KEY), signal: controller.signal
         }),
         sbFetch(`${SUPABASE_URL}/rest/v1/camp_medicines?select=id&limit=1`, {
-          method: 'GET',
-          headers: makeHeaders(SUPABASE_KEY, { Prefer: 'count=exact' }),
-          signal: controller.signal
+          method: 'GET', headers: makeHeaders(SUPABASE_KEY, { Prefer: 'count=exact' }), signal: controller.signal
         }),
         sbFetch(`${SUPABASE_URL}/rest/v1/camp_blood_requests?select=id&limit=1`, {
-          method: 'GET',
-          headers: makeHeaders(SUPABASE_KEY, { Prefer: 'count=exact' }),
-          signal: controller.signal
-        })
+          method: 'GET', headers: makeHeaders(SUPABASE_KEY, { Prefer: 'count=exact' }), signal: controller.signal
+        }),
+        fetchAllCampsSafe(SUPABASE_URL, SUPABASE_KEY, controller.signal)
       ]);
 
-      // Aggregate non-PII columns only (never fetches name, mobile, patient_id, or photos)
-      const aggCols = 'age,gender,blood_group,blood_status,donor_consent,last_donation_date,village,vitals,prescription';
+      const aggCols = 'age,gender,blood_group,blood_status,donor_consent,last_donation_date,village,vitals,prescription,camp_id';
       const firstPt = await sbFetch(`${SUPABASE_URL}/rest/v1/camp_patients?select=${aggCols}&limit=1000&offset=0`, {
-        method: 'GET',
-        headers: makeHeaders(SUPABASE_KEY, { Prefer: 'count=exact' }),
-        signal: controller.signal
+        method: 'GET', headers: makeHeaders(SUPABASE_KEY, { Prefer: 'count=exact' }), signal: controller.signal
       });
       const totalPatients = parseContentRangeTotal(firstPt.rangeHeader) || 0;
       const ptRows = Array.isArray(firstPt.data) ? [...firstPt.data] : [];
@@ -225,9 +308,7 @@ module.exports = async function handler(req, res) {
         const maxAgg = Math.min(totalPatients, 15000);
         for (let off = step; off < maxAgg; off += step) {
           const next = await sbFetch(`${SUPABASE_URL}/rest/v1/camp_patients?select=${aggCols}&limit=${step}&offset=${off}`, {
-            method: 'GET',
-            headers: makeHeaders(SUPABASE_KEY),
-            signal: controller.signal
+            method: 'GET', headers: makeHeaders(SUPABASE_KEY), signal: controller.signal
           });
           if (Array.isArray(next.data)) ptRows.push(...next.data);
         }
@@ -245,9 +326,7 @@ module.exports = async function handler(req, res) {
 
       ptRows.forEach(p => {
         if (p.village && String(p.village).trim()) allVillagesSet.add(String(p.village).trim());
-        if (p.prescription && Array.isArray(p.prescription.medicines) && p.prescription.medicines.length > 0) {
-          rxCount++;
-        }
+        if (p.prescription && Array.isArray(p.prescription.medicines) && p.prescription.medicines.length > 0) rxCount++;
         if (isEligibleDonorServer(p)) {
           donorCount++;
           if (p.blood_status === 'Lab-Verified') verifiedDonors++;
@@ -256,25 +335,36 @@ module.exports = async function handler(req, res) {
         }
       });
 
-      const settings = Array.isArray(setRes.data) && setRes.data[0] ? setRes.data[0] : null;
-      const activeIds = new Set(Array.isArray(settings?.active_partner_ids) ? settings.active_partner_ids : []);
-      let activePartners = [];
-      if (activeIds.size > 0) {
-        try {
-          const partRes = await sbFetch(
-            `${SUPABASE_URL}/rest/v1/camp_partners?select=id,org_name,partner_type,address,support_note,logo_png,show_in_print&status=eq.approved`,
-            { method: 'GET', headers: makeHeaders(SUPABASE_KEY), signal: controller.signal }
-          );
-          if (Array.isArray(partRes.data)) {
-            activePartners = partRes.data.filter(pt => pt && activeIds.has(pt.id));
+      const baseSettings = Array.isArray(setRes.data) && setRes.data[0] ? setRes.data[0] : {};
+      const activeCamp =
+        allCamps.find(c => String(c.status).toLowerCase() === 'live') ||
+        allCamps.find(c => String(c.status).toLowerCase() === 'upcoming') ||
+        allCamps[0] ||
+        null;
+
+      const mergedSettings = activeCamp
+        ? {
+            ...baseSettings,
+            camp_title: activeCamp.title || baseSettings.camp_title,
+            org_names: activeCamp.org_names || baseSettings.org_names,
+            venue: activeCamp.venue || baseSettings.venue,
+            camp_date: activeCamp.camp_date || baseSettings.camp_date,
+            next_followup_date: activeCamp.next_followup_date || baseSettings.next_followup_date,
+            coordinator_phone: activeCamp.coordinator_phone || baseSettings.coordinator_phone,
+            enable_c3: activeCamp.enable_c3 !== false,
+            enable_c4: activeCamp.enable_c4 === true,
+            active_partner_ids: Array.isArray(activeCamp.active_partner_ids) ? activeCamp.active_partner_ids : [],
+            camp_stamp: activeCamp.camp_stamp || baseSettings.camp_stamp || ''
           }
-        } catch {
-          activePartners = [];
-        }
-      }
+        : baseSettings;
+
+      const activePartners = await fetchPublicPartnersByIds(
+        SUPABASE_URL, SUPABASE_KEY, mergedSettings.active_partner_ids, controller.signal
+      );
 
       return res.status(200).json({
-        settings,
+        settings: mergedSettings,
+        activeCamp,
         activePartners,
         medicineCount: parseContentRangeTotal(medCountRes.rangeHeader) || 0,
         stats: {
@@ -286,7 +376,8 @@ module.exports = async function handler(req, res) {
           donorVillagesCount: donorVillagesSet.size,
           donorVillages: [...donorVillagesSet].sort(),
           bloodCounts,
-          requestCount: parseContentRangeTotal(reqCountRes.rangeHeader) || 0
+          requestCount: parseContentRangeTotal(reqCountRes.rangeHeader) || 0,
+          campsCount: allCamps.length || 1
         }
       });
     }
@@ -304,16 +395,34 @@ module.exports = async function handler(req, res) {
         limit: '10'
       });
       const r = await sbFetch(`${SUPABASE_URL}/rest/v1/camp_patients?${qs.toString()}`, {
-        method: 'GET',
-        headers: makeHeaders(SUPABASE_KEY),
-        signal: controller.signal
+        method: 'GET', headers: makeHeaders(SUPABASE_KEY), signal: controller.signal
       });
       const rows = Array.isArray(r.data) ? r.data : [];
       const patient = rows.find(p =>
         String(p.patient_id || '').trim().toUpperCase() === cleanPid &&
         String(p.mobile || '').replace(/\D/g, '') === cleanMob
       ) || null;
-      return res.status(200).json({ data: patient });
+
+      let campRow = null;
+      let campPartners = [];
+      if (patient && patient.camp_id) {
+        try {
+          const cr = await sbFetch(
+            `${SUPABASE_URL}/rest/v1/camps?select=*&id=eq.${encodeURIComponent(sanitizeCampId(patient.camp_id))}&limit=1`,
+            { method: 'GET', headers: makeHeaders(SUPABASE_KEY), signal: controller.signal }
+          );
+          campRow = Array.isArray(cr.data) && cr.data[0] ? cr.data[0] : null;
+          if (campRow) {
+            campPartners = await fetchPublicPartnersByIds(
+              SUPABASE_URL, SUPABASE_KEY, campRow.active_partner_ids, controller.signal
+            );
+          }
+        } catch {
+          campRow = null;
+        }
+      }
+
+      return res.status(200).json({ data: patient, camp: campRow, campPartners });
     }
 
     /* -------------------- 3. PUBLIC FORMS (LOCKED STATUS) ------------------- */
@@ -321,6 +430,7 @@ module.exports = async function handler(req, res) {
       const rec = record || {};
       const clean = {
         id: String(rec.id || uid('cb')).slice(0, 64),
+        camp_id: sanitizeCampId(rec.camp_id || 'camp_01') || 'camp_01',
         patient_id: sanitizeLoginId(rec.patient_id),
         patient_name: String(rec.patient_name || '').trim().slice(0, 120),
         mobile: String(rec.mobile || '').replace(/\D/g, '').slice(0, 10),
@@ -367,6 +477,7 @@ module.exports = async function handler(req, res) {
       });
       return res.status(200).json({ ok: true });
     }
+
     if (action === 'public_partner_inquiry') {
       const rec = record || {};
       const allowedTypes = new Set(['company', 'hospital', 'nursing_home', 'lab', 'pharmacy', 'community']);
@@ -394,8 +505,8 @@ module.exports = async function handler(req, res) {
         address: String(rec.address || '').trim().slice(0, 200),
         support_note: String(rec.support_note || '').trim().slice(0, 300),
         logo_png: validLogo,
-        status: 'pending',      // Server enforced
-        show_in_print: false,   // Nothing forced — Admin enables only if partner agrees
+        status: 'pending',
+        show_in_print: false,
         camps_joined: [],
         created_at: nowIso,
         updated_at: nowIso
@@ -437,8 +548,8 @@ module.exports = async function handler(req, res) {
         id: uid('doc'),
         login_id: loginId,
         password: hashPassword(rawPass),
-        role: 'doctor',       // Server enforced
-        status: 'pending',    // Server enforced — requires Admin approval
+        role: 'doctor',
+        status: 'pending',
         full_name: /^dr\.?\s/i.test(fullName) ? fullName : `Dr. ${fullName}`,
         qualification: String(rec.qualification || '').trim().slice(0, 120),
         specialization: String(rec.specialization || 'General Physician').trim().slice(0, 120),
@@ -466,15 +577,12 @@ module.exports = async function handler(req, res) {
         return res.status(400).json({ error: 'Login ID and Password are required.' });
       }
 
-      // Wildcard fetch + exact trimmed JS check so accidental spaces in DB never break login
       const r = await sbFetch(
         `${SUPABASE_URL}/rest/v1/camp_users?select=*&login_id=ilike.*${encodeURIComponent(loginId)}*&limit=20`,
         { method: 'GET', headers: makeHeaders(SUPABASE_KEY), signal: controller.signal }
       );
       const rows = Array.isArray(r.data) ? r.data : [];
-      const matchedById = rows.filter(
-        u => String(u.login_id || '').trim().toUpperCase() === loginId
-      );
+      const matchedById = rows.filter(u => String(u.login_id || '').trim().toUpperCase() === loginId);
 
       if (matchedById.length === 0) {
         return res.status(401).json({
@@ -489,7 +597,6 @@ module.exports = async function handler(req, res) {
         });
       }
 
-      // If duplicate rows exist for the same ID, pick the approved active staff row first
       const chosenRaw = matchedByPass.find(u => {
         const st = String(u.status || '').trim().toLowerCase();
         const rl = String(u.role || '').trim().toLowerCase();
@@ -497,7 +604,6 @@ module.exports = async function handler(req, res) {
       }) || matchedByPass[0];
 
       const safeUser = normalizeUser(chosenRaw);
-
       if (safeUser.role === 'volunteer') {
         return res.status(403).json({ error: 'Legacy volunteer role is disabled. Ask Admin for Registrar or Vitals ID.' });
       }
@@ -514,8 +620,11 @@ module.exports = async function handler(req, res) {
         return res.status(403).json({ error: `Account status is "${safeUser.status || 'empty'}" — must be "approved".` });
       }
 
+      const { camps, assignedCamps } = await fetchUserAssignedCamps(
+        SUPABASE_URL, SUPABASE_KEY, safeUser.id, safeUser.role, controller.signal
+      );
       const token = signToken(safeUser, SESSION_SECRET);
-      return res.status(200).json({ token, user: safeUser });
+      return res.status(200).json({ token, user: safeUser, camps, assignedCamps });
     }
 
     /* -------------------- 6. AUTHENTICATED GATE BELOW ----------------------- */
@@ -523,6 +632,9 @@ module.exports = async function handler(req, res) {
     if (!session) {
       return res.status(401).json({ error: 'Session expired or unauthorized. Please log in again.' });
     }
+
+    const isAdmin = session.role === 'admin';
+    const isDoctor = session.role === 'doctor';
 
     if (action === 'verify_session') {
       const r = await sbFetch(
@@ -533,8 +645,49 @@ module.exports = async function handler(req, res) {
       if (!row || row.status !== 'approved' || !STAFF_ROLES.has(row.role)) {
         return res.status(401).json({ error: 'Account is no longer active.' });
       }
+      const { camps, assignedCamps } = await fetchUserAssignedCamps(
+        SUPABASE_URL, SUPABASE_KEY, row.id, row.role, controller.signal
+      );
       const refreshedToken = signToken(row, SESSION_SECRET);
-      return res.status(200).json({ user: row, token: refreshedToken });
+      return res.status(200).json({ user: row, token: refreshedToken, camps, assignedCamps });
+    }
+
+    /* Assigned Doctors List for Vitals Checker / Admin / Staff (zero password/phone leak) */
+    if (action === 'get_camp_doctors') {
+      const campId = sanitizeCampId(payload.camp_id);
+      if (!campId) return res.status(400).json({ error: 'camp_id required' });
+      if (!isAdmin) {
+        const ok = await isUserAssignedToCamp(SUPABASE_URL, SUPABASE_KEY, session.uid, campId, controller.signal);
+        if (!ok) return res.status(403).json({ error: 'Not assigned to this camp.' });
+      }
+      const [asgnRes, docRes] = await Promise.all([
+        sbFetch(
+          `${SUPABASE_URL}/rest/v1/camp_assignments?select=user_id,counter_label,role,is_active&camp_id=eq.${encodeURIComponent(campId)}&role=eq.doctor&is_active=eq.true`,
+          { method: 'GET', headers: makeHeaders(SUPABASE_KEY), signal: controller.signal }
+        ),
+        sbFetch(
+          `${SUPABASE_URL}/rest/v1/camp_users?select=id,full_name,qualification,specialization,nmc_reg,role,status&role=eq.doctor&status=eq.approved`,
+          { method: 'GET', headers: makeHeaders(SUPABASE_KEY), signal: controller.signal }
+        )
+      ]);
+      const docMap = new Map((Array.isArray(docRes.data) ? docRes.data : []).map(d => [d.id, d]));
+      const doctors = (Array.isArray(asgnRes.data) ? asgnRes.data : [])
+        .map(a => {
+          const d = docMap.get(a.user_id);
+          if (!d) return null;
+          return {
+            id: d.id,
+            full_name: d.full_name,
+            qualification: d.qualification || '',
+            specialization: d.specialization || '',
+            nmc_reg: d.nmc_reg || '',
+            counter_label: a.counter_label || ''
+          };
+        })
+        .filter(Boolean)
+        .sort((a, b) => (a.counter_label || a.full_name).localeCompare(b.counter_label || b.full_name));
+
+      return res.status(200).json({ doctors });
     }
 
     /* Doctor / Admin updates only their own signature PNG */
@@ -559,13 +712,10 @@ module.exports = async function handler(req, res) {
       return res.status(200).json({ user: updated });
     }
 
-    /* ---------------- 7. PROTECTED TABLE CRUD WITH ROLE CHECKS -------------- */
+    /* ---------------- 7. PROTECTED TABLE CRUD WITH STRICT CAMP ISOLATION ---- */
     if (!ALLOWED_TABLES.has(table)) {
       return res.status(400).json({ error: 'Invalid table' });
     }
-
-    const isAdmin = session.role === 'admin';
-    const isDoctor = session.role === 'doctor';
 
     if (action === 'select') {
       if (table === 'camp_users' && !isAdmin) return res.status(403).json({ error: 'Admin access required' });
@@ -574,6 +724,28 @@ module.exports = async function handler(req, res) {
       if (table === 'camp_partners' && !isAdmin) return res.status(403).json({ error: 'Admin access required' });
       if (table === 'camp_medicines' && !isAdmin && !isDoctor) {
         return res.status(403).json({ error: 'Medicine DB restricted to Doctor/Admin' });
+      }
+
+      if (table === 'camps' && !isAdmin) {
+        const { camps } = await fetchUserAssignedCamps(SUPABASE_URL, SUPABASE_KEY, session.uid, session.role, controller.signal);
+        return res.status(200).json({ data: camps, count: camps.length });
+      }
+
+      if (table === 'camp_assignments' && !isAdmin) {
+        const r = await sbFetch(
+          `${SUPABASE_URL}/rest/v1/camp_assignments?select=*&user_id=eq.${encodeURIComponent(session.uid)}&is_active=eq.true`,
+          { method: 'GET', headers: makeHeaders(SUPABASE_KEY), signal: controller.signal }
+        );
+        const rows = Array.isArray(r.data) ? r.data : [];
+        return res.status(200).json({ data: rows, count: rows.length });
+      }
+
+      // Enforce per-camp isolation for non-admin staff on camp_patients
+      if (table === 'camp_patients' && !isAdmin) {
+        const campId = extractEqFilterValue(filters?.camp_id);
+        if (!campId) return res.status(403).json({ error: 'camp_id filter required for staff access.' });
+        const ok = await isUserAssignedToCamp(SUPABASE_URL, SUPABASE_KEY, session.uid, campId, controller.signal);
+        if (!ok) return res.status(403).json({ error: 'You are not assigned to this camp.' });
       }
 
       const qs = new URLSearchParams({ select: '*' });
@@ -597,9 +769,7 @@ module.exports = async function handler(req, res) {
 
       const reqHeaders = makeHeaders(SUPABASE_KEY, safeOffset === 0 ? { Prefer: 'count=exact' } : {});
       const r = await sbFetch(`${SUPABASE_URL}/rest/v1/${table}?${qs.toString()}`, {
-        method: 'GET',
-        headers: reqHeaders,
-        signal: controller.signal
+        method: 'GET', headers: reqHeaders, signal: controller.signal
       });
 
       const outData = table === 'camp_users' && Array.isArray(r.data) ? r.data.map(normalizeUser) : r.data;
@@ -610,16 +780,86 @@ module.exports = async function handler(req, res) {
       if (!record || typeof record !== 'object' || Array.isArray(record)) {
         return res.status(400).json({ error: 'Single record object required' });
       }
-      if (table === 'camp_settings' && !isAdmin) return res.status(403).json({ error: 'Admin access required' });
-      if (table === 'camp_users' && !isAdmin) return res.status(403).json({ error: 'Admin access required' });
-      if (table === 'camp_callbacks' && !isAdmin) return res.status(403).json({ error: 'Admin access required' });
-      if (table === 'camp_blood_requests' && !isAdmin) return res.status(403).json({ error: 'Admin access required' });
-      if (table === 'camp_partners' && !isAdmin) return res.status(403).json({ error: 'Admin access required' });
+      if (['camp_settings', 'camp_users', 'camp_callbacks', 'camp_blood_requests', 'camp_partners', 'camps', 'camp_assignments'].includes(table) && !isAdmin) {
+        return res.status(403).json({ error: 'Admin access required' });
+      }
       if (table === 'camp_medicines' && !isAdmin && !isDoctor) {
         return res.status(403).json({ error: 'Medicine DB restricted to Doctor/Admin' });
       }
 
-      // Special safe handling for camp_users so passwords are never leaked or overwritten with blanks
+      if (table === 'camps') {
+        const cleanCamp = {
+          ...record,
+          id: sanitizeCampId(record.id || uid('camp')),
+          camp_code: sanitizeCampCode(record.camp_code),
+          title: String(record.title || '').trim().slice(0, 140),
+          org_names: String(record.org_names || 'EaseLifeConnect × Indian Workers').trim().slice(0, 160),
+          venue: String(record.venue || '').trim().slice(0, 220),
+          camp_date: cleanOptionalDate(record.camp_date) || new Date().toISOString().slice(0, 10),
+          next_followup_date: cleanOptionalDate(record.next_followup_date),
+          coordinator_phone: String(record.coordinator_phone || '').replace(/\D/g, '').slice(0, 10),
+          status: CAMP_STATUSES.has(String(record.status || '').toLowerCase()) ? String(record.status).toLowerCase() : 'upcoming',
+          enable_c3: record.enable_c3 !== false,
+          enable_c4: record.enable_c4 === true,
+          active_partner_ids: Array.isArray(record.active_partner_ids) ? record.active_partner_ids : [],
+          camp_stamp: String(record.camp_stamp || ''),
+          updated_at: new Date().toISOString()
+        };
+        if (!cleanCamp.camp_code || !cleanCamp.title || !cleanCamp.venue) {
+          return res.status(400).json({ error: 'Camp Code, Title, and Venue are required.' });
+        }
+        const r = await sbFetch(`${SUPABASE_URL}/rest/v1/camps?on_conflict=id`, {
+          method: 'POST',
+          headers: makeHeaders(SUPABASE_KEY, { Prefer: 'resolution=merge-duplicates,return=representation' }),
+          body: JSON.stringify(cleanCamp),
+          signal: controller.signal
+        });
+        return res.status(200).json({ data: r.data });
+      }
+
+      if (table === 'camp_assignments') {
+        const campId = sanitizeCampId(record.camp_id);
+        const userId = String(record.user_id || '').trim();
+        const role = String(record.role || '').trim().toLowerCase();
+        if (!campId || !userId || !ASSIGNABLE_ROLES.has(role)) {
+          return res.status(400).json({ error: 'Valid camp_id, user_id, and role (registrar/vitals/lab/doctor) required.' });
+        }
+        const cleanAsgn = {
+          id: sanitizeCampId(record.id || `asgn_${campId}_${userId}`),
+          camp_id: campId,
+          user_id: userId,
+          role,
+          counter_label: String(record.counter_label || '').trim().slice(0, 60),
+          is_active: record.is_active !== false
+        };
+        const r = await sbFetch(`${SUPABASE_URL}/rest/v1/camp_assignments?on_conflict=camp_id,user_id`, {
+          method: 'POST',
+          headers: makeHeaders(SUPABASE_KEY, { Prefer: 'resolution=merge-duplicates,return=representation' }),
+          body: JSON.stringify(cleanAsgn),
+          signal: controller.signal
+        });
+        return res.status(200).json({ data: r.data });
+      }
+
+      if (table === 'camp_patients') {
+        const cleanPt = { ...record };
+        const campId = sanitizeCampId(cleanPt.camp_id);
+        if (!campId) return res.status(400).json({ error: 'camp_id is required on patient records.' });
+        cleanPt.camp_id = campId;
+        if (!cleanPt.assigned_at) cleanPt.assigned_at = null;
+        if (!isAdmin) {
+          const ok = await isUserAssignedToCamp(SUPABASE_URL, SUPABASE_KEY, session.uid, campId, controller.signal);
+          if (!ok) return res.status(403).json({ error: 'You are not assigned to this camp.' });
+        }
+        const r = await sbFetch(`${SUPABASE_URL}/rest/v1/camp_patients?on_conflict=id`, {
+          method: 'POST',
+          headers: makeHeaders(SUPABASE_KEY, { Prefer: 'resolution=merge-duplicates,return=representation' }),
+          body: JSON.stringify(cleanPt),
+          signal: controller.signal
+        });
+        return res.status(200).json({ data: r.data, count: parseContentRangeTotal(r.rangeHeader) });
+      }
+
       if (table === 'camp_users') {
         const cleanRec = { ...record };
         if (cleanRec.login_id) cleanRec.login_id = sanitizeLoginId(cleanRec.login_id);
@@ -630,7 +870,6 @@ module.exports = async function handler(req, res) {
         }
 
         const hasNewPass = typeof cleanRec.password === 'string' && cleanRec.password.trim().length > 0;
-
         if (!hasNewPass) {
           delete cleanRec.password;
           if (!cleanRec.id) return res.status(400).json({ error: 'Password required for new account.' });
