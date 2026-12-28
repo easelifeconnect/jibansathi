@@ -3596,6 +3596,7 @@
           <div class="chip-row">
             <button type="button" id="th-rx-salt-btn" class="quick-chip active" onclick="setThermalOption('rxSalt', !state.thermalRxSalt)">Generic Salt</button>
             <button type="button" id="th-rx-qr-btn" class="quick-chip active" onclick="setThermalOption('rxQr', !state.thermalRxQr)">Bottom QR</button>
+            <button type="button" id="th-rx-blank-btn" class="quick-chip active" onclick="setThermalOption('rxBlankSign', !state.thermalRxBlankSign)">Pen/Stamp Space</button>
           </div>
         </div>
       </div>
@@ -3961,6 +3962,7 @@
       thermalMode: 'slip',
       thermalRxSalt: true,
       thermalRxQr: true,
+      thermalRxBlankSign: true,
       isSpeaking: false,
       badgeUserId: null,
       badgeOrientation: 'portrait',
@@ -9067,6 +9069,7 @@ async function handleSaveCampUser(e) {
       document.getElementById('th-dual-btn')?.classList.toggle('active', state.thermalDual);
       document.getElementById('th-rx-salt-btn')?.classList.toggle('active', state.thermalRxSalt);
       document.getElementById('th-rx-qr-btn')?.classList.toggle('active', state.thermalRxQr);
+      document.getElementById('th-rx-blank-btn')?.classList.toggle('active', state.thermalRxBlankSign);
     }
 
     function setThermalOption(key, value) {
@@ -9086,6 +9089,8 @@ async function handleSaveCampUser(e) {
         state.thermalRxSalt = Boolean(value);
       } else if (key === 'rxQr') {
         state.thermalRxQr = Boolean(value);
+      } else if (key === 'rxBlankSign') {
+        state.thermalRxBlankSign = Boolean(value);
       }
       syncThermalStudioControls();
       renderThermalPreview();
@@ -9133,148 +9138,251 @@ async function handleSaveCampUser(e) {
       const bnFont = "'Noto Serif Bengali', sans-serif";
       const hasAllergy = p.allergies && !/^none|nil|no|-$/i.test(p.allergies.trim());
 
-      const qrSize = is58 ? 88 : 108;
+      const qrSize = is58 ? 84 : 102;
       const qrUrl = state.thermalRxQr ? await generateQRDataURL(getPublicReportUrl(p), qrSize) : '';
 
-      const docShort = rx.doctor_short_name || s.doctor_name;
-      const docQual = rx.doctor_qual || s.doctor_qual;
-      const docReg = rx.doctor_reg || s.doctor_reg;
-      const docSigImg = rx.doctor_signature || s.doctor_signature || '';
+      const docShort = rx.doctor_short_name || s.doctor_name || 'Medical Officer';
+      const docQual = rx.doctor_qual || s.doctor_qual || '';
+      const docReg = rx.doctor_reg || s.doctor_reg || '';
+      const docSigImg = !state.thermalRxBlankSign ? (rx.doctor_signature || s.doctor_signature || '') : '';
+      const campStampImg = !state.thermalRxBlankSign ? (s.camp_stamp || '') : '';
+
       const rxDate = formatDisplayDate(rx.verified_at || s.camp_date);
       const nextFollow = formatDisplayDate(rx.followup_date || s.next_followup_date);
+      const toBn = (n) => (typeof toBnDigits === 'function' ? toBnDigits(n) : String(n));
 
       const customAdvice = String(rx.advice || '').trim();
       const autoBnTips = typeof buildBengaliClinicalAdvice === 'function'
         ? buildBengaliClinicalAdvice(p, { advice: '' })
         : '';
 
-      const vitalBits = [];
-      if (v.bp_sys && v.bp_dia) vitalBits.push(`BP:${v.bp_sys}/${v.bp_dia}`);
-      if (v.sugar) vitalBits.push(`Sugar:${v.sugar}(${v.sugar_type === 'Fasting' ? 'F' : v.sugar_type === 'PP' ? 'PP' : 'R'})`);
-      if (v.spo2) vitalBits.push(`SpO2:${v.spo2}%`);
-      if (v.temp) vitalBits.push(`T:${v.temp}F`);
-      if (v.pulse) vitalBits.push(`P:${v.pulse}`);
-      if (v.weight) vitalBits.push(`Wt:${v.weight}kg`);
+      // Boxed Vital Tiles for crisp clinic-style thermal printout
+      const vitalCells = [];
+      if (v.bp_sys && v.bp_dia) vitalCells.push({ k: 'BP (mmHg)', val: `${v.bp_sys}/${v.bp_dia}` });
+      if (v.sugar) vitalCells.push({ k: `Sugar (${v.sugar_type === 'Fasting' ? 'FBS' : v.sugar_type === 'PP' ? 'PP' : 'RBS'})`, val: `${v.sugar}` });
+      if (v.spo2) vitalCells.push({ k: 'SpO2', val: `${v.spo2}%` });
+      if (v.pulse) vitalCells.push({ k: 'Pulse', val: `${v.pulse} bpm` });
+      if (v.temp) vitalCells.push({ k: 'Temp', val: `${v.temp}°F` });
+      if (v.weight) vitalCells.push({ k: 'Weight', val: `${v.weight} kg` });
 
-      const toBn = (n) => (typeof toBnDigits === 'function' ? toBnDigits(n) : String(n));
+      const vitalsGridHtml = vitalCells.length
+        ? `<div class="th-keep" style="margin:6px 0;border:1.5px solid #000;">
+            <div style="background:#000;color:#fff;padding:2px 5px;display:flex;justify-content:space-between;align-items:center;font-size:0.78em;font-weight:800;letter-spacing:0.04em;">
+              <span>VITALS SUMMARY</span>
+              <span>TRIAGE: ${esc(p.triage_level || 'GREEN')}</span>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(${is58 ? 2 : 3},1fr);">
+              ${vitalCells.map((vc, idx) => `
+                <div style="padding:3px 4px;border-right:1px solid #000;border-bottom:1px solid #000;text-align:center;line-height:1.22;">
+                  <div style="font-size:0.68em;font-weight:700;">${esc(vc.k)}</div>
+                  <div style="font-size:0.9em;font-weight:800;">${esc(vc.val)}</div>
+                </div>`).join('')}
+            </div>
+          </div>`
+        : '';
 
       const medsHtml = meds.map((m, idx) => {
         const sched = getThermalBnSchedule(m.sig);
         const bnRoute = getThermalBnRoute(m.route);
+        const serial = String(idx + 1).padStart(2, '0');
         const slotBoxes = sched.slots
           ? `<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:3px;margin:4px 0 3px;text-align:center;font-family:${bnFont};">
-              <div style="border:1.5px solid #000;padding:2px 0;font-weight:800;font-size:0.88em;background:${sched.slots[0] ? '#000' : '#fff'};color:${sched.slots[0] ? '#fff' : '#000'};">সকাল ${sched.slots[0] ? '✓' : '—'}</div>
-              <div style="border:1.5px solid #000;padding:2px 0;font-weight:800;font-size:0.88em;background:${sched.slots[1] ? '#000' : '#fff'};color:${sched.slots[1] ? '#fff' : '#000'};">দুপুর ${sched.slots[1] ? '✓' : '—'}</div>
-              <div style="border:1.5px solid #000;padding:2px 0;font-weight:800;font-size:0.88em;background:${sched.slots[2] ? '#000' : '#fff'};color:${sched.slots[2] ? '#fff' : '#000'};">রাত ${sched.slots[2] ? '✓' : '—'}</div>
+              <div style="border:1.5px solid #000;padding:2px 0;font-weight:800;font-size:0.86em;background:${sched.slots[0] ? '#000' : '#fff'};color:${sched.slots[0] ? '#fff' : '#000'};">সকাল ${sched.slots[0] ? '✓' : '—'}</div>
+              <div style="border:1.5px solid #000;padding:2px 0;font-weight:800;font-size:0.86em;background:${sched.slots[1] ? '#000' : '#fff'};color:${sched.slots[1] ? '#fff' : '#000'};">দুপুর ${sched.slots[1] ? '✓' : '—'}</div>
+              <div style="border:1.5px solid #000;padding:2px 0;font-weight:800;font-size:0.86em;background:${sched.slots[2] ? '#000' : '#fff'};color:${sched.slots[2] ? '#fff' : '#000'};">রাত ${sched.slots[2] ? '✓' : '—'}</div>
             </div>`
           : '';
 
         return `
-          <div class="th-keep" style="border-bottom:1px dashed #000;padding:6px 0;">
-            <div style="font-weight:800;font-size:1.03em;line-height:1.25;">
-              ${idx + 1}. [${esc(m.form)}] ${esc(m.brand)} ${m.strength ? esc(m.strength) : ''}
+          <div class="th-keep" style="border:1.5px solid #000;margin-bottom:5px;background:#fff;">
+            <div style="display:flex;align-items:stretch;border-bottom:1px dashed #000;">
+              <div style="background:#000;color:#fff;font-weight:800;font-size:0.88em;padding:3px 5px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">${serial}</div>
+              <div style="padding:3px 5px;flex:1;min-width:0;line-height:1.25;">
+                <div style="font-weight:800;font-size:0.96em;">[${esc(m.form)}] ${esc(m.brand)}${m.strength ? ' ' + esc(m.strength) : ''}</div>
+                ${state.thermalRxSalt && m.salt ? `<div style="font-size:0.74em;font-weight:700;margin-top:1px;word-break:break-word;">${esc(m.salt)}</div>` : ''}
+              </div>
             </div>
-            ${state.thermalRxSalt && m.salt ? `<div style="font-size:0.78em;font-weight:700;line-height:1.25;margin-top:1px;">${esc(m.salt)}</div>` : ''}
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;margin-top:3px;font-weight:800;font-size:0.9em;">
-              <span>${esc(m.dose)} · ${esc(m.sig)}</span>
-              <span style="border:1.2px solid #000;padding:0 4px;">${esc(m.days)}d | ${esc(m.total_qty)}</span>
+            <div style="padding:4px 5px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;font-weight:800;font-size:0.84em;">
+                <span>${esc(m.dose)} · ${esc(m.sig)}</span>
+                <span style="border:1.2px solid #000;padding:0 4px;font-size:0.92em;">${esc(m.days)}d | ${esc(m.total_qty)}</span>
+              </div>
+              ${slotBoxes}
+              <div style="font-family:${bnFont};font-size:0.94em;font-weight:700;line-height:1.4;margin-top:2px;">
+                • ${esc(sched.meal)}${bnRoute ? ` (${esc(bnRoute)})` : ''}
+              </div>
+              ${m.special_note ? `<div style="border-top:1px dotted #000;margin-top:3px;padding-top:2px;font-size:0.78em;font-weight:700;line-height:1.3;">Note: ${esc(m.special_note)}</div>` : ''}
             </div>
-            ${slotBoxes}
-            <div style="font-family:${bnFont};font-size:0.96em;font-weight:700;line-height:1.38;margin-top:2px;">
-              • ${esc(sched.meal)}${bnRoute ? ` (${esc(bnRoute)})` : ''}
-            </div>
-            ${m.special_note ? `<div style="font-size:0.82em;font-weight:700;line-height:1.3;margin-top:1px;">Note: ${esc(m.special_note)}</div>` : ''}
           </div>`;
       }).join('');
 
+      // Doctor Signature Box (Blank pen area by default, or digital PNG if toggle OFF)
+      const sigBoxHtml = `
+        <div style="border:1.5px solid #000;display:flex;flex-direction:column;justify-content:space-between;background:#fff;min-height:${is58 ? '78px' : '102px'};">
+          <div style="background:#000;color:#fff;font-size:0.7em;font-weight:800;text-align:center;padding:2px 4px;letter-spacing:0.04em;">
+            SIGNATURE / <span style="font-family:${bnFont};">স্বাক্ষর</span>
+          </div>
+          <div style="flex:1;display:flex;align-items:flex-end;justify-content:center;padding:${is58 ? '6px 6px 2px' : '8px 6px 3px'};min-height:${is58 ? '44px' : '58px'};">
+            ${docSigImg
+              ? `<img src="${docSigImg}" alt="Doctor Signature" style="max-height:${is58 ? '38px' : '48px'};max-width:95%;object-fit:contain;filter:grayscale(1) contrast(2.3);" />`
+              : `<div style="font-family:${bnFont};font-size:0.66em;font-weight:700;opacity:0.55;margin-bottom:2px;">&nbsp;</div>`}
+          </div>
+          <div style="border-top:1.2px solid #000;margin:0 6px;padding:2px 0 4px;text-align:center;line-height:1.22;">
+            <div style="font-size:0.78em;font-weight:800;">${esc(docShort)}</div>
+            ${docReg ? `<div style="font-size:0.66em;font-weight:700;">${esc(docReg)}</div>` : ''}
+          </div>
+        </div>`;
+
+      // Physical Camp Stamp Box (Full-width on 58mm so real ink stamps fit, side-by-side on 80mm)
+      const stampSize = is58 ? 72 : 66;
+      const stampBoxHtml = `
+        <div style="border:1.5px solid #000;display:flex;flex-direction:column;justify-content:space-between;background:#fff;min-height:${is58 ? '98px' : '102px'};">
+          <div style="background:#000;color:#fff;font-size:0.7em;font-weight:800;text-align:center;padding:2px 4px;letter-spacing:0.04em;">
+            CAMP STAMP / <span style="font-family:${bnFont};">সিলমোহর</span>
+          </div>
+          <div style="flex:1;display:flex;align-items:center;justify-content:center;padding:6px 4px;">
+            ${campStampImg
+              ? `<img src="${campStampImg}" alt="Camp Stamp" style="width:${stampSize}px;height:${stampSize}px;object-fit:contain;filter:grayscale(1) contrast(2.2);" />`
+              : `<div style="width:${stampSize}px;height:${stampSize}px;border:1.5px dashed #000;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.18;padding:4px;">
+                  <span style="font-size:0.62em;font-weight:800;letter-spacing:0.03em;">OFFICIAL</span>
+                  <span style="font-size:0.68em;font-weight:800;">STAMP</span>
+                  <span style="font-family:${bnFont};font-size:0.62em;font-weight:700;margin-top:1px;">সিল দিন</span>
+                </div>`}
+          </div>
+        </div>`;
+
       return `
-        <div id="thermal-render-node" class="thermal-sheet ${wClass}" style="border:1px solid #cbd5e1;color:#000000;background:#ffffff;padding:${is58 ? '10px 8px' : '14px 12px'};">
-          <!-- Header -->
-          <div style="text-align:center;border-bottom:2px solid #000;padding-bottom:6px;margin-bottom:6px;">
-            <div style="font-weight:800;font-size:1.12em;line-height:1.2;">${esc(s.camp_title)}</div>
-            <div style="font-size:0.85em;font-weight:700;">${esc(s.org_names)}</div>
-            <div style="font-size:0.78em;line-height:1.25;">${esc(s.venue)}</div>
-            <div style="margin-top:4px;background:#000;color:#fff;font-weight:800;padding:2px 6px;font-size:0.92em;letter-spacing:0.04em;">
-              Rx PRESCRIPTION SLIP
+        <div id="thermal-render-node" class="thermal-sheet ${wClass}" style="color:#000000;background:#ffffff;padding:${is58 ? '5px' : '7px'};box-sizing:border-box;">
+          <!-- Outer Double Prescription Frame -->
+          <div style="border:2px solid #000;padding:${is58 ? '5px' : '7px'};box-sizing:border-box;">
+
+            <!-- 1. Ornate Dual-Org Letterhead -->
+            <div style="border-top:3px solid #000;border-bottom:1px solid #000;padding:4px 2px 5px;text-align:center;">
+              <div style="display:flex;align-items:center;justify-content:center;gap:4px;margin-bottom:3px;font-size:0.72em;font-weight:800;">
+                <span style="border:1.5px solid #000;padding:1px 4px;">ELC</span>
+                <span>×</span>
+                <span style="border:1.5px solid #000;padding:1px 4px;">IW</span>
+              </div>
+              <div style="font-weight:800;font-size:${is58 ? '1.08em' : '1.16em'};line-height:1.18;letter-spacing:0.01em;">
+                ${esc(s.camp_title)}
+              </div>
+              <div style="font-size:0.78em;font-weight:800;margin-top:1px;">${esc(s.org_names)}</div>
+              <div style="font-size:0.72em;line-height:1.25;margin-top:1px;">${esc(s.venue)}</div>
             </div>
-            <div style="font-size:0.78em;font-weight:700;margin-top:2px;">Date: ${esc(rxDate)}</div>
-          </div>
 
-          <!-- Allergy Alert -->
-          ${hasAllergy ? `
-            <div style="border:2px solid #000;background:#000;color:#fff;text-align:center;padding:3px 4px;font-weight:800;font-size:0.88em;margin-bottom:6px;">
-              ! ALLERGY: ${esc(p.allergies).toUpperCase()} !
-            </div>` : ''}
+            <!-- 2. Inverted Prescription Title Banner -->
+            <div style="margin:5px 0;background:#000;color:#fff;text-align:center;padding:3px 4px;font-weight:800;font-size:0.88em;letter-spacing:0.06em;">
+              ◆ ℞ PRESCRIPTION SLIP ◆
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:0.74em;font-weight:800;border-bottom:1.5px dashed #000;padding-bottom:3px;margin-bottom:5px;">
+              <span>Date: ${esc(rxDate)}</span>
+              <span>Visit #${p.visit_count || 1}</span>
+            </div>
 
-          <!-- Patient Info -->
-          <div style="border-bottom:1.5px dashed #000;padding-bottom:5px;margin-bottom:5px;font-size:0.9em;line-height:1.35;">
-            <div><strong>ID:</strong> ${esc(p.patient_id)} (V#${p.visit_count || 1})</div>
-            <div><strong>Name:</strong> ${esc(p.name)}</div>
-            <div><strong>Age/Sex:</strong> ${p.age}Y/${esc(p.gender)} &nbsp;<strong>BG:</strong> ${esc(p.blood_group)}</div>
-            <div><strong>Vill:</strong> ${esc(p.village)}</div>
-            <div><strong>Mob:</strong> ${esc(p.mobile)}</div>
-          </div>
+            <!-- 3. Prominent Prescribing Doctor Header Card -->
+            <div class="th-keep" style="border:1.5px solid #000;padding:4px 5px;margin-bottom:5px;text-align:center;line-height:1.28;">
+              <div style="font-size:0.68em;font-weight:800;letter-spacing:0.06em;border-bottom:1px dotted #000;padding-bottom:2px;margin-bottom:2px;">
+                PRESCRIBING DOCTOR / <span style="font-family:${bnFont};">চিকিৎসক</span>
+              </div>
+              <div style="font-size:${is58 ? '0.96em' : '1.04em'};font-weight:800;">${esc(docShort)}</div>
+              ${docQual ? `<div style="font-size:0.75em;font-weight:700;">${esc(docQual)}</div>` : ''}
+              ${docReg ? `<div style="font-size:0.73em;font-weight:800;">Reg No: ${esc(docReg)}</div>` : ''}
+            </div>
 
-          <!-- Vitals Compact -->
-          ${vitalBits.length ? `
-            <div style="border-bottom:1.5px dashed #000;padding-bottom:5px;margin-bottom:5px;font-size:0.84em;font-weight:700;line-height:1.38;">
-              <div style="text-decoration:underline;margin-bottom:1px;">VITALS (${esc(p.triage_level || 'GREEN')}):</div>
-              <div>${esc(vitalBits.join(' | '))}</div>
-            </div>` : ''}
+            <!-- 4. Allergy Alert Banner (Inverted Black) -->
+            ${hasAllergy ? `
+              <div class="th-keep" style="border:2px solid #000;background:#000;color:#fff;text-align:center;padding:3px 4px;font-weight:800;font-size:0.82em;margin-bottom:5px;line-height:1.25;">
+                ▲ ALLERGY ALERT: ${esc(p.allergies).toUpperCase()} ▲
+              </div>` : ''}
 
-          <!-- Diagnosis -->
-          <div style="border:1.5px solid #000;padding:4px 5px;margin-bottom:5px;font-size:0.9em;line-height:1.3;">
-            <div style="font-size:0.78em;font-weight:800;">DIAGNOSIS / রোগ:</div>
-            <div style="font-weight:800;">${esc(rx.diagnosis || 'General Consultation')}</div>
-          </div>
+            <!-- 5. Patient Details Structured Card -->
+            <div class="th-keep" style="border:1.5px solid #000;margin-bottom:5px;font-size:0.84em;line-height:1.3;">
+              <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1.2px solid #000;padding:2px 5px;font-weight:800;background:#fff;">
+                <span>ID: ${esc(p.patient_id)}</span>
+                <span style="border:1.2px solid #000;padding:0 4px;font-size:0.9em;">BG: ${esc(p.blood_group || 'TBA')}</span>
+              </div>
+              <div style="padding:4px 5px;">
+                <div style="font-weight:800;font-size:1.05em;">${esc(p.name)}</div>
+                <div>Age/Sex: <strong>${p.age}Y / ${esc(p.gender)}</strong></div>
+                <div>Vill: <strong>${esc(p.village)}</strong></div>
+                <div>Mob: <strong>${esc(p.mobile)}</strong></div>
+              </div>
+            </div>
 
-          <!-- Rx Medicines List -->
-          <div style="border-bottom:2px solid #000;margin-bottom:3px;">
-            <div style="font-weight:800;font-size:1.05em;border-bottom:1.5px solid #000;padding-bottom:2px;display:flex;justify-content:space-between;align-items:center;">
-              <span>Rx (${meds.length} Meds)</span>
-              <span style="font-family:${bnFont};font-size:0.86em;">ওষুধের নিয়ম</span>
+            <!-- 6. Vitals Metric Grid -->
+            ${vitalsGridHtml}
+
+            <!-- 7. Diagnosis Highlight Box -->
+            <div class="th-keep" style="border:2px solid #000;margin-bottom:6px;text-align:center;">
+              <div style="background:#000;color:#fff;font-size:0.72em;font-weight:800;padding:2px 4px;letter-spacing:0.05em;">
+                DIAGNOSIS / <span style="font-family:${bnFont};">রোগ নির্ণয়</span>
+              </div>
+              <div style="padding:4px 5px;font-weight:800;font-size:0.92em;line-height:1.3;">
+                ${esc(rx.diagnosis || 'General Consultation')}
+              </div>
+            </div>
+
+            <!-- 8. Rx Medicines Header + Styled Cards -->
+            <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid #000;padding-bottom:3px;margin-bottom:5px;">
+              <div style="display:flex;align-items:center;gap:5px;">
+                <span style="background:#000;color:#fff;font-weight:800;font-size:1.18em;padding:0 5px;line-height:1.25;">℞</span>
+                <strong style="font-size:0.92em;">${meds.length} Medicine${meds.length > 1 ? 's' : ''}</strong>
+              </div>
+              <span style="font-family:${bnFont};font-size:0.86em;font-weight:800;">ওষুধের নিয়ম</span>
             </div>
             ${medsHtml}
-          </div>
 
-          <!-- Advice (Dual Mode: Doctor Custom + Auto Bengali Care Tips) -->
-          <div class="th-keep" style="border-bottom:1.5px dashed #000;padding:5px 0;margin-bottom:6px;line-height:1.42;">
-            ${customAdvice ? `
-              <div style="font-size:0.84em;font-weight:700;margin-bottom:4px;white-space:pre-line;">
-                <span style="font-family:${bnFont};">পরামর্শ:</span> ${esc(customAdvice)}
+            <!-- 9. Advice Box (Dual Mode: Custom + Auto Bengali Care Tips) -->
+            <div class="th-keep" style="border:1.5px solid #000;margin:6px 0;line-height:1.4;">
+              <div style="border-bottom:1px solid #000;padding:2px 5px;font-size:0.76em;font-weight:800;font-family:${bnFont};">
+                পরামর্শ ও সতর্কতা / ADVICE
+              </div>
+              <div style="padding:4px 5px;">
+                ${customAdvice ? `<div style="font-size:0.82em;font-weight:700;margin-bottom:3px;white-space:pre-line;">• ${esc(customAdvice)}</div>` : ''}
+                ${autoBnTips ? `<div style="font-family:${bnFont};font-size:0.86em;font-weight:700;">• ${esc(autoBnTips)}</div>` : ''}
+              </div>
+            </div>
+
+            <!-- 10. Next Follow-Up Double-Bordered Card -->
+            <div class="th-keep" style="border:2px solid #000;padding:1px;margin-bottom:6px;">
+              <div style="border:1px solid #000;text-align:center;padding:4px 4px;">
+                <div style="font-family:${bnFont};font-size:0.82em;font-weight:800;">পরবর্তী চেকআপ / NEXT FOLLOW-UP</div>
+                <div style="font-size:1.05em;font-weight:800;margin-top:1px;">${esc(nextFollow)}</div>
+                <div style="font-family:${bnFont};font-size:0.74em;font-weight:700;margin-top:1px;">মোট ${toBn(meds.length)} টি ওষুধ · স্লিপটি সঙ্গে আনবেন</div>
+              </div>
+            </div>
+
+            <!-- 11. Official Doctor Verification, Signature & Camp Stamp Space -->
+            <div class="th-keep" style="margin-bottom:6px;">
+              <div style="text-align:center;font-size:0.72em;font-weight:800;letter-spacing:0.06em;border-top:1.5px dashed #000;border-bottom:1px solid #000;padding:2px 0;margin-bottom:5px;">
+                ✦ DOCTOR SIGN &amp; CAMP STAMP ✦
+              </div>
+              <div style="display:grid;grid-template-columns:${is58 ? '1fr' : '1fr 1fr'};gap:5px;">
+                ${sigBoxHtml}
+                ${stampBoxHtml}
+              </div>
+            </div>
+
+            <!-- 12. Optional Bottom QR Code -->
+            ${qrUrl ? `
+              <div class="th-keep" style="border:1.5px dashed #000;text-align:center;padding:5px 4px;margin-bottom:5px;">
+                <img src="${qrUrl}" alt="QR" style="width:${qrSize}px;height:${qrSize}px;margin:0 auto 3px;border:1px solid #000;padding:2px;background:#fff;" />
+                <div style="font-family:${bnFont};font-size:0.74em;font-weight:700;line-height:1.3;">ফোন থাকলে স্ক্যান করে বাংলায় শুনুন</div>
               </div>` : ''}
-            ${autoBnTips ? `
-              <div style="font-family:${bnFont};font-size:0.88em;font-weight:700;">
-                • ${esc(autoBnTips)}
-              </div>` : ''}
+
+            <!-- 13. Emergency Footer Strip -->
+            <div style="background:#000;color:#fff;text-align:center;padding:4px 3px;font-size:0.74em;font-weight:800;line-height:1.32;">
+              <div>EMERGENCY: 108 / 112</div>
+              <div>Helpline: ${esc(s.coordinator_phone || 'Camp Desk')}</div>
+            </div>
+            <div style="text-align:center;font-family:${bnFont};font-size:0.78em;font-weight:800;padding:4px 0 2px;">
+              ✦ সুস্থ গ্রাম, সুরক্ষিত পরিবার ✦
+            </div>
           </div>
 
-          <!-- Follow-Up Highlight -->
-          <div class="th-keep" style="border:1.5px solid #000;text-align:center;padding:4px;margin-bottom:6px;">
-            <div style="font-family:${bnFont};font-size:0.86em;font-weight:800;">পরবর্তী চেকআপ / FOLLOW-UP</div>
-            <div style="font-size:1.04em;font-weight:800;">${esc(nextFollow)}</div>
-            <div style="font-family:${bnFont};font-size:0.78em;font-weight:700;">মোট ${toBn(meds.length)} টি ওষুধ · এই স্লিপটি সঙ্গে আনবেন</div>
-          </div>
-
-          <!-- Doctor Verification & Signature -->
-          <div class="th-keep" style="text-align:right;border-bottom:1.5px dashed #000;padding-bottom:5px;margin-bottom:6px;line-height:1.3;">
-            ${docSigImg ? `<img src="${docSigImg}" alt="Sign" style="max-height:32px;max-width:120px;object-fit:contain;margin:0 0 2px auto;filter:grayscale(1) contrast(2.2);" />` : ''}
-            <div style="font-size:0.84em;font-weight:800;">${esc(docShort)}</div>
-            <div style="font-size:0.76em;font-weight:700;">${esc(docQual)}</div>
-            <div style="font-size:0.76em;font-weight:800;">Reg: ${esc(docReg)}</div>
-          </div>
-
-          <!-- Optional Bottom QR (For relatives with smartphones) -->
-          ${qrUrl ? `
-            <div class="th-keep" style="text-align:center;margin-bottom:5px;">
-              <img src="${qrUrl}" alt="QR" style="width:${qrSize}px;height:${qrSize}px;margin:0 auto 3px;" />
-              <div style="font-family:${bnFont};font-size:0.76em;font-weight:700;">ফোন থাকলে স্ক্যান করে বাংলায় শুনুন</div>
-            </div>` : ''}
-
-          <div style="text-align:center;font-size:0.76em;font-weight:800;line-height:1.3;">
-            <div>EMERGENCY: 108 / 112</div>
-            <div>Helpline: ${esc(s.coordinator_phone || 'Camp Desk')}</div>
-            <div style="font-family:${bnFont};margin-top:2px;">সুস্থ থাকুন, ভালো থাকুন</div>
+          <!-- Tear-Off Scissor Guide -->
+          <div style="text-align:center;font-size:0.7em;font-weight:700;letter-spacing:0.08em;margin-top:6px;">
+            ✂ - - - - - - - - - - - - - ✂
           </div>
         </div>`;
     }
