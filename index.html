@@ -4575,7 +4575,7 @@ const CLOUD_PROXY_ENDPOINT = '/api/db';
           signal: controller.signal
         });
         const json = await res.json().catch(() => ({}));
-        if (res.status === 401 && state.sessionToken && !['login', 'verify_session'].includes(payload.action)) {
+        if (res.status === 401 && json.auth_expired === true && state.sessionToken && !['login', 'verify_session'].includes(payload.action)) {
           clearAuthSession(true);
         }
         if (!res.ok) throw new Error(json.error || `HTTP ${res.status}`);
