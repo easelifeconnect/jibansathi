@@ -358,14 +358,77 @@ module.exports = async function handler(req, res) {
           }
         : baseSettings;
 
-      const activePartners = await fetchPublicPartnersByIds(
-        SUPABASE_URL, SUPABASE_KEY, mergedSettings.active_partner_ids, controller.signal
-      );
+      const titleSponsorId = String(activeCamp?.title_sponsor_id || '').trim();
+      const allActivePartnerIds = [...new Set([
+        ...(Array.isArray(mergedSettings.active_partner_ids) ? mergedSettings.active_partner_ids : []),
+        ...(titleSponsorId ? [titleSponsorId] : [])
+      ])];
+
+      const [activePartners, pubDocRes, activeAsgnRes] = await Promise.all([
+        fetchPublicPartnersByIds(SUPABASE_URL, SUPABASE_KEY, allActivePartnerIds, controller.signal),
+        sbFetch(
+          `${SUPABASE_URL}/rest/v1/camp_users?select=id,full_name,qualification,specialization&role=eq.doctor&status=eq.approved`,
+          { method: 'GET', headers: makeHeaders(SUPABASE_KEY), signal: controller.signal }
+        ).catch(() => ({ data: [] })),
+        activeCamp
+          ? sbFetch(
+              `${SUPABASE_URL}/rest/v1/camp_assignments?select=user_id,role,counter_label&camp_id=eq.${encodeURIComponent(activeCamp.id)}&is_active=eq.true`,
+              { method: 'GET', headers: makeHeaders(SUPABASE_KEY), signal: controller.signal }
+            ).catch(() => ({ data: [] }))
+          : Promise.resolve({ data: [] })
+      ]);
+
+      const titleSponsor = titleSponsorId
+        ? (activePartners.find(pt => pt.id === titleSponsorId) || null)
+        : null;
+
+      // Zero-PII Live Crowd & Counter Queue Count for Active Camp
+      const activeCampPts = activeCamp ? ptRows.filter(p => p.camp_id === activeCamp.id) : ptRows;
+      const vitalsWaiting = activeCampPts.filter(p => !(p.vitals && (p.vitals.bp_sys || p.vitals.sugar || p.vitals.weight))).length;
+      const labWaiting = activeCampPts.filter(p => p.blood_status === 'Pending' || p.blood_group === 'Unknown').length;
+      const rxWaiting = activeCampPts.filter(p => (p.vitals && (p.vitals.bp_sys || p.vitals.sugar || p.vitals.weight)) && !(p.prescription?.medicines?.length)).length;
+      const assignedDocIds = new Set((Array.isArray(activeAsgnRes.data) ? activeAsgnRes.data : []).filter(a => a.role === 'doctor').map(a => a.user_id));
+
+      const publicDoctors = (Array.isArray(pubDocRes.data) ? pubDocRes.data : []).map(d => ({
+        id: d.id,
+        full_name: d.full_name,
+        qualification: d.qualification || 'Medical Officer',
+        specialization: d.specialization || 'General Physician',
+        in_active_camp: assignedDocIds.has(d.id)
+      }));
+
+      // Per-camp safe timeline summary (Zero PII)
+      const campCounts = {};
+      ptRows.forEach(p => {
+        const cid = p.camp_id || 'camp_01';
+        campCounts[cid] = (campCounts[cid] || 0) + 1;
+      });
+      const publicCamps = allCamps.slice(0, 8).map(c => ({
+        id: c.id,
+        camp_code: c.camp_code,
+        title: c.title,
+        venue: c.venue,
+        camp_date: c.camp_date,
+        next_followup_date: c.next_followup_date,
+        status: c.status,
+        title_sponsor_id: c.title_sponsor_id || '',
+        screened_count: campCounts[c.id] || 0
+      }));
 
       return res.status(200).json({
         settings: mergedSettings,
         activeCamp,
+        publicCamps,
+        publicDoctors,
+        titleSponsor,
         activePartners,
+        crowdStats: {
+          vitalsWaiting,
+          labWaiting,
+          rxWaiting,
+          activeDoctors: assignedDocIds.size || publicDoctors.length,
+          todayTotal: activeCampPts.length
+        },
         medicineCount: parseContentRangeTotal(medCountRes.rangeHeader) || 0,
         stats: {
           screened: totalPatients,
@@ -413,8 +476,12 @@ module.exports = async function handler(req, res) {
           );
           campRow = Array.isArray(cr.data) && cr.data[0] ? cr.data[0] : null;
           if (campRow) {
+            const lookupIds = [...new Set([
+              ...(Array.isArray(campRow.active_partner_ids) ? campRow.active_partner_ids : []),
+              ...(campRow.title_sponsor_id ? [campRow.title_sponsor_id] : [])
+            ])];
             campPartners = await fetchPublicPartnersByIds(
-              SUPABASE_URL, SUPABASE_KEY, campRow.active_partner_ids, controller.signal
+              SUPABASE_URL, SUPABASE_KEY, lookupIds, controller.signal
             );
           }
         } catch {
@@ -801,6 +868,7 @@ module.exports = async function handler(req, res) {
           status: CAMP_STATUSES.has(String(record.status || '').toLowerCase()) ? String(record.status).toLowerCase() : 'upcoming',
           enable_c3: record.enable_c3 !== false,
           enable_c4: record.enable_c4 === true,
+          title_sponsor_id: String(record.title_sponsor_id || '').trim().slice(0, 64),
           active_partner_ids: Array.isArray(record.active_partner_ids) ? record.active_partner_ids : [],
           camp_stamp: String(record.camp_stamp || ''),
           updated_at: new Date().toISOString()
