@@ -8530,10 +8530,10 @@ async function handleSaveCampUser(e) {
     }
 
 /* Official Winged Caduceus Watermark (Dead-Center Flex Wrapper for 3x html2canvas PDF) */
-    function getUniversalMedicalWatermarkSVG(size = 310, opacity = 0.075) {
+    function getUniversalMedicalWatermarkSVG(size = 310, opacity = 0.09) {
       const c = '#0f172a';
       return `
-        <div style="position:absolute;top:0;right:0;bottom:0;left:0;display:flex;align-items:center;justify-content:center;padding-bottom:34px;pointer-events:none;user-select:none;z-index:1;overflow:hidden;">
+        <div style="position:absolute;top:46px;right:0;bottom:78px;left:0;display:flex;align-items:center;justify-content:center;pointer-events:none;user-select:none;z-index:1;overflow:hidden;">
           <svg width="${size}" height="${size}" viewBox="0 0 320 320" xmlns="http://www.w3.org/2000/svg"
                style="display:block;flex-shrink:0;opacity:${opacity};">
             <!-- Top Finial Orb & Collar -->
@@ -8691,8 +8691,10 @@ async function handleSaveCampUser(e) {
         const docChamber = rx.doctor_chamber || p.assigned_chamber || '';
         const rxDate = formatDisplayDate(rx.verified_at || camp.camp_date);
 
+        // Arial avoids html2canvas Google-Font downward baseline shift
+        const enFont = "Arial, 'Helvetica Neue', Helvetica, sans-serif";
         const bnFont = "'Noto Serif Bengali', serif";
-        const enFont = "'Plus Jakarta Sans', Arial, sans-serif";
+        const monoFont = "'Courier New', Courier, monospace";
 
         const bnSigCompact = {
           ODAC:   'সকালে খাবারের ৩০ মি. আগে',
@@ -8723,8 +8725,9 @@ async function handleSaveCampUser(e) {
         const campStampImg = camp.camp_stamp || '';
         const partnersStripHtml = getCampPartnersPrintHTML(camp);
 
+        // html2canvas pixel-balanced pill (text dead-center vertically)
         const pill = (text, bg, fg, border = 'none', extra = '') =>
-          `<span style="display:inline-block;background:${bg};color:${fg};border:${border};border-radius:4px;padding:3px 8px 5px;line-height:1;font-size:9px;font-weight:800;letter-spacing:0.04em;vertical-align:middle;${extra}">${text}</span>`;
+          `<span style="display:inline-block;background:${bg};color:${fg};border:${border};border-radius:4px;padding:3px 8px 4px;line-height:1.15;font-size:9px;font-weight:700;letter-spacing:0.03em;vertical-align:middle;${extra}">${text}</span>`;
 
         const vitalRows = [
           { k: 'Blood Pressure', val: v.bp_sys && v.bp_dia ? `${v.bp_sys}/${v.bp_dia} mmHg` : '—', delta: pv ? formatPrintDeltaText(v.bp_sys, pv.bp_sys, '') : '' },
@@ -8739,140 +8742,146 @@ async function handleSaveCampUser(e) {
 
             <!-- ================= TOP ORIGINAL CLINIC LETTERHEAD ================= -->
             <div style="display:flex;flex-direction:column;flex:1;position:relative;z-index:2;">
-              <!-- Classic Navy & Saffron Double Accent Bar -->
-              <div style="display:flex;height:5px;border-radius:3px;overflow:hidden;margin-bottom:12px;">
+              <!-- Classic Navy & Saffron Accent Bar -->
+              <div style="display:flex;height:5px;border-radius:3px;overflow:hidden;margin-bottom:13px;">
                 <div style="flex:2.2;background:#1e3a5f;"></div>
                 <div style="flex:1;background:#ea580c;"></div>
                 <div style="flex:0.4;background:#15803d;"></div>
               </div>
 
-              <!-- Clinic / Camp Header Row -->
-              <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding-bottom:11px;border-bottom:2.2px solid #1e3a5f;">
-                <div style="display:flex;align-items:center;gap:10px;">
-                  <div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">
-                    ${getPrintLogoHTML(1, 44)}
-                    ${getPrintLogoHTML(2, 44)}
+              <!-- Clinic / Camp Header Row (Vertically Centered) -->
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;padding-bottom:13px;border-bottom:2.2px solid #1e3a5f;">
+                <div style="display:flex;align-items:center;gap:11px;">
+                  <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+                    ${getPrintLogoHTML(1, 46)}
+                    ${getPrintLogoHTML(2, 46)}
                   </div>
                   <div>
-                    <div style="display:flex;align-items:center;gap:7px;">
-                      <span style="font-size:18.5px;font-weight:800;color:#1e3a5f;line-height:1.15;letter-spacing:-0.015em;">${esc(camp.title)}</span>
-                      ${pill(`CAMP ${esc(camp.camp_code)}`, '#fff7ed', '#c2410c', '1px solid #fdba74')}
+                    <div style="display:flex;align-items:center;gap:8px;line-height:1.15;">
+                      <span style="font-size:19px;font-weight:800;color:#1e3a5f;letter-spacing:-0.01em;">${esc(camp.title)}</span>
+                      ${pill(`CAMP ${esc(camp.camp_code)}`, '#fff7ed', '#c2410c', '1px solid #fdba74', 'font-size:9px;padding:3px 8px 4px;')}
                     </div>
-                    <div style="font-size:10.5px;font-weight:700;color:#ea580c;margin-top:2px;">${esc(camp.org_names)} · Community Rural Healthcare Mission</div>
-                    <div style="font-size:9.8px;color:#475569;margin-top:2px;">
+                    <div style="font-size:10.5px;font-weight:700;color:#ea580c;margin-top:4px;line-height:1.25;">${esc(camp.org_names)} · Community Rural Healthcare Mission</div>
+                    <div style="font-size:9.8px;color:#475569;margin-top:3px;line-height:1.25;">
                       Venue: <strong>${esc(camp.venue)}</strong> &nbsp;|&nbsp; Helpline: ${esc(camp.coordinator_phone)}
                     </div>
                   </div>
                 </div>
 
                 <!-- Right: Doctor Official Credentials Block -->
-                <div style="display:flex;align-items:center;gap:9px;padding-left:12px;border-left:1.5px solid #cbd5e1;text-align:right;max-width:265px;">
-                  <div>
-                    <div style="font-family:Georgia,serif;font-size:14.5px;font-weight:700;color:#0f172a;line-height:1.15;">${esc(docShort)}</div>
+                <div style="display:flex;align-items:center;gap:10px;padding-left:13px;border-left:1.5px solid #cbd5e1;text-align:right;max-width:265px;flex-shrink:0;">
+                  <div style="line-height:1.3;">
+                    <div style="font-family:Georgia,serif;font-size:15px;font-weight:700;color:#0f172a;">${esc(docShort)}</div>
                     <div style="font-size:10px;font-weight:700;color:#334155;margin-top:2px;">${esc(docQual)}</div>
-                    <div style="font-size:9.8px;font-weight:800;color:#1e3a5f;margin-top:2px;font-family:'JetBrains Mono',monospace;">Reg. No: ${esc(docReg)}</div>
-                    ${docChamber ? `<div style="margin-top:3px;">${pill(esc(docChamber), '#f0fdf4', '#15803d', '1px solid #86efac', 'font-size:8.5px;')}</div>` : ''}
+                    <div style="font-size:9.8px;font-weight:700;color:#1e3a5f;margin-top:3px;font-family:${monoFont};">Reg. No: ${esc(docReg)}</div>
+                    ${docChamber ? `<div style="margin-top:4px;">${pill(esc(docChamber), '#f0fdf4', '#15803d', '1px solid #86efac', 'font-size:8.5px;')}</div>` : ''}
                   </div>
-                  ${getHeaderMedicalCrestSVG(38)}
+                  ${getHeaderMedicalCrestSVG(42)}
                 </div>
               </div>
 
-              <!-- Classic Patient Identity Bar (Original Pad Style) -->
-              <div style="margin-top:10px;padding:8px 12px;background:#f8fafc;border:1.2px solid #cbd5e1;border-top:2.5px solid #ea580c;border-radius:6px;display:grid;grid-template-columns:1.55fr 1fr 1.15fr 1.1fr;gap:10px;font-size:10.5px;">
-                <div style="border-right:1px solid #e2e8f0;padding-right:8px;">
-                  <div style="font-size:8.2px;font-weight:800;color:#64748b;letter-spacing:0.05em;">PATIENT NAME</div>
-                  <div style="font-size:13px;font-weight:800;color:#0f172a;margin-top:2px;">${esc(p.name)}</div>
-                </div>
-                <div style="border-right:1px solid #e2e8f0;padding-right:8px;">
-                  <div style="font-size:8.2px;font-weight:800;color:#64748b;letter-spacing:0.05em;">AGE / SEX / BLOOD</div>
-                  <div style="font-weight:700;margin-top:3px;">${p.age}Y · ${esc(p.gender)} · <span style="color:#dc2626;font-weight:800;">${esc(p.blood_group || 'TBA')}</span></div>
-                </div>
-                <div style="border-right:1px solid #e2e8f0;padding-right:8px;">
-                  <div style="font-size:8.2px;font-weight:800;color:#64748b;letter-spacing:0.05em;">PATIENT ID &amp; DATE</div>
-                  <div style="font-weight:800;color:#1e3a5f;margin-top:3px;font-family:'JetBrains Mono',monospace;font-size:10.3px;">${esc(p.patient_id)}</div>
-                  <div style="font-size:9px;color:#475569;">${esc(rxDate)} · V#${p.visit_count || 1}</div>
-                </div>
-                <div>
-                  <div style="font-size:8.2px;font-weight:800;color:#64748b;letter-spacing:0.05em;">VILLAGE / MOBILE</div>
-                  <div style="font-weight:700;margin-top:3px;">${esc(p.village)}</div>
-                  <div style="font-size:9.3px;color:#475569;font-family:'JetBrains Mono',monospace;">${esc(p.mobile)}</div>
-                </div>
+              <!-- Patient Identity Bar (Clean Aligned 4-Column Table) -->
+              <div style="margin-top:11px;background:#f8fafc;border:1.2px solid #cbd5e1;border-top:2.5px solid #ea580c;border-radius:6px;overflow:hidden;">
+                <table style="width:100%;border-collapse:collapse;table-layout:fixed;font-size:10.5px;">
+                  <tr>
+                    <td style="width:31%;padding:9px 11px 10px;border-right:1px solid #e2e8f0;vertical-align:top;">
+                      <div style="font-size:8.2px;font-weight:700;color:#64748b;letter-spacing:0.05em;line-height:1.2;">PATIENT NAME</div>
+                      <div style="font-size:13px;font-weight:800;color:#0f172a;margin-top:4px;line-height:1.25;">${esc(p.name)}</div>
+                    </td>
+                    <td style="width:21%;padding:9px 11px 10px;border-right:1px solid #e2e8f0;vertical-align:top;">
+                      <div style="font-size:8.2px;font-weight:700;color:#64748b;letter-spacing:0.05em;line-height:1.2;">AGE / SEX / BLOOD</div>
+                      <div style="font-size:11px;font-weight:700;color:#0f172a;margin-top:5px;line-height:1.25;">${p.age}Y · ${esc(p.gender)} · <span style="color:#dc2626;font-weight:800;">${esc(p.blood_group || 'TBA')}</span></div>
+                    </td>
+                    <td style="width:25%;padding:9px 11px 10px;border-right:1px solid #e2e8f0;vertical-align:top;">
+                      <div style="font-size:8.2px;font-weight:700;color:#64748b;letter-spacing:0.05em;line-height:1.2;">PATIENT ID &amp; DATE</div>
+                      <div style="font-size:11px;font-weight:800;color:#1e3a5f;margin-top:4px;font-family:${monoFont};line-height:1.25;">${esc(p.patient_id)}</div>
+                      <div style="font-size:9.3px;color:#475569;margin-top:2px;line-height:1.2;">${esc(rxDate)} · V#${p.visit_count || 1}</div>
+                    </td>
+                    <td style="width:23%;padding:9px 11px 10px;vertical-align:top;">
+                      <div style="font-size:8.2px;font-weight:700;color:#64748b;letter-spacing:0.05em;line-height:1.2;">VILLAGE / MOBILE</div>
+                      <div style="font-size:11px;font-weight:700;color:#0f172a;margin-top:4px;line-height:1.25;">${esc(p.village)}</div>
+                      <div style="font-size:9.5px;color:#475569;margin-top:2px;font-family:${monoFont};line-height:1.2;">${esc(p.mobile)}</div>
+                    </td>
+                  </tr>
+                </table>
               </div>
 
               ${hasAllergy ? `
-                <div style="margin-top:8px;background:#dc2626;color:#ffffff;padding:5px 12px 7px;border-radius:6px;font-size:10.5px;font-weight:800;text-align:center;line-height:1.1;letter-spacing:0.03em;">
+                <div style="margin-top:9px;background:#dc2626;color:#ffffff;padding:6px 12px 7px;border-radius:6px;font-size:10.5px;font-weight:700;text-align:center;line-height:1.2;letter-spacing:0.03em;">
                   ⚠ KNOWN DRUG / FOOD ALLERGY: ${esc(p.allergies).toUpperCase()}
                 </div>` : ''}
 
               <!-- ================= CLASSIC 2-COLUMN ORIGINAL Rx PAD BODY ================= -->
-              <div style="display:grid;grid-template-columns:208px 1fr;gap:16px;margin-top:12px;flex:1;border-top:1px solid #e2e8f0;padding-top:12px;">
+              <div style="display:grid;grid-template-columns:212px 1fr;gap:18px;margin-top:14px;flex:1;">
 
-                <!-- LEFT CLINICAL MARGIN (Classic Doctor Pad Column) -->
-                <div style="border-right:1.6px solid #1e3a5f;padding-right:14px;display:flex;flex-direction:column;gap:11px;font-size:10.2px;">
+                <!-- LEFT CLINICAL MARGIN -->
+                <div style="border-right:1.6px solid #1e3a5f;padding-right:15px;display:flex;flex-direction:column;gap:12px;font-size:10.2px;">
                   <!-- Diagnosis Box -->
                   <div style="border:1.4px solid #1e3a5f;border-radius:7px;overflow:hidden;">
-                    <div style="background:#1e3a5f;color:#ffffff;padding:4px 9px 6px;font-size:8.8px;font-weight:800;letter-spacing:0.06em;line-height:1;">PROVISIONAL DIAGNOSIS</div>
-                    <div style="padding:7px 9px;font-size:11.5px;font-weight:800;color:#0f172a;line-height:1.32;background:#f8fafc;">
+                    <div style="background:#1e3a5f;color:#ffffff;padding:6px 10px 7px;font-size:9px;font-weight:700;letter-spacing:0.06em;line-height:1.15;">PROVISIONAL DIAGNOSIS</div>
+                    <div style="padding:9px 10px 10px;font-size:11.8px;font-weight:800;color:#0f172a;line-height:1.35;background:#f8fafc;">
                       ${esc(rx.diagnosis || 'General Consultation')}
                     </div>
                   </div>
 
                   <!-- Vitals Block -->
-                  <div style="border:1px solid #cbd5e1;border-radius:7px;padding:8px 9px;background:#ffffff;">
-                    <div style="font-size:8.8px;font-weight:800;color:#1e3a5f;letter-spacing:0.05em;border-bottom:1px solid #e2e8f0;padding-bottom:4px;margin-bottom:5px;">
+                  <div style="border:1px solid #cbd5e1;border-radius:7px;padding:9px 10px 8px;background:#ffffff;">
+                    <div style="font-size:9px;font-weight:800;color:#1e3a5f;letter-spacing:0.05em;border-bottom:1px solid #e2e8f0;padding-bottom:6px;margin-bottom:4px;line-height:1.15;">
                       O/E · CLINICAL VITALS
                     </div>
-                    ${vitalRows.map((vr, idx) => `
-                      <div style="display:flex;justify-content:space-between;gap:5px;padding:3px 0;${idx < vitalRows.length - 1 ? 'border-bottom:1px dashed #e2e8f0;' : ''}">
-                        <span style="color:#475569;font-size:9.6px;">${vr.k}</span>
-                        <span style="font-weight:700;color:#0f172a;text-align:right;font-size:9.8px;">${esc(vr.val)}${vr.delta}</span>
-                      </div>`).join('')}
+                    <table style="width:100%;border-collapse:collapse;">
+                      ${vitalRows.map((vr, idx) => `
+                        <tr style="${idx < vitalRows.length - 1 ? 'border-bottom:1px dashed #e2e8f0;' : ''}">
+                          <td style="padding:5px 2px 6px 0;color:#475569;font-size:9.6px;line-height:1.25;vertical-align:middle;">${vr.k}</td>
+                          <td style="padding:5px 0 6px 4px;font-weight:700;color:#0f172a;text-align:right;font-size:9.8px;line-height:1.25;vertical-align:middle;">${esc(vr.val)}${vr.delta}</td>
+                        </tr>`).join('')}
+                    </table>
                   </div>
 
                   <!-- Chief Complaints & Medical History -->
-                  <div style="border:1px solid #e2e8f0;border-radius:7px;padding:8px 9px;background:#ffffff;display:flex;flex-direction:column;gap:7px;">
+                  <div style="border:1px solid #e2e8f0;border-radius:7px;padding:10px 10px 11px;background:#ffffff;">
                     <div>
-                      <div style="font-size:8.6px;font-weight:800;color:#1e3a5f;letter-spacing:0.05em;margin-bottom:2px;">C/O · CHIEF COMPLAINTS</div>
-                      <div style="color:#1e293b;line-height:1.42;">${esc(p.symptoms || 'Routine Checkup')}</div>
+                      <div style="font-size:8.8px;font-weight:800;color:#1e3a5f;letter-spacing:0.05em;line-height:1.2;">C/O · CHIEF COMPLAINTS</div>
+                      <div style="color:#1e293b;line-height:1.45;margin-top:4px;">${esc(p.symptoms || 'Routine Checkup')}</div>
                     </div>
-                    <div style="border-top:1px dashed #e2e8f0;padding-top:6px;">
-                      <div style="font-size:8.6px;font-weight:800;color:#1e3a5f;letter-spacing:0.05em;margin-bottom:2px;">K/C/O · MEDICAL HISTORY</div>
-                      <div style="color:#1e293b;line-height:1.42;">${esc(p.medical_history || 'No known chronic illness')}</div>
+                    <div style="border-top:1px dashed #e2e8f0;margin-top:9px;padding-top:9px;">
+                      <div style="font-size:8.8px;font-weight:800;color:#1e3a5f;letter-spacing:0.05em;line-height:1.2;">K/C/O · MEDICAL HISTORY</div>
+                      <div style="color:#1e293b;line-height:1.45;margin-top:4px;">${esc(p.medical_history || 'No known chronic illness')}</div>
                     </div>
                   </div>
 
                   <!-- Triage & Next Follow-Up -->
-                  <div style="margin-top:auto;border:1px solid #86efac;background:#f0fdf4;border-radius:7px;padding:8px 9px;line-height:1.45;">
-                    <div style="font-family:${bnFont};font-size:10.5px;font-weight:800;color:#15803d;">পরবর্তী ফলো-আপ / REVIEW</div>
-                    <div style="font-weight:800;color:#0f172a;font-size:11px;margin-top:2px;">${esc(formatDisplayDate(rx.followup_date || camp.next_followup_date))}</div>
-                    <div style="font-size:9.4px;color:#334155;margin-top:2px;">Triage: <strong>${esc(p.triage_level || 'GREEN')}</strong></div>
+                  <div style="margin-top:auto;border:1px solid #86efac;background:#f0fdf4;border-radius:7px;padding:9px 10px 10px;line-height:1.45;">
+                    <div style="font-family:${bnFont};font-size:10.5px;font-weight:700;color:#15803d;">পরবর্তী ফলো-আপ / REVIEW</div>
+                    <div style="font-weight:800;color:#0f172a;font-size:11px;margin-top:3px;">${esc(formatDisplayDate(rx.followup_date || camp.next_followup_date))}</div>
+                    <div style="font-size:9.5px;color:#334155;margin-top:2px;">Triage: <strong>${esc(p.triage_level || 'GREEN')}</strong></div>
                   </div>
                 </div>
 
-                <!-- RIGHT AUTHENTIC Rx WRITING AREA WITH UNIVERSAL MEDICAL WATERMARK -->
-                <div style="position:relative;display:flex;flex-direction:column;min-height:540px;">
-                  <!-- Official Universal Medical Emblem Watermark (Rod of Asclepius) -->
-                  ${getUniversalMedicalWatermarkSVG(320, 0.08)}
+                <!-- RIGHT AUTHENTIC Rx WRITING AREA WITH CENTERED CADUCEUS WATERMARK -->
+                <div style="position:relative;display:flex;flex-direction:column;min-height:560px;">
+                  <!-- Centered Winged Caduceus Watermark -->
+                  ${getUniversalMedicalWatermarkSVG(310, 0.09)}
 
-                  <!-- Classic Bold Serif Rx Heading -->
-                  <div style="display:flex;align-items:baseline;justify-content:space-between;border-bottom:1.8px solid #1e3a5f;padding-bottom:6px;margin-bottom:10px;position:relative;z-index:2;">
-                    <div style="display:flex;align-items:baseline;gap:8px;">
-                      <span style="font-family:Georgia,'Times New Roman',serif;font-size:32px;font-weight:700;color:#1e3a5f;line-height:0.85;">℞</span>
-                      <span style="font-size:11px;font-weight:800;color:#475569;letter-spacing:0.06em;text-transform:uppercase;">Medicines &amp; Dosage Schedule</span>
+                  <!-- Clean Rx Header Bar (Zero Overlap on Border Line) -->
+                  <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:1.8px solid #1e3a5f;padding-bottom:8px;margin-bottom:8px;position:relative;z-index:2;">
+                    <div style="display:flex;align-items:center;gap:9px;">
+                      <span style="font-family:Georgia,'Times New Roman',serif;font-size:28px;font-weight:700;color:#1e3a5f;line-height:1;display:inline-block;">℞</span>
+                      <span style="font-size:11px;font-weight:800;color:#334155;letter-spacing:0.06em;text-transform:uppercase;line-height:1.2;">Medicines &amp; Dosage Schedule</span>
                     </div>
-                    <span style="font-family:${bnFont};font-size:11px;font-weight:700;color:#c2410c;">ওষুধ ও খাওয়ার নিয়ম</span>
+                    <span style="font-family:${bnFont};font-size:11.2px;font-weight:700;color:#c2410c;line-height:1.2;">ওষুধ ও খাওয়ার নিয়ম</span>
                   </div>
 
-                  <!-- Original Clean Ruled Prescription Table -->
+                  <!-- Original Clean Ruled Prescription Table (Transparent Over Watermark) -->
                   <div style="position:relative;z-index:2;flex:1;">
-                    <table style="width:100%;border-collapse:collapse;font-size:10.8px;">
+                    <table style="width:100%;border-collapse:collapse;font-size:11px;background:transparent;">
                       <thead>
-                        <tr style="border-bottom:1.4px solid #cbd5e1;color:#1e3a5f;background:rgba(248,250,252,0.85);">
-                          <th style="padding:5px 4px 7px;text-align:center;width:24px;font-size:9.2px;">#</th>
-                          <th style="padding:5px 6px 7px;text-align:left;font-size:9.2px;">MEDICINE (BRAND &amp; GENERIC SALT)</th>
-                          <th style="padding:5px 6px 7px;text-align:left;width:190px;font-size:9.2px;">DOSAGE &amp; <span style="font-family:${bnFont};">খাওয়ার নিয়ম</span></th>
-                          <th style="padding:5px 4px 7px;text-align:center;width:44px;font-size:9.2px;">DAYS</th>
-                          <th style="padding:5px 4px 7px;text-align:center;width:58px;font-size:9.2px;">QTY</th>
+                        <tr style="border-bottom:1.4px solid #cbd5e1;color:#1e3a5f;">
+                          <th style="padding:6px 4px 8px;text-align:center;width:26px;font-size:9.2px;font-weight:800;vertical-align:middle;">#</th>
+                          <th style="padding:6px 6px 8px;text-align:left;font-size:9.2px;font-weight:800;vertical-align:middle;">MEDICINE (BRAND &amp; GENERIC SALT)</th>
+                          <th style="padding:6px 6px 8px;text-align:left;width:194px;font-size:9.2px;font-weight:800;vertical-align:middle;">DOSAGE &amp; <span style="font-family:${bnFont};font-size:10px;">খাওয়ার নিয়ম</span></th>
+                          <th style="padding:6px 4px 8px;text-align:center;width:44px;font-size:9.2px;font-weight:800;vertical-align:middle;">DAYS</th>
+                          <th style="padding:6px 4px 8px;text-align:center;width:58px;font-size:9.2px;font-weight:800;vertical-align:middle;">QTY</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -8881,29 +8890,29 @@ async function handleSaveCampUser(e) {
                           const bnTiming = bnSigCompact[m.sig] || '';
                           const bnRoute = m.route && m.route !== 'Oral' ? (bnRouteLabel[m.route] || m.route) : '';
                           return `
-                            <tr style="border-bottom:1px dashed #cbd5e1;">
-                              <td style="padding:9px 4px;text-align:center;font-weight:800;color:#1e3a5f;vertical-align:top;">${idx + 1}.</td>
-                              <td style="padding:9px 6px;vertical-align:top;">
-                                <div style="font-weight:800;font-size:11.8px;color:#0f172a;line-height:1.28;">
-                                  <span style="color:#ea580c;font-size:10px;">${esc(m.form)}.</span> ${esc(m.brand)}
-                                  <span style="font-weight:600;color:#475569;font-size:10.2px;">${esc(m.strength || '')}</span>
+                            <tr style="border-bottom:1px dashed #cbd5e1;background:transparent;">
+                              <td style="padding:10px 4px 11px;text-align:center;font-weight:800;font-size:11.5px;line-height:1.35;color:#1e3a5f;vertical-align:top;">${idx + 1}.</td>
+                              <td style="padding:10px 6px 11px;vertical-align:top;">
+                                <div style="font-weight:800;font-size:11.5px;color:#0f172a;line-height:1.35;">
+                                  <span style="color:#ea580c;font-size:10.5px;">${esc(m.form)}.</span> ${esc(m.brand)}
+                                  <span style="font-weight:600;color:#475569;font-size:10.3px;">${esc(m.strength || '')}</span>
                                 </div>
-                                <div style="font-size:8.8px;font-weight:700;color:#334155;text-transform:uppercase;margin-top:2px;line-height:1.3;">
+                                <div style="font-size:8.8px;font-weight:700;color:#334155;text-transform:uppercase;margin-top:3px;line-height:1.3;">
                                   (${esc(m.salt)})
                                 </div>
                               </td>
-                              <td style="padding:9px 6px;vertical-align:top;">
-                                <div style="margin-bottom:4px;">
+                              <td style="padding:10px 6px 11px;vertical-align:top;">
+                                <div style="display:flex;align-items:center;flex-wrap:wrap;gap:4px;margin-bottom:5px;">
                                   ${pill(`${esc(m.dose)} · ${esc(m.sig)}`, '#eef2ff', '#1e3a5f', '1px solid #c7d2fe', 'font-size:9px;')}
-                                  ${pill(esc(sigInfo.pattern), '#fff7ed', '#c2410c', '1px solid #fed7aa', 'font-size:8.8px;margin-left:3px;')}
+                                  ${pill(esc(sigInfo.pattern), '#fff7ed', '#c2410c', '1px solid #fed7aa', 'font-size:8.8px;')}
                                 </div>
-                                <div style="font-family:${bnFont};font-size:10.8px;font-weight:700;color:#15803d;line-height:1.42;">
+                                <div style="font-family:${bnFont};font-size:10.8px;font-weight:700;color:#15803d;line-height:1.45;">
                                   ${bnTiming}${bnRoute ? ` (${bnRoute})` : ''}
                                 </div>
-                                ${m.special_note ? `<div style="font-size:9px;color:#475569;margin-top:2px;line-height:1.3;">• ${esc(m.special_note)}</div>` : ''}
+                                ${m.special_note ? `<div style="font-size:9px;color:#475569;margin-top:3px;line-height:1.35;">• ${esc(m.special_note)}</div>` : ''}
                               </td>
-                              <td style="padding:9px 4px;text-align:center;font-weight:800;color:#0f172a;vertical-align:top;">${esc(m.days)}d</td>
-                              <td style="padding:9px 4px;text-align:center;font-weight:800;color:#1e3a5f;vertical-align:top;font-size:10px;">${esc(m.total_qty)}</td>
+                              <td style="padding:10px 4px 11px;text-align:center;font-weight:800;font-size:11.5px;line-height:1.35;color:#0f172a;vertical-align:top;">${esc(m.days)}d</td>
+                              <td style="padding:10px 4px 11px;text-align:center;font-weight:800;font-size:11px;line-height:1.35;color:#1e3a5f;vertical-align:top;">${esc(m.total_qty)}</td>
                             </tr>`;
                         }).join('')}
                       </tbody>
@@ -8911,10 +8920,10 @@ async function handleSaveCampUser(e) {
                   </div>
 
                   <!-- Dual-Mode Advice & Bengali Care Guidance -->
-                  <div style="margin-top:14px;padding:10px 13px;border-radius:8px;background:rgba(240,253,244,0.92);border:1px solid #86efac;border-left:4px solid #15803d;position:relative;z-index:2;">
+                  <div style="margin-top:14px;padding:10px 13px 11px;border-radius:8px;background:rgba(240,253,244,0.92);border:1px solid #86efac;border-left:4px solid #15803d;position:relative;z-index:2;">
                     ${customAdvice ? `
-                      <div style="margin-bottom:7px;padding-bottom:6px;border-bottom:1px dashed #86efac;">
-                        <div style="font-family:${bnFont};font-weight:800;color:#15803d;font-size:10.8px;margin-bottom:3px;">
+                      <div style="margin-bottom:7px;padding-bottom:7px;border-bottom:1px dashed #86efac;">
+                        <div style="font-family:${bnFont};font-weight:700;color:#15803d;font-size:10.8px;margin-bottom:3px;">
                           চিকিৎসকের বিশেষ পরামর্শ <span style="font-family:${enFont};font-size:9.5px;">/ Doctor's Advice</span>
                         </div>
                         <div style="font-family:${customHasBn ? bnFont : enFont};font-size:11px;font-weight:600;color:#0f172a;line-height:1.5;white-space:pre-line;">${esc(customAdvice)}</div>
@@ -8928,11 +8937,11 @@ async function handleSaveCampUser(e) {
             </div>
 
             <!-- ================= OFFICIAL FOOTER: QR, STAMP, SIGN & PARTNERS ================= -->
-            <div style="margin-top:14px;padding-top:11px;border-top:2px solid #1e3a5f;position:relative;z-index:2;">
+            <div style="margin-top:14px;padding-top:12px;border-top:2px solid #1e3a5f;position:relative;z-index:2;">
               <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
                 <div style="display:flex;align-items:center;gap:10px;">
                   ${qrUrl ? `<img src="${qrUrl}" alt="QR" style="width:68px;height:68px;border:1px solid #cbd5e1;padding:2px;border-radius:6px;background:#fff;" />` : ''}
-                  <div style="line-height:1.42;font-size:9.6px;color:#334155;">
+                  <div style="line-height:1.45;font-size:9.6px;color:#334155;">
                     <div style="font-family:${bnFont};font-size:10.5px;font-weight:700;color:#1e3a5f;">কিউআর স্ক্যান করে বাংলায় রিপোর্ট শুনুন</div>
                     <div>Camp: <strong>${esc(camp.title)} (${esc(camp.camp_code)})</strong></div>
                     <div>ID: <strong>${esc(p.patient_id)}</strong> &nbsp;·&nbsp; Emergency: <strong style="color:#dc2626;">108 / 112</strong></div>
@@ -8942,19 +8951,19 @@ async function handleSaveCampUser(e) {
                 <div style="display:flex;align-items:center;gap:12px;">
                   ${campStampImg ? `<img src="${campStampImg}" alt="Camp Stamp" style="width:74px;height:74px;object-fit:contain;flex-shrink:0;" />` : getOfficialCampSealSVG(74)}
                   <div style="text-align:right;min-width:175px;">
-                    <div style="margin-bottom:4px;">${pill('✓ PHYSICIAN VERIFIED', '#f0fdf4', '#15803d', '1.2px solid #15803d', 'font-size:8.5px;')}</div>
+                    <div style="margin-bottom:5px;">${pill('✓ PHYSICIAN VERIFIED', '#f0fdf4', '#15803d', '1.2px solid #15803d', 'font-size:8.5px;padding:3px 8px 4px;')}</div>
                     ${docSigImg
-                      ? `<img src="${docSigImg}" alt="Signature" style="max-height:42px;max-width:160px;object-fit:contain;display:block;margin:2px 0 2px auto;" />`
-                      : `<div style="font-family:Georgia,serif;font-style:italic;font-size:15.5px;font-weight:700;color:#0f172a;line-height:1.15;">${esc(docShort)}</div>`}
-                    <div style="border-top:1px solid #94a3b8;padding-top:3px;margin-top:3px;font-size:9.4px;font-weight:700;color:#0f172a;">${esc(docShort)} · ${esc(docQual)}</div>
-                    <div style="font-size:8.8px;color:#475569;">Reg: ${esc(docReg)}${docChamber ? ' · ' + esc(docChamber) : ''} · ${esc(rxDate)}</div>
+                      ? `<img src="${docSigImg}" alt="Signature" style="max-height:42px;max-width:160px;object-fit:contain;display:block;margin:2px 0 3px auto;" />`
+                      : `<div style="font-family:Georgia,serif;font-style:italic;font-size:15.5px;font-weight:700;color:#0f172a;line-height:1.2;">${esc(docShort)}</div>`}
+                    <div style="border-top:1px solid #94a3b8;padding-top:4px;margin-top:3px;font-size:9.5px;font-weight:700;color:#0f172a;">${esc(docShort)} · ${esc(docQual)}</div>
+                    <div style="font-size:8.8px;color:#475569;margin-top:1px;">Reg: ${esc(docReg)}${docChamber ? ' · ' + esc(docChamber) : ''} · ${esc(rxDate)}</div>
                   </div>
                 </div>
               </div>
 
               ${partnersStripHtml}
 
-              <div style="margin-top:7px;padding-top:5px;border-top:1px dashed #cbd5e1;display:flex;justify-content:space-between;font-size:8.6px;color:#64748b;">
+              <div style="margin-top:8px;padding-top:6px;border-top:1px dashed #cbd5e1;display:flex;justify-content:space-between;font-size:8.6px;color:#64748b;">
                 <span>${esc(camp.title)} · ${esc(camp.org_names)} (Non-Govt Community Initiative) · Not valid for medico-legal use</span>
                 <span style="font-family:${bnFont};font-size:9.4px;">সুস্থ গ্রাম, সুরক্ষিত পরিবার</span>
               </div>
