@@ -3062,7 +3062,15 @@
                 <span class="title-icon"><i data-lucide="key-round" style="width:20px;height:20px;"></i></span>
                 Staff, Doctor, Lab Assistant & Admin Accounts (camp_users)
               </h2>
-              <span id="admin-users-count" class="badge badge-teal">0 Accounts</span>
+              <div class="btn-row">
+                <span id="admin-users-count" class="badge badge-teal">0 Accounts</span>
+                <button type="button" class="btn btn-xs btn-primary" onclick="openStaffBadgeStudio(null)">
+                  <i data-lucide="id-card" style="width:13px;height:13px;"></i> Duty Badges (CR80 / A4)
+                </button>
+                <button type="button" class="btn btn-xs btn-outline" onclick="printCampCounterPlacardsPDF()">
+                  <i data-lucide="signpost" style="width:13px;height:13px;"></i> Counter Signs (A4)
+                </button>
+              </div>
             </div>
 
             <form id="admin-user-form" class="form-grid cols-4" onsubmit="handleSaveCampUser(event)" style="padding:14px;border-radius:14px;background:var(--surface-subtle);border:1px solid var(--glass-border);margin-bottom:16px;">
@@ -3601,6 +3609,93 @@
       </div>
     </div>
   </div>
+
+  <!-- =========================================================================
+       MODAL 4: STAFF & DOCTOR CAMP LANYARD ID BADGE STUDIO (CR80 & BULK A4)
+       ========================================================================= -->
+  <div id="modal-staff-badge" class="modal-backdrop" onclick="if(event.target===this) closeModal('modal-staff-badge')">
+    <div class="modal-box" style="max-width:780px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--glass-border);">
+        <div style="display:flex;align-items:center;gap:11px;">
+          <div style="width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#f97316,#ea580c);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 18px -5px rgba(234,88,12,0.48);">
+            <i data-lucide="id-card" style="width:20px;height:20px;"></i>
+          </div>
+          <div>
+            <h3 style="margin:0;font-size:17px;font-weight:800;">Camp Duty Lanyard ID Badge Studio</h3>
+            <div style="font-size:12px;color:var(--text-muted);font-weight:600;">CR80 Physical Size (54×85.6mm) · Offline QR · Bulk A4 Cut-Sheet PDF</div>
+          </div>
+        </div>
+        <button type="button" class="icon-btn" onclick="closeModal('modal-staff-badge')" aria-label="Close"><i data-lucide="x" style="width:18px;height:18px;"></i></button>
+      </div>
+
+      <div class="form-grid cols-3" style="margin-bottom:14px;padding:12px;border-radius:14px;background:var(--surface-subtle);border:1px solid var(--glass-border);">
+        <div class="form-group">
+          <label class="form-label" for="badge-user-select">Select Staff / Doctor</label>
+          <select id="badge-user-select" class="form-control" style="padding:8px 10px;font-size:13.5px;" onchange="setBadgeUser(this.value)"></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Card Orientation</label>
+          <div class="chip-row">
+            <button type="button" id="badge-ori-portrait" class="quick-chip active" onclick="setBadgeOption('orientation','portrait')">Portrait Lanyard</button>
+            <button type="button" id="badge-ori-landscape" class="quick-chip" onclick="setBadgeOption('orientation','landscape')">Landscape CR80</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Optional Staff Photo</label>
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+            <label class="btn btn-xs btn-outline" style="cursor:pointer;">
+              <i data-lucide="camera" style="width:13px;height:13px;"></i> Upload Photo
+              <input id="badge-photo-input" type="file" accept="image/*" onchange="handleBadgePhotoPick(event)" class="hidden" />
+            </label>
+            <button type="button" class="btn btn-xs btn-danger" onclick="clearBadgePhoto()">Clear</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="badge-bulk-role">Bulk A4 Role Filter</label>
+          <select id="badge-bulk-role" class="form-control" style="padding:7px 10px;font-size:13px;">
+            <option value="all">All Roles</option>
+            <option value="doctor">Doctors Only</option>
+            <option value="registrar">Registrars Only</option>
+            <option value="vitals">Vitals Checkers Only</option>
+            <option value="lab">Lab Assistants Only</option>
+            <option value="admin">Admins Only</option>
+          </select>
+        </div>
+        <div class="form-group" style="justify-content:center;">
+          <label style="display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:700;cursor:pointer;margin-top:16px;">
+            <input id="badge-hide-phone" type="checkbox" checked onchange="setBadgeOption('hidePhone', this.checked)" />
+            Hide personal phone on badge
+          </label>
+        </div>
+        <div class="form-group" style="justify-content:center;">
+          <label style="display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:700;cursor:pointer;margin-top:16px;">
+            <input id="badge-only-approved" type="checkbox" checked />
+            Approved accounts only (A4)
+          </label>
+        </div>
+      </div>
+
+      <!-- Live Badge Preview Stage -->
+      <div style="display:flex;justify-content:center;align-items:center;padding:22px 14px;background:linear-gradient(135deg,#fff7ed,#ffedd5);border:1.5px dashed rgba(234,88,12,0.34);border-radius:16px;margin-bottom:16px;overflow-x:auto;min-height:260px;">
+        <div id="staff-badge-preview-host" style="box-shadow:0 18px 40px -10px rgba(28,25,23,0.28);border-radius:16px;overflow:hidden;"></div>
+      </div>
+
+      <div class="btn-row" style="justify-content:space-between;">
+        <div class="btn-row">
+          <button type="button" class="btn btn-outline btn-sm" onclick="exportSingleBadgePNG()">
+            <i data-lucide="image" style="width:15px;height:15px;"></i> Single PNG (3× HD)
+          </button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="exportSingleBadgePDF()">
+            <i data-lucide="file-badge" style="width:15px;height:15px;"></i> Single CR80 PDF
+          </button>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" onclick="exportAllBadgesA4PDF()">
+          <i data-lucide="printer" style="width:15px;height:15px;"></i> Export Bulk A4 Cut-Sheet PDF
+        </button>
+      </div>
+    </div>
+  </div>
   <script>
     /* =========================================================================
        1. SUPABASE BOOTSTRAP CONFIG, STORAGE KEYS & CLINICAL SIG DICTIONARY
@@ -3835,7 +3930,11 @@
       thermalPatient: null,
       thermalWidth: '58',
       thermalDual: true,
-      isSpeaking: false
+      isSpeaking: false,
+      badgeUserId: null,
+      badgeOrientation: 'portrait',
+      badgeHidePhone: true,
+      badgeTempPhotos: {}
     };
 
     function esc(str) {
@@ -6917,6 +7016,7 @@ const CLOUD_PROXY_ENDPOINT = '/api/db';
               <td><span class="badge ${stCls}">${esc(u.status).toUpperCase()}</span></td>
               <td>
                 <div class="btn-row">
+                 <button type="button" class="btn btn-xs btn-primary" onclick="openStaffBadgeStudio('${esc(u.id)}')" title="Generate Lanyard Duty ID Badge">ID</button>
                   ${u.phone ? `<button type="button" class="btn btn-xs btn-whatsapp" onclick="sendUserCredsWhatsApp('${esc(u.id)}')" title="Send Login ID & Password on WhatsApp">WA</button>` : ''}
                   <button type="button" class="btn btn-xs btn-outline" onclick="editCampUser('${esc(u.id)}')">Edit</button>
                   <button type="button" class="btn btn-xs btn-danger" onclick="deleteCampUser('${esc(u.id)}')">Del</button>
@@ -9012,6 +9112,541 @@ async function handleSaveCampUser(e) {
         target.classList.add('hidden');
         target.innerHTML = '';
       }, 400);
+    }
+    /* =========================================================================
+       22B. STAFF & DOCTOR CAMP LANYARD ID BADGE STUDIO (CR80 + BULK A4 SHEET)
+            + PRINTABLE A4 CAMP COUNTER TABLE PLACARDS (EN + BN + LIVE QR)
+       ========================================================================= */
+    function getStaffBadgeRoleTheme(role) {
+      const themes = {
+        admin: {
+          title: 'CAMP ADMINISTRATOR',
+          short: 'ADMIN',
+          desk: 'All Desks · Control Room',
+          headerBg: 'linear-gradient(135deg,#9a3412 0%,#ea580c 58%,#d97706 100%)',
+          accent: '#c2410c',
+          tint: '#fff7ed',
+          border: '#ea580c'
+        },
+        doctor: {
+          title: 'MEDICAL OFFICER',
+          short: 'DOCTOR',
+          desk: 'Consultation & Tele-Rx Desk',
+          headerBg: 'linear-gradient(135deg,#14532d 0%,#15803d 58%,#0d9488 100%)',
+          accent: '#15803d',
+          tint: '#f0fdf4',
+          border: '#16a34a'
+        },
+        lab: {
+          title: 'LAB ASSISTANT',
+          short: 'LAB DESK',
+          desk: 'Counter 2 · Blood & Sugar Lab',
+          headerBg: 'linear-gradient(135deg,#7f1d1d 0%,#dc2626 58%,#e11d48 100%)',
+          accent: '#b91c1c',
+          tint: '#fef2f2',
+          border: '#dc2626'
+        },
+        vitals: {
+          title: 'VITALS CHECKER',
+          short: 'VITALS',
+          desk: 'Counter 1 · BP / Sugar / ESP32',
+          headerBg: 'linear-gradient(135deg,#0c4a6e 0%,#0284c7 58%,#0d9488 100%)',
+          accent: '#0369a1',
+          tint: '#f0f9ff',
+          border: '#0284c7'
+        },
+        registrar: {
+          title: 'CAMP REGISTRAR',
+          short: 'REGISTRAR',
+          desk: 'Registration & QR Slip Desk',
+          headerBg: 'linear-gradient(135deg,#9a3412 0%,#f97316 58%,#f59e0b 100%)',
+          accent: '#c2410c',
+          tint: '#fff7ed',
+          border: '#f97316'
+        }
+      };
+      return themes[String(role || '').toLowerCase()] || themes.registrar;
+    }
+
+    function getBadgeInitials(name) {
+      const cleaned = String(name || 'JS').replace(/^\s*dr\.?\s+/i, '').trim();
+      const parts = cleaned.split(/\s+/).filter(Boolean);
+      if (parts.length >= 2) return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+      return (cleaned.slice(0, 2) || 'JS').toUpperCase();
+    }
+
+    function getActiveBadgePhoto(u) {
+      if (!u) return '';
+      return state.badgeTempPhotos[u.id] || u.photo_png || '';
+    }
+
+    function populateBadgeUserSelect(selectedId) {
+      const sel = document.getElementById('badge-user-select');
+      if (!sel) return;
+      const users = state.users || [];
+      if (!users.length) {
+        sel.innerHTML = '<option value="">No accounts loaded</option>';
+        return;
+      }
+      sel.innerHTML = users.map(u => {
+        const meta = getRoleMeta(u.role);
+        return `<option value="${esc(u.id)}">${esc(u.full_name)} (${meta.label} · ${esc(u.login_id)})</option>`;
+      }).join('');
+      const target = selectedId && users.some(u => u.id === selectedId) ? selectedId : users[0].id;
+      sel.value = target;
+      state.badgeUserId = target;
+    }
+
+    function openStaffBadgeStudio(userId = null) {
+      if (!state.users || !state.users.length) {
+        showToast('No staff/doctor accounts found in camp_users.', 'warn');
+        return;
+      }
+      populateBadgeUserSelect(userId);
+      const hideCb = document.getElementById('badge-hide-phone');
+      if (hideCb) hideCb.checked = state.badgeHidePhone;
+      document.getElementById('badge-ori-portrait')?.classList.toggle('active', state.badgeOrientation === 'portrait');
+      document.getElementById('badge-ori-landscape')?.classList.toggle('active', state.badgeOrientation === 'landscape');
+      openModal('modal-staff-badge');
+      renderStaffBadgePreview();
+    }
+
+    function setBadgeUser(id) {
+      state.badgeUserId = id;
+      renderStaffBadgePreview();
+    }
+
+    function setBadgeOption(key, val) {
+      if (key === 'orientation') {
+        state.badgeOrientation = val;
+        document.getElementById('badge-ori-portrait')?.classList.toggle('active', val === 'portrait');
+        document.getElementById('badge-ori-landscape')?.classList.toggle('active', val === 'landscape');
+      } else if (key === 'hidePhone') {
+        state.badgeHidePhone = Boolean(val);
+      }
+      renderStaffBadgePreview();
+    }
+
+    function handleBadgePhotoPick(e) {
+      const file = e.target.files?.[0];
+      const u = state.users.find(x => x.id === state.badgeUserId);
+      if (!file || !u) return;
+
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = async () => {
+          // Square center-crop so faces look sharp inside circular/rounded badge frame
+          const size = 280;
+          const side = Math.min(img.width, img.height);
+          const sx = (img.width - side) / 2;
+          const sy = (img.height - side) / 2;
+          const c = document.createElement('canvas');
+          c.width = size; c.height = size;
+          c.getContext('2d').drawImage(img, sx, sy, side, side, 0, 0, size, size);
+          const dataUrl = c.toDataURL('image/jpeg', 0.80);
+
+          state.badgeTempPhotos[u.id] = dataUrl;
+          u.photo_png = dataUrl;
+          renderStaffBadgePreview();
+
+          try {
+            await cloudApi({ table: 'camp_users', action: 'upsert', record: { id: u.id, photo_png: dataUrl } }, 10000);
+            showToast('Staff photo saved to cloud & badge updated!', 'success');
+          } catch {
+            showToast('Photo loaded for printing (run optional SQL photo_png column to save permanently).', 'info');
+          }
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+      e.target.value = '';
+    }
+
+    async function clearBadgePhoto() {
+      const u = state.users.find(x => x.id === state.badgeUserId);
+      if (!u) return;
+      delete state.badgeTempPhotos[u.id];
+      u.photo_png = '';
+      renderStaffBadgePreview();
+      try {
+        await cloudApi({ table: 'camp_users', action: 'upsert', record: { id: u.id, photo_png: '' } }, 10000);
+      } catch {}
+      showToast('Badge photo cleared — switched to initials avatar.', 'info');
+    }
+
+    async function buildStaffBadgeHTML(u, orientation = 'portrait', hidePhone = true, showLanyardSlot = true) {
+      const s = state.settings;
+      const theme = getStaffBadgeRoleTheme(u.role);
+      const isPortrait = orientation !== 'landscape';
+      const photo = getActiveBadgePhoto(u);
+      const initials = getBadgeInitials(u.full_name);
+      const yr = (s.camp_date || String(new Date().getFullYear())).slice(0, 4);
+      const dateStr = formatDisplayDate(s.camp_date);
+
+      // Offline-readable ASCII QR (zero passwords, scannable by any phone camera without internet)
+      const qrPayload = [
+        'JIBANSATHI DUTY ID',
+        `ID: ${u.login_id}`,
+        `Name: ${String(u.full_name || '').slice(0, 38)}`,
+        `Role: ${theme.short}`,
+        u.nmc_reg ? `Reg: ${u.nmc_reg}` : '',
+        `Status: ${String(u.status || 'approved').toUpperCase()}`,
+        `Date: ${dateStr}`
+      ].filter(Boolean).join('\n');
+
+      const qrSize = isPortrait ? 86 : 96;
+      const qrUrl = await generateQRDataURL(qrPayload, 144);
+      const sealHTML = s.camp_stamp
+        ? `<img src="${s.camp_stamp}" alt="Stamp" style="width:${isPortrait ? 58 : 48}px;height:${isPortrait ? 58 : 48}px;object-fit:contain;" />`
+        : getOfficialCampSealSVG(isPortrait ? 58 : 48);
+
+      const safePill = (txt, bg, fg, border = 'none', extra = '') =>
+        `<span style="display:inline-block;background:${bg};color:${fg};border:${border};border-radius:999px;padding:4px 12px 6px;line-height:1;font-weight:800;letter-spacing:0.05em;vertical-align:middle;${extra}">${txt}</span>`;
+
+      if (isPortrait) {
+        // Exact CR80 Portrait Ratio (53.98mm × 85.6mm -> 324px × 514px @ 6px/mm)
+        return `
+          <div style="box-sizing:border-box;width:324px;height:514px;background:#ffffff;border-radius:16px;border:2px solid ${theme.border};overflow:hidden;position:relative;display:flex;flex-direction:column;justify-content:space-between;font-family:'Plus Jakarta Sans',Arial,sans-serif;color:#1c1917;">
+            <!-- Header + Lanyard Punch Slot -->
+            <div style="background:${theme.headerBg};color:#ffffff;padding:${showLanyardSlot ? '14px' : '12px'} 14px 36px;text-align:center;position:relative;">
+              ${showLanyardSlot ? `<div style="width:58px;height:11px;border-radius:999px;background:rgba(255,255,255,0.88);border:1.5px solid rgba(0,0,0,0.22);margin:0 auto 10px;"></div>` : ''}
+              <div style="display:flex;align-items:center;justify-content:center;gap:7px;margin-bottom:5px;">
+                ${getPrintLogoHTML(1, 28)}
+                <span style="font-size:11px;font-weight:800;opacity:0.9;">×</span>
+                ${getPrintLogoHTML(2, 28)}
+              </div>
+              <div style="font-size:14px;font-weight:800;line-height:1.15;letter-spacing:-0.01em;">${esc(s.camp_title || 'JibanSathi Care Drive')}</div>
+              <div style="font-size:9px;font-weight:700;opacity:0.92;margin-top:2px;letter-spacing:0.06em;text-transform:uppercase;">${esc(s.org_names || 'EaseLifeConnect × Indian Workers')}</div>
+              <div style="margin-top:7px;">
+                ${safePill(`OFFICIAL DUTY PASS · ${yr}`, 'rgba(255,255,255,0.20)', '#ffffff', '1px solid rgba(255,255,255,0.45)', 'font-size:8.5px;padding:3px 10px 5px;')}
+              </div>
+            </div>
+
+            <!-- Overlapping Avatar + Identity -->
+            <div style="flex:1;display:flex;flex-direction:column;align-items:center;padding:0 16px;text-align:center;margin-top:-32px;position:relative;z-index:2;">
+              <div style="width:94px;height:94px;border-radius:50%;border:4px solid #ffffff;box-shadow:0 6px 16px rgba(0,0,0,0.16);overflow:hidden;background:${theme.tint};display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                ${photo
+                  ? `<img src="${photo}" alt="Staff" style="width:100%;height:100%;object-fit:cover;" />`
+                  : `<span style="font-size:32px;font-weight:800;color:${theme.accent};letter-spacing:-0.02em;">${esc(initials)}</span>`}
+              </div>
+
+              <div style="margin-top:10px;font-size:17.5px;font-weight:800;color:#1c1917;line-height:1.2;max-height:44px;overflow:hidden;">${esc(u.full_name)}</div>
+
+              <div style="margin-top:7px;">
+                ${safePill(esc(theme.title), theme.accent, '#ffffff', 'none', 'font-size:10.5px;padding:5px 14px 7px;')}
+              </div>
+
+              ${u.qualification ? `<div style="margin-top:7px;font-size:10.5px;font-weight:700;color:#44403c;line-height:1.3;">${esc(u.qualification)}</div>` : ''}
+              ${u.nmc_reg ? `<div style="margin-top:4px;font-size:10px;font-weight:800;color:${theme.accent};font-family:'JetBrains Mono',monospace;">Reg: ${esc(u.nmc_reg)}</div>` : ''}
+
+              <div style="width:100%;margin-top:10px;padding:7px 10px;background:${theme.tint};border:1px solid rgba(0,0,0,0.08);border-radius:10px;font-size:10px;line-height:1.45;">
+                <div style="display:flex;justify-content:space-between;gap:6px;">
+                  <span style="color:#57534e;font-weight:700;">DUTY ID</span>
+                  <strong style="font-family:'JetBrains Mono',monospace;color:#1c1917;">${esc(u.login_id)}</strong>
+                </div>
+                <div style="display:flex;justify-content:space-between;gap:6px;margin-top:2px;">
+                  <span style="color:#57534e;font-weight:700;">DESK</span>
+                  <strong style="color:${theme.accent};font-size:9.3px;">${esc(theme.desk)}</strong>
+                </div>
+                ${(!hidePhone && u.phone) ? `
+                  <div style="display:flex;justify-content:space-between;gap:6px;margin-top:2px;">
+                    <span style="color:#57534e;font-weight:700;">MOBILE</span>
+                    <strong style="font-family:'JetBrains Mono',monospace;">+91 ${esc(u.phone)}</strong>
+                  </div>` : ''}
+              </div>
+
+              <!-- QR + Stamp Verification Row -->
+              <div style="width:100%;display:flex;align-items:center;justify-content:space-around;margin-top:auto;padding:10px 0 8px;">
+                <div style="text-align:center;">
+                  ${qrUrl ? `<img src="${qrUrl}" alt="QR" style="width:${qrSize}px;height:${qrSize}px;border:1.5px solid ${theme.border};border-radius:8px;padding:2px;background:#fff;margin:0 auto;" />` : ''}
+                  <div style="font-size:7.6px;font-weight:800;color:${theme.accent};margin-top:2px;letter-spacing:0.04em;">SCAN TO VERIFY</div>
+                </div>
+                <div style="text-align:center;">
+                  ${sealHTML}
+                  <div style="font-size:7.6px;font-weight:800;color:#15803d;margin-top:2px;">${esc(String(u.status || 'approved').toUpperCase())}</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Footer Strip -->
+            <div style="background:${theme.accent};color:#ffffff;padding:6px 12px;display:flex;align-items:center;justify-content:space-between;font-size:8.6px;font-weight:700;">
+              <span>Valid: ${esc(dateStr)}</span>
+              <span>Help: ${esc(s.coordinator_phone || '108')}</span>
+            </div>
+          </div>`;
+      }
+
+      // Exact CR80 Landscape Ratio (85.6mm × 53.98mm -> 514px × 324px @ 6px/mm)
+      return `
+        <div style="box-sizing:border-box;width:514px;height:324px;background:#ffffff;border-radius:16px;border:2px solid ${theme.border};overflow:hidden;position:relative;display:flex;flex-direction:column;justify-content:space-between;font-family:'Plus Jakarta Sans',Arial,sans-serif;color:#1c1917;">
+          <div style="background:${theme.headerBg};color:#ffffff;padding:11px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;">
+            <div style="display:flex;align-items:center;gap:8px;">
+              ${getPrintLogoHTML(1, 34)}
+              ${getPrintLogoHTML(2, 34)}
+              <div>
+                <div style="font-size:14.5px;font-weight:800;line-height:1.15;">${esc(s.camp_title || 'JibanSathi Care Drive')}</div>
+                <div style="font-size:9px;font-weight:700;opacity:0.94;letter-spacing:0.04em;">${esc(s.org_names || 'EaseLifeConnect × Indian Workers')} · CAMP DUTY ID</div>
+              </div>
+            </div>
+            ${safePill(esc(u.login_id), 'rgba(255,255,255,0.22)', '#ffffff', '1px solid rgba(255,255,255,0.48)', "font-family:'JetBrains Mono',monospace;font-size:10.5px;padding:4px 10px 6px;")}
+          </div>
+
+          <div style="flex:1;padding:14px 16px;display:grid;grid-template-columns:104px 1fr 112px;gap:14px;align-items:center;">
+            <div style="width:100px;height:112px;border-radius:12px;border:2.5px solid ${theme.border};background:${theme.tint};overflow:hidden;display:flex;align-items:center;justify-content:center;">
+              ${photo
+                ? `<img src="${photo}" alt="Staff" style="width:100%;height:100%;object-fit:cover;" />`
+                : `<span style="font-size:34px;font-weight:800;color:${theme.accent};">${esc(initials)}</span>`}
+            </div>
+
+            <div style="min-width:0;">
+              <div style="font-size:18px;font-weight:800;color:#1c1917;line-height:1.18;">${esc(u.full_name)}</div>
+              <div style="margin-top:6px;">
+                ${safePill(esc(theme.title), theme.accent, '#ffffff', 'none', 'font-size:10px;padding:4px 11px 6px;')}
+              </div>
+              <div style="margin-top:7px;font-size:10.5px;font-weight:700;color:#44403c;line-height:1.38;">
+                ${esc(u.qualification || theme.desk)}
+              </div>
+              ${u.nmc_reg ? `<div style="margin-top:3px;font-size:10px;font-weight:800;color:${theme.accent};font-family:'JetBrains Mono',monospace;">Reg: ${esc(u.nmc_reg)}</div>` : ''}
+              <div style="margin-top:5px;font-size:9.8px;color:#57534e;">
+                <strong>Desk:</strong> ${esc(theme.desk)}
+                ${(!hidePhone && u.phone) ? `<br/><strong>Mobile:</strong> +91 ${esc(u.phone)}` : ''}
+              </div>
+            </div>
+
+            <div style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px;">
+              ${qrUrl ? `<img src="${qrUrl}" alt="QR" style="width:${qrSize}px;height:${qrSize}px;border:1.5px solid ${theme.border};border-radius:8px;padding:2px;background:#fff;" />` : ''}
+              <div style="font-size:7.8px;font-weight:800;color:${theme.accent};letter-spacing:0.04em;">SCAN TO VERIFY</div>
+              <div style="font-size:7.5px;font-weight:800;color:#15803d;">${esc(String(u.status || 'approved').toUpperCase())}</div>
+            </div>
+          </div>
+
+          <div style="background:${theme.tint};border-top:1.5px solid ${theme.border};padding:6px 16px;display:flex;align-items:center;justify-content:space-between;font-size:9px;font-weight:700;color:${theme.accent};">
+            <span>Venue: ${esc(String(s.venue || 'Camp Venue').slice(0, 38))}</span>
+            <span>Valid: ${esc(dateStr)} · Help: ${esc(s.coordinator_phone || '108')}</span>
+          </div>
+        </div>`;
+    }
+
+    async function renderStaffBadgePreview() {
+      const host = document.getElementById('staff-badge-preview-host');
+      const u = state.users.find(x => x.id === state.badgeUserId);
+      if (!host || !u) return;
+      host.innerHTML = await buildStaffBadgeHTML(u, state.badgeOrientation, state.badgeHidePhone, true);
+    }
+
+    async function renderNodeToCanvas3x(htmlMarkup) {
+      const sandbox = document.getElementById('print-sandbox');
+      sandbox.innerHTML = htmlMarkup;
+      if (document.fonts && document.fonts.ready) await document.fonts.ready;
+      await new Promise(r => setTimeout(r, 90));
+      const target = sandbox.firstElementChild;
+      const canvas = await html2canvas(target, {
+        scale: 3,
+        useCORS: true,
+        backgroundColor: '#ffffff',
+        logging: false
+      });
+      sandbox.innerHTML = '';
+      return canvas;
+    }
+
+    async function exportSingleBadgePNG() {
+      const u = state.users.find(x => x.id === state.badgeUserId);
+      if (!u) return;
+      showOrbital('Rendering Duty Badge PNG...', `${u.full_name} · 3× High-DPI`);
+      try {
+        const html = await buildStaffBadgeHTML(u, state.badgeOrientation, state.badgeHidePhone, true);
+        const canvas = await renderNodeToCanvas3x(html);
+        const a = document.createElement('a');
+        a.href = canvas.toDataURL('image/png');
+        a.download = `DutyBadge_${u.login_id}_${state.badgeOrientation}.png`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        finishOrbitalSuccess('Badge PNG Saved!', `${u.login_id} ready for WhatsApp / Print`);
+      } catch (err) {
+        console.error(err);
+        hideOrbital();
+        showToast('Could not export badge PNG.', 'error');
+      }
+    }
+
+    async function exportSingleBadgePDF() {
+      const u = state.users.find(x => x.id === state.badgeUserId);
+      if (!u) return;
+      const isPortrait = state.badgeOrientation !== 'landscape';
+      showOrbital('Exporting CR80 Badge PDF...', `${u.login_id} · True 54×85.6mm`);
+      try {
+        const html = await buildStaffBadgeHTML(u, state.badgeOrientation, state.badgeHidePhone, true);
+        const canvas = await renderNodeToCanvas3x(html);
+        const { jsPDF } = window.jspdf;
+        const wMm = isPortrait ? 53.98 : 85.6;
+        const hMm = isPortrait ? 85.6 : 53.98;
+        const pdf = new jsPDF({
+          orientation: isPortrait ? 'portrait' : 'landscape',
+          unit: 'mm',
+          format: [wMm, hMm]
+        });
+        pdf.addImage(canvas.toDataURL('image/png'), 'PNG', 0, 0, wMm, hMm, undefined, 'FAST');
+        pdf.save(`DutyBadge_CR80_${u.login_id}.pdf`);
+        finishOrbitalSuccess('CR80 PDF Ready!', 'Exact PVC / lanyard print size');
+      } catch (err) {
+        console.error(err);
+        hideOrbital();
+        showToast('Could not export CR80 PDF.', 'error');
+      }
+    }
+
+    async function exportAllBadgesA4PDF() {
+      const roleFilter = document.getElementById('badge-bulk-role')?.value || 'all';
+      const onlyApproved = Boolean(document.getElementById('badge-only-approved')?.checked);
+      const isPortrait = state.badgeOrientation !== 'landscape';
+
+      const list = (state.users || []).filter(u => {
+        if (onlyApproved && String(u.status || '').toLowerCase() !== 'approved') return false;
+        if (roleFilter !== 'all' && String(u.role || '').toLowerCase() !== roleFilter) return false;
+        return true;
+      });
+
+      if (!list.length) {
+        showToast('No matching staff/doctor accounts found for bulk print.', 'warn');
+        return;
+      }
+
+      showOrbital(`Generating ${list.length} Duty Badges...`, 'A4 1:1 CR80 Cut-Sheet PDF (Print at 100%)');
+      try {
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+
+        const cardW = isPortrait ? 53.98 : 85.6;
+        const cardH = isPortrait ? 85.6 : 53.98;
+        const cols = isPortrait ? 3 : 2;
+        const rows = isPortrait ? 3 : 4;
+        const gapX = isPortrait ? 10 : 12;
+        const gapY = isPortrait ? 7 : 10;
+        const perPage = cols * rows;
+
+        const gridW = cols * cardW + (cols - 1) * gapX;
+        const startX = (210 - gridW) / 2;
+        const startY = isPortrait ? 15 : 22;
+
+        const drawSheetHeader = (pageNo, totalPages) => {
+          pdf.setFont('helvetica', 'bold');
+          pdf.setFontSize(9.5);
+          pdf.setTextColor(154, 52, 18);
+          pdf.text(`${state.settings.camp_title || 'JibanSathi Care Drive'} — Camp Duty ID Badges (${roleFilter.toUpperCase()})`, startX, 8);
+          pdf.setFont('helvetica', 'normal');
+          pdf.setFontSize(8);
+          pdf.setTextColor(100, 116, 139);
+          pdf.text(`Print at 100% (Actual Size) for exact CR80 holders · Page ${pageNo}/${totalPages}`, startX, 12);
+        };
+
+        const totalPages = Math.ceil(list.length / perPage);
+        drawSheetHeader(1, totalPages);
+
+        for (let i = 0; i < list.length; i++) {
+          if (i > 0 && i % perPage === 0) {
+            pdf.addPage();
+            drawSheetHeader(Math.floor(i / perPage) + 1, totalPages);
+          }
+          const idxOnPage = i % perPage;
+          const col = idxOnPage % cols;
+          const row = Math.floor(idxOnPage / cols);
+          const x = startX + col * (cardW + gapX);
+          const y = startY + row * (cardH + gapY);
+
+          const html = await buildStaffBadgeHTML(list[i], state.badgeOrientation, state.badgeHidePhone, true);
+          const canvas = await renderNodeToCanvas3x(html);
+          pdf.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG', x, y, cardW, cardH, undefined, 'FAST');
+
+          // Scissor cut guide border around each CR80 card
+          pdf.setDrawColor(148, 163, 184);
+          pdf.setLineWidth(0.25);
+          if (pdf.setLineDashPattern) pdf.setLineDashPattern([1.5, 1.5], 0);
+          pdf.rect(x - 1, y - 1, cardW + 2, cardH + 2);
+          if (pdf.setLineDashPattern) pdf.setLineDashPattern([], 0);
+        }
+
+        pdf.save(`JibanSathi_DutyBadges_A4_${list.length}_${state.badgeOrientation}.pdf`);
+        finishOrbitalSuccess('Bulk A4 PDF Ready!', `${list.length} badges across ${totalPages} page(s)`);
+      } catch (err) {
+        console.error(err);
+        hideOrbital();
+        showToast('Bulk A4 badge export failed.', 'error');
+      }
+    }
+
+    /* Bonus Companion: Printable A4 Landscape Counter Table Placards (EN + BN + QR) */
+    async function printCampCounterPlacardsPDF() {
+      const s = state.settings;
+      const publicUrl = `${window.location.origin}${window.location.pathname}`;
+      const qrUrl = await generateQRDataURL(publicUrl, 168);
+
+      const counters = [
+        { code: 'DESK 01', en: 'REGISTRATION & QR SLIP', bn: 'রোগী নাম নথিভুক্তিকরণ ও স্লিপ কাউন্টার', sub: 'New & Returning Patients · Permanent Patient ID', color: '#ea580c', tint: '#fff7ed' },
+        { code: 'COUNTER 1', en: 'VITALS & AI SCREENING', bn: 'ব্লাড প্রেসার, সুগার ও প্রাথমিক পরীক্ষা', sub: 'BP · Blood Sugar · SpO2 · Weight · Pulse · Temp', color: '#0284c7', tint: '#f0f9ff' },
+        { code: 'COUNTER 2', en: 'BLOOD GROUP LAB', bn: 'রক্তের গ্রুপ পরীক্ষা ল্যাব কাউন্টার', sub: 'Lab-Verified ABO/Rh Testing · Free Blood ID Card', color: '#dc2626', tint: '#fef2f2' },
+        { code: 'COUNTER 3', en: 'DOCTOR CONSULTATION', bn: 'চিকিৎসকের পরামর্শ ও প্রেসক্রিপশন ডেস্ক', sub: 'On-Spot & Tele-Rx Medical Officers · NMC-Aligned Rx', color: '#15803d', tint: '#f0fdf4' },
+        { code: 'HELP DESK', en: 'LIVE REPORT & BANGLA AUDIO', bn: 'কিউআর স্ক্যান করে বাংলায় রিপোর্ট শুনুন', sub: 'Scan QR with phone camera · Download PDF & Pocket ID', color: '#b45309', tint: '#fffbeb' }
+      ];
+
+      showOrbital('Generating Counter Signs PDF...', '5 A4 Landscape Placards (EN + বাংলা)');
+      try {
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+        const bnFont = "'Noto Serif Bengali', serif";
+
+        for (let i = 0; i < counters.length; i++) {
+          const c = counters[i];
+          const html = `
+            <div style="box-sizing:border-box;width:1123px;height:794px;background:#ffffff;padding:28px;display:flex;font-family:'Plus Jakarta Sans',Arial,sans-serif;color:#1c1917;">
+              <div style="flex:1;border:8px solid ${c.color};border-radius:26px;background:${c.tint};padding:34px 44px;display:flex;flex-direction:column;justify-content:space-between;text-align:center;">
+                <div style="display:flex;align-items:center;justify-content:space-between;">
+                  <div style="display:flex;align-items:center;gap:12px;">
+                    ${getPrintLogoHTML(1, 56)}
+                    ${getPrintLogoHTML(2, 56)}
+                    <div style="text-align:left;">
+                      <div style="font-size:20px;font-weight:800;color:#1c1917;">${esc(s.camp_title || 'JibanSathi Care Drive')}</div>
+                      <div style="font-size:13px;font-weight:700;color:${c.color};">${esc(s.org_names || 'EaseLifeConnect × Indian Workers')}</div>
+                    </div>
+                  </div>
+                  <span style="display:inline-block;background:${c.color};color:#fff;border-radius:999px;padding:10px 26px 14px;font-size:24px;font-weight:800;line-height:1;letter-spacing:0.06em;">${esc(c.code)}</span>
+                </div>
+
+                <div style="padding:18px 0;">
+                  <div style="font-size:52px;font-weight:800;color:${c.color};line-height:1.12;letter-spacing:-0.02em;">${esc(c.en)}</div>
+                  <div style="font-family:${bnFont};font-size:38px;font-weight:800;color:#1c1917;margin-top:16px;line-height:1.3;">${esc(c.bn)}</div>
+                  <div style="font-size:20px;font-weight:700;color:#44403c;margin-top:18px;">${esc(c.sub)}</div>
+                </div>
+
+                <div style="display:flex;align-items:center;justify-content:space-between;padding-top:18px;border-top:2px dashed ${c.color};">
+                  <div style="text-align:left;font-size:15px;font-weight:700;color:#44403c;">
+                    <div>${esc(s.venue || 'Camp Venue')} · ${esc(formatDisplayDate(s.camp_date))}</div>
+                    <div style="color:${c.color};margin-top:4px;">Emergency: 108 / 112 · Helpline: ${esc(s.coordinator_phone || '—')}</div>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:14px;">
+                    <div style="text-align:right;font-family:${bnFont};font-size:16px;font-weight:700;color:#1c1917;">
+                      রিপোর্ট ও বাংলা অডিওর জন্য<br/><span style="color:${c.color};">QR কোড স্ক্যান করুন →</span>
+                    </div>
+                    ${qrUrl ? `<img src="${qrUrl}" alt="Portal QR" style="width:108px;height:108px;border:2px solid ${c.color};border-radius:10px;padding:4px;background:#fff;" />` : ''}
+                  </div>
+                </div>
+              </div>
+            </div>`;
+
+          const canvas = await renderNodeToCanvas3x(html);
+          if (i > 0) pdf.addPage('a4', 'landscape');
+          pdf.addImage(canvas.toDataURL('image/jpeg', 0.94), 'JPEG', 0, 0, 297, 210, undefined, 'FAST');
+        }
+
+        pdf.save(`JibanSathi_Counter_Placards_${new Date().toISOString().slice(0, 10)}.pdf`);
+        finishOrbitalSuccess('Counter Placards Ready!', '5 A4 Landscape signs exported');
+      } catch (err) {
+        console.error(err);
+        hideOrbital();
+        showToast('Could not generate counter placards.', 'error');
+      }
     }
 
     /* =========================================================================
