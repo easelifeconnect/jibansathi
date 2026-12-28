@@ -1984,6 +1984,17 @@
             </div>
             <div id="fp-gallery-grid" class="fp-gallery-grid"></div>
           </div>
+          <!-- 3.8 Current Camp Voluntary Supporters (Auto-Hidden When Empty) -->
+          <div id="fp-active-partners-card" class="glass-card hidden" style="margin-bottom:18px;">
+            <div class="card-header" style="margin-bottom:12px;padding-bottom:10px;">
+              <h3 class="card-title">
+                <span class="title-icon"><i data-lucide="handshake" style="width:18px;height:18px;"></i></span>
+                This Camp's Voluntary Supporters
+              </h3>
+              <span class="badge badge-green">Voluntary · Non-Commercial</span>
+            </div>
+            <div id="fp-active-partners-strip" style="display:flex;flex-wrap:wrap;gap:12px;align-items:stretch;"></div>
+          </div>
 
           <!-- 4. Doctor Onboarding & Blood Network Banner -->
           <div class="fp-cta-banner">
@@ -1995,15 +2006,18 @@
                 Are you a Doctor or need Urgent Blood Support?
               </h3>
               <p style="margin:0;font-size:13px;opacity:0.94;">
-                Doctors can register online for Admin approval to join our Tele-Rx panel, or check our privacy-protected Village Blood Donor Board anytime.
+                Independent Doctors can join personally without any company. Companies, hospitals, nursing homes &amp; labs can join our voluntary pool — no fixed demands, camp-by-camp participation.
               </p>
             </div>
             <div class="btn-row">
               <button type="button" class="fp-cta-btn-white" onclick="openDoctorRegDirectly()">
-                <i data-lucide="stethoscope" style="width:16px;height:16px;"></i> Join as Camp Doctor
+                <i data-lucide="stethoscope" style="width:16px;height:16px;"></i> Join as Doctor
+              </button>
+              <button type="button" class="fp-cta-btn-ghost" onclick="openPartnerJoinModal()">
+                <i data-lucide="handshake" style="width:16px;height:16px;"></i> Voluntary Partner
               </button>
               <button type="button" class="fp-cta-btn-ghost" onclick="switchView('donors')">
-                <i data-lucide="droplets" style="width:16px;height:16px;"></i> Blood Donor Board
+                <i data-lucide="droplets" style="width:16px;height:16px;"></i> Blood Donors
               </button>
             </div>
           </div>
@@ -2980,6 +2994,10 @@
             <i data-lucide="headset" style="width:15px;height:15px;"></i> Callbacks
             <span id="badge-cb-count" class="badge badge-yellow">0</span>
           </button>
+          <button type="button" class="subtab-btn" data-admin-tab="partners" onclick="switchAdminTab('partners')">
+            <i data-lucide="handshake" style="width:15px;height:15px;"></i> Partners Pool
+            <span id="badge-pending-partner-count" class="badge badge-yellow">0</span>
+          </button>
           <button type="button" class="subtab-btn" data-admin-tab="certs" onclick="switchAdminTab('certs')">
             <i data-lucide="award" style="width:15px;height:15px;"></i> Certificates
           </button>
@@ -3428,6 +3446,148 @@
             <div id="admin-callbacks-list" class="queue-list"></div>
           </div>
         </div>
+        <!-- ================= ADMIN TAB: VOLUNTARY CAMP-BASED PARTNER POOL ================= -->
+        <div id="admin-tab-partners" class="admin-pane hidden">
+          <!-- Current Camp Selector Summary -->
+          <div class="glass-card" style="border-left:5px solid #ea580c;">
+            <div class="card-header" style="margin-bottom:10px;padding-bottom:10px;">
+              <div>
+                <h2 class="card-title">
+                  <span class="title-icon"><i data-lucide="handshake" style="width:20px;height:20px;"></i></span>
+                  Camp-Based Voluntary Partner Pool
+                </h2>
+                <div id="ap-current-camp-meta" style="font-size:12.5px;color:var(--text-muted);font-weight:700;margin-top:4px;">Current Camp: —</div>
+              </div>
+              <div class="btn-row">
+                <span id="ap-selected-count-badge" class="badge badge-green">0 Selected for This Camp</span>
+                <button type="button" class="btn btn-xs btn-outline" onclick="printVoluntaryInvitePDF()">
+                  <i data-lucide="mail-open" style="width:13px;height:13px;"></i> Open Invite Letter PDF
+                </button>
+                <button type="button" class="btn btn-xs btn-primary" onclick="printPartnerSummaryPDF()">
+                  <i data-lucide="file-bar-chart" style="width:13px;height:13px;"></i> Collaboration Summary PDF
+                </button>
+              </div>
+            </div>
+            <div style="font-size:12.5px;color:var(--text-secondary);">
+              No fixed fees or compulsory targets. Keep all willing organizations in this master pool and simply toggle <strong>In This Camp</strong> for whichever camp they voluntarily support. Independent doctors manage themselves via <strong>Doctors Approval &amp; Staff IDs</strong> without needing any company.
+            </div>
+          </div>
+
+          <!-- Pending Voluntary Partner Requests -->
+          <div class="glass-card">
+            <div class="card-header">
+              <h3 class="card-title">
+                <span class="title-icon" style="color:var(--amber-600);"><i data-lucide="inbox" style="width:18px;height:18px;"></i></span>
+                Pending Partner Requests
+              </h3>
+              <span id="ap-pending-inner" class="badge badge-yellow">0 Pending</span>
+            </div>
+            <div id="admin-pending-partners-list" class="queue-list"></div>
+          </div>
+
+          <!-- Add / Edit Partner in Master Pool -->
+          <div class="glass-card">
+            <div class="card-header">
+              <h3 class="card-title">
+                <span class="title-icon"><i data-lucide="plus-circle" style="width:18px;height:18px;"></i></span>
+                Master Partner Pool (Reusable Across All Camps)
+              </h3>
+              <span id="ap-pool-total" class="badge badge-teal">0 Total</span>
+            </div>
+
+            <form id="admin-partner-form" class="form-grid cols-4" onsubmit="handleSaveAdminPartner(event)" style="padding:14px;border-radius:14px;background:var(--surface-subtle);border:1px solid var(--glass-border);margin-bottom:16px;">
+              <input type="hidden" id="ap-edit-id" value="" />
+              <input type="hidden" id="ap-logo-data" value="" />
+
+              <div class="form-group">
+                <label class="form-label" for="ap-type">Category *</label>
+                <select id="ap-type" class="form-control" required>
+                  <option value="company">Company / Local Business</option>
+                  <option value="hospital">Hospital</option>
+                  <option value="nursing_home">Nursing Home</option>
+                  <option value="lab">Diagnostic Lab</option>
+                  <option value="pharmacy">Pharmacy / Equipment</option>
+                  <option value="community">Community Club / Individual</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="ap-name">Organization / Name *</label>
+                <input id="ap-name" class="form-control" type="text" required placeholder="e.g., Sunrise Diagnostics" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="ap-contact">Contact Person</label>
+                <input id="ap-contact" class="form-control" type="text" placeholder="Coordinator name" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="ap-phone">Phone / WhatsApp</label>
+                <input id="ap-phone" class="form-control" type="tel" maxlength="10" placeholder="10-digit mobile" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="ap-address">Location / Area</label>
+                <input id="ap-address" class="form-control" type="text" placeholder="Village / Town / Landmark" />
+              </div>
+              <div class="form-group" style="grid-column:span 2;">
+                <label class="form-label" for="ap-support">Voluntary Support Note (Optional · Zero Demand)</label>
+                <input id="ap-support" class="form-control" type="text" placeholder="e.g., Blood grouping kits / Free ambulance standby / Medical team" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="ap-status">Pool Status</label>
+                <select id="ap-status" class="form-control">
+                  <option value="approved">Approved (In Pool)</option>
+                  <option value="pending">Pending Review</option>
+                  <option value="archived">Archived / Paused</option>
+                </select>
+              </div>
+              <div class="form-group" style="grid-column:span 2;">
+                <label class="form-label" for="ap-logo-file">Partner Logo PNG/JPG (Optional)</label>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <input id="ap-logo-file" class="form-control" type="file" accept="image/*" onchange="handlePartnerLogoFile(event, 'ap-logo-data', 'ap-logo-preview')" style="padding:6px;" />
+                  <img id="ap-logo-preview" src="" alt="" class="hidden" style="height:38px;max-width:90px;object-fit:contain;background:#fff;border:1px solid var(--glass-border);border-radius:7px;padding:2px;" />
+                  <button type="button" class="btn btn-xs btn-outline" onclick="clearPartnerLogo('ap-logo-data', 'ap-logo-preview', 'ap-logo-file')">Clear</button>
+                </div>
+              </div>
+              <div class="form-group" style="grid-column:span 2;justify-content:flex-end;">
+                <label style="display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:700;cursor:pointer;margin-bottom:8px;">
+                  <input id="ap-show-print" type="checkbox" />
+                  Include name/logo on Rx &amp; Report footers (only if partner agreed)
+                </label>
+                <div class="btn-row">
+                  <button type="submit" class="btn btn-primary btn-sm">
+                    <i data-lucide="save" style="width:14px;height:14px;"></i> <span id="ap-submit-lbl">Save to Master Pool</span>
+                  </button>
+                  <button type="button" class="btn btn-outline btn-sm" onclick="resetAdminPartnerForm()">Reset</button>
+                </div>
+              </div>
+            </form>
+
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Partner &amp; Category</th>
+                    <th>Voluntary Support</th>
+                    <th>Current Camp</th>
+                    <th>Print Credit</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-partners-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Independent Personal Doctors Appreciation List (No Company Needed) -->
+          <div class="glass-card">
+            <div class="card-header">
+              <h3 class="card-title">
+                <span class="title-icon" style="color:var(--emerald-600);"><i data-lucide="stethoscope" style="width:18px;height:18px;"></i></span>
+                Independent Camp Doctors (Personal · No Company Required)
+              </h3>
+              <button type="button" class="btn btn-xs btn-outline" onclick="switchAdminTab('users')">Manage Doctors →</button>
+            </div>
+            <div id="admin-personal-docs-list" class="queue-list"></div>
+          </div>
+        </div>
 
         <!-- ================= ADMIN TAB: APPRECIATION CERTIFICATES ================= -->
         <div id="admin-tab-certs" class="admin-pane hidden">
@@ -3725,6 +3885,97 @@
       </div>
     </div>
   </div>
+  <!-- MODAL 5: VOLUNTARY PARTNER / PERSONAL DOCTOR JOIN -->
+  <div id="modal-partner-join" class="modal-backdrop" onclick="if(event.target===this) closeModal('modal-partner-join')">
+    <div class="modal-box" style="max-width:560px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--glass-border);">
+        <div style="display:flex;align-items:center;gap:11px;">
+          <div style="width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#f97316,#ea580c);color:#fff;display:flex;align-items:center;justify-content:center;">
+            <i data-lucide="handshake" style="width:20px;height:20px;"></i>
+          </div>
+          <div>
+            <h3 style="margin:0;font-size:17px;font-weight:800;">Join Voluntary Partner Pool</h3>
+            <div style="font-size:12px;color:var(--text-muted);font-weight:600;">Zero Demand · Zero Compulsion · Camp-by-Camp Choice</div>
+          </div>
+        </div>
+        <button type="button" class="icon-btn" onclick="closeModal('modal-partner-join')"><i data-lucide="x" style="width:18px;height:18px;"></i></button>
+      </div>
+
+      <div style="padding:11px 13px;border-radius:12px;background:rgba(22,163,74,0.09);border:1px solid rgba(22,163,74,0.28);font-size:12.5px;color:var(--text-secondary);margin-bottom:13px;line-height:1.5;">
+        <strong style="color:#15803d;">Open &amp; Voluntary:</strong> There are no fixed fees, targets, or forced patient referrals from either side. Join our pool once and support only the camps you wish to join.
+      </div>
+
+      <div style="padding:10px 13px;border-radius:12px;background:var(--surface-subtle);border:1px dashed rgba(234,88,12,0.34);margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+        <div style="font-size:12.5px;font-weight:700;">Are you a Doctor joining personally without any company?</div>
+        <button type="button" class="btn btn-xs btn-emerald" onclick="closeModal('modal-partner-join'); openDoctorRegDirectly();">
+          <i data-lucide="stethoscope" style="width:13px;height:13px;"></i> Register Directly →
+        </button>
+      </div>
+
+      <form id="public-partner-form" class="form-grid cols-2" onsubmit="handlePublicPartnerInquiry(event)">
+        <input type="hidden" id="pub-ptnr-logo-data" value="" />
+        <div class="form-group">
+          <label class="form-label" for="pub-ptnr-type">Organization Type *</label>
+          <select id="pub-ptnr-type" class="form-control" required>
+            <option value="company">Company / Local Business</option>
+            <option value="hospital">Hospital</option>
+            <option value="nursing_home">Nursing Home</option>
+            <option value="lab">Diagnostic Lab</option>
+            <option value="pharmacy">Pharmacy / Equipment</option>
+            <option value="community">Community Club / Individual</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="pub-ptnr-name">Organization / Name *</label>
+          <input id="pub-ptnr-name" class="form-control" type="text" required placeholder="Hospital / Lab / Company name" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="pub-ptnr-contact">Contact Person *</label>
+          <input id="pub-ptnr-contact" class="form-control" type="text" required placeholder="Your full name" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="pub-ptnr-phone">10-Digit Mobile *</label>
+          <input id="pub-ptnr-phone" class="form-control" type="tel" maxlength="10" pattern="[0-9]{10}" required placeholder="WhatsApp / Call number" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="pub-ptnr-email">Email (Optional)</label>
+          <input id="pub-ptnr-email" class="form-control" type="email" placeholder="contact@example.com" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="pub-ptnr-address">Location / Area</label>
+          <input id="pub-ptnr-address" class="form-control" type="text" placeholder="Town / Village / Block" />
+        </div>
+        <div class="form-group span-full">
+          <label class="form-label" for="pub-ptnr-support">How would you like to help? (Optional &amp; Voluntary)</label>
+          <textarea id="pub-ptnr-support" class="form-control" style="min-height:62px;" placeholder="e.g., Voluntary lab kits, medical team, drinking water, awareness support, or simply stay connected for upcoming camps..."></textarea>
+        </div>
+        <div class="form-group span-full">
+          <label class="form-label" for="pub-ptnr-logo-file">Logo PNG/JPG (Optional)</label>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <input id="pub-ptnr-logo-file" class="form-control" type="file" accept="image/*" onchange="handlePartnerLogoFile(event, 'pub-ptnr-logo-data', 'pub-ptnr-logo-preview')" style="padding:6px;" />
+            <img id="pub-ptnr-logo-preview" src="" alt="" class="hidden" style="height:36px;max-width:84px;object-fit:contain;background:#fff;border:1px solid var(--glass-border);border-radius:7px;padding:2px;" />
+          </div>
+        </div>
+        <div id="pub-ptnr-feedback" class="span-full hidden" style="padding:10px 12px;border-radius:11px;font-size:12.5px;font-weight:700;"></div>
+        <div class="form-group span-full">
+          <button type="submit" class="btn btn-primary" style="width:100%;height:46px;">
+            <i data-lucide="send" style="width:16px;height:16px;"></i> Submit to Voluntary Partner Pool
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 6: PUBLIC PARTNER INFO VIEWER -->
+  <div id="modal-partner-detail" class="modal-backdrop" onclick="if(event.target===this) closeModal('modal-partner-detail')">
+    <div class="modal-box" style="max-width:440px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;">
+        <span id="ptnr-det-type" class="badge badge-teal">PARTNER</span>
+        <button type="button" class="icon-btn" onclick="closeModal('modal-partner-detail')"><i data-lucide="x" style="width:18px;height:18px;"></i></button>
+      </div>
+      <div id="ptnr-det-body" style="text-align:center;"></div>
+    </div>
+  </div>
   <script>
     /* =========================================================================
        1. SUPABASE BOOTSTRAP CONFIG, STORAGE KEYS & CLINICAL SIG DICTIONARY
@@ -3763,6 +4014,7 @@
       logo2: '',
       enable_c3: true,
       enable_c4: true,
+      active_partner_ids: [],
       updated_at: new Date().toISOString()
     };
 
@@ -3925,6 +4177,8 @@
       bloodRequests: [],
       medicines: [],
       syncQueue: [],
+      partners: [],
+      activePartners: [],
       cloudPollTimer: null,
       isCloudConnected: false,
       cloudMedicineCount: null,
@@ -4157,6 +4411,7 @@ const CLOUD_PROXY_ENDPOINT = '/api/db';
       state.sessionToken = '';
       state.patients = [];
       state.users = [];
+      state.partners = [];
       state.callbacks = [];
       state.bloodRequests = [];
       state.medicines = [];
@@ -4299,6 +4554,7 @@ const CLOUD_PROXY_ENDPOINT = '/api/db';
         if (res.settings) state.settings = { ...DEFAULT_SETTINGS, ...res.settings };
         if (typeof res.medicineCount === 'number') state.cloudMedicineCount = res.medicineCount;
         if (res.stats) state.publicStats = res.stats;
+        if (Array.isArray(res.activePartners)) state.activePartners = res.activePartners;
         state.isCloudConnected = true;
         persistLocalState();
         refreshAllUI();
@@ -4382,7 +4638,8 @@ const CLOUD_PROXY_ENDPOINT = '/api/db';
           reqs.push(
             cloudApi({ table: 'camp_users', action: 'select', order: 'created_at.desc' }),
             cloudApi({ table: 'camp_callbacks', action: 'select', order: 'created_at.desc' }),
-            cloudApi({ table: 'camp_blood_requests', action: 'select', order: 'created_at.desc' })
+            cloudApi({ table: 'camp_blood_requests', action: 'select', order: 'created_at.desc' }),
+            cloudApi({ table: 'camp_partners', action: 'select', order: 'created_at.desc' }).catch(() => ({ data: [] }))
           );
         }
 
@@ -4399,6 +4656,12 @@ const CLOUD_PROXY_ENDPOINT = '/api/db';
           const usrRes = results[2];
           const cbRes = results[3];
           const brRes = results[4];
+          const partRes = results[5];
+     if (partRes && Array.isArray(partRes.data)) {
+       state.partners = partRes.data;
+       const activeSet = new Set(Array.isArray(state.settings.active_partner_ids) ? state.settings.active_partner_ids : []);
+       state.activePartners = state.partners.filter(pt => pt.status === 'approved' && activeSet.has(pt.id));
+     }
           if (Array.isArray(usrRes.data)) {
             state.users = usrRes.data.filter(u => u && u.role !== 'volunteer');
             const freshSelf = state.users.find(u => u.id === state.currentUser.id);
@@ -4712,6 +4975,7 @@ const CLOUD_PROXY_ENDPOINT = '/api/db';
       if (tab === 'medicines') { populateCategoryFilters(); renderAdminMedicinesTable(); }
       if (tab === 'donors') { renderAdminDonorMatcher(); renderAdminBloodRequests(); }
       if (tab === 'callbacks') renderAdminCallbacks();
+      if (tab === 'partners') renderAdminPartnersPanel();
       if (tab === 'cloud') {
         setElText(
           'sql-schema-box',
@@ -6995,6 +7259,7 @@ const CLOUD_PROXY_ENDPOINT = '/api/db';
       renderAdminDonorMatcher();
       renderAdminBloodRequests();
       renderAdminCallbacks();
+      renderAdminPartnersPanel();
       setElText(
         'sql-schema-box',
         typeof SAFE_SQL_SCHEMA === 'string'
@@ -8068,6 +8333,7 @@ async function handleSaveCampUser(e) {
         noticeTrack.innerHTML = cardMarkup + cardMarkup;
       }
       renderFrontPageVisuals();
+      renderPublicActivePartners();
     }
 
     function refreshAllUI() {
@@ -8549,7 +8815,8 @@ async function handleSaveCampUser(e) {
                   </div>
                 </div>
               </div>
-
+              
+              ${getActivePartnersPrintStripHTML()}
               <div style="margin-top:9px;padding-top:7px;border-top:1px dashed #fed7aa;display:flex;justify-content:space-between;font-size:9px;color:#78716c;">
                 <span>JibanSathi Care Drive (${esc(s.org_names)} · Non-Govt Community Initiative)</span>
                 <span style="font-family:${bnFont};font-size:9.8px;">সুস্থ গ্রাম, সুরক্ষিত পরিবার</span>
@@ -8670,7 +8937,8 @@ async function handleSaveCampUser(e) {
                 <strong>Disclaimer:</strong> Community rural health screening report by EaseLifeConnect × Indian Workers (Non-Govt). Correlate clinically with a registered medical officer before altering ongoing medication.
               </div>
             </div>
-
+            
+            ${getActivePartnersPrintStripHTML()}
             <div style="margin-top:16px;padding-top:12px;border-top:2px solid #ea580c;display:flex;align-items:center;justify-content:space-between;">
               <div style="display:flex;align-items:center;gap:10px;">
                 ${qrUrl ? `<img src="${qrUrl}" alt="QR" style="width:74px;height:74px;border:1px solid #fed7aa;padding:3px;border-radius:6px;" />` : ''}
@@ -10463,6 +10731,607 @@ async function handleSaveCampUser(e) {
         console.error(err);
         hideOrbital();
         showToast('Could not generate counter placards.', 'error');
+      }
+    }
+    /* =========================================================================
+       22C. VOLUNTARY CAMP-BASED PARTNER POOL ENGINE (ZERO DEMAND / FORCE)
+       ========================================================================= */
+    const PARTNER_TYPE_LABELS = {
+      company: 'Company / Business',
+      hospital: 'Hospital',
+      nursing_home: 'Nursing Home',
+      lab: 'Diagnostic Lab',
+      pharmacy: 'Pharmacy / Equipment',
+      community: 'Community / Individual'
+    };
+
+    function getCurrentCampTag() {
+      const dt = state.settings.camp_date || new Date().toISOString().slice(0, 10);
+      const vn = String(state.settings.venue || 'Camp').trim().slice(0, 48);
+      return `${dt} · ${vn}`;
+    }
+
+    function openPartnerJoinModal() {
+      document.getElementById('pub-ptnr-feedback')?.classList.add('hidden');
+      openModal('modal-partner-join');
+    }
+
+    function handlePartnerLogoFile(e, hiddenId, previewId) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const ratio = Math.min(240 / img.width, 120 / img.height, 1);
+          const c = document.createElement('canvas');
+          c.width = Math.max(1, Math.round(img.width * ratio));
+          c.height = Math.max(1, Math.round(img.height * ratio));
+          const ctx = c.getContext('2d');
+          ctx.clearRect(0, 0, c.width, c.height);
+          ctx.drawImage(img, 0, 0, c.width, c.height);
+          const dataUrl = c.toDataURL('image/png');
+          const hid = document.getElementById(hiddenId);
+          const prev = document.getElementById(previewId);
+          if (hid) hid.value = dataUrl;
+          if (prev) { prev.src = dataUrl; prev.classList.remove('hidden'); }
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearPartnerLogo(hiddenId, previewId, fileId) {
+      const hid = document.getElementById(hiddenId);
+      const prev = document.getElementById(previewId);
+      const fi = document.getElementById(fileId);
+      if (hid) hid.value = '';
+      if (prev) { prev.src = ''; prev.classList.add('hidden'); }
+      if (fi) fi.value = '';
+    }
+
+    async function handlePublicPartnerInquiry(e) {
+      e.preventDefault();
+      const fb = document.getElementById('pub-ptnr-feedback');
+      fb?.classList.add('hidden');
+
+      const rec = {
+        partner_type: document.getElementById('pub-ptnr-type').value,
+        org_name: document.getElementById('pub-ptnr-name').value.trim(),
+        contact_person: document.getElementById('pub-ptnr-contact').value.trim(),
+        phone: document.getElementById('pub-ptnr-phone').value.trim().replace(/\D/g, ''),
+        email: document.getElementById('pub-ptnr-email').value.trim(),
+        address: document.getElementById('pub-ptnr-address').value.trim(),
+        support_note: document.getElementById('pub-ptnr-support').value.trim(),
+        logo_png: document.getElementById('pub-ptnr-logo-data').value || ''
+      };
+
+      showOrbital('Submitting Request...', 'Adding to Voluntary Partner Pool');
+      try {
+        await cloudApi({ action: 'public_partner_inquiry', record: rec }, 10000);
+        document.getElementById('public-partner-form')?.reset();
+        clearPartnerLogo('pub-ptnr-logo-data', 'pub-ptnr-logo-preview', 'pub-ptnr-logo-file');
+        if (fb) {
+          fb.innerHTML = `Thank you! <strong>${esc(rec.org_name)}</strong> has been added to our pending voluntary pool. Our coordinator will reach out politely before upcoming camps — zero compulsion.`;
+          fb.style.background = 'rgba(22,163,74,0.12)';
+          fb.style.color = 'var(--emerald-600)';
+          fb.classList.remove('hidden');
+        }
+        finishOrbitalSuccess('Submitted!', 'Pending coordinator review');
+      } catch (err) {
+        hideOrbital();
+        if (fb) {
+          fb.textContent = err.message || 'Submission failed.';
+          fb.style.background = 'rgba(220,38,38,0.12)';
+          fb.style.color = 'var(--crimson-600)';
+          fb.classList.remove('hidden');
+        }
+      }
+    }
+
+    function renderPublicActivePartners() {
+      const card = document.getElementById('fp-active-partners-card');
+      const strip = document.getElementById('fp-active-partners-strip');
+      if (!card || !strip) return;
+
+      const list = Array.isArray(state.activePartners) ? state.activePartners : [];
+      card.classList.toggle('hidden', list.length === 0);
+      if (!list.length) return;
+
+      strip.innerHTML = list.map(pt => `
+        <button type="button" onclick="openPartnerDetail('${esc(pt.id)}')" style="display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:14px;background:var(--surface-subtle);border:1px solid var(--glass-border);cursor:pointer;text-align:left;transition:transform 180ms ease,border-color 180ms ease;" onmouseover="this.style.borderColor='#ea580c';this.style.transform='translateY(-2px)'" onmouseout="this.style.borderColor='';this.style.transform=''">
+          ${pt.logo_png
+            ? `<img src="${pt.logo_png}" alt="${esc(pt.org_name)}" style="height:36px;max-width:74px;object-fit:contain;background:#fff;border-radius:8px;padding:2px 4px;border:1px solid var(--glass-border);" />`
+            : `<span class="title-icon" style="width:36px;height:36px;border-radius:9px;"><i data-lucide="building-2" style="width:17px;height:17px;"></i></span>`}
+          <div>
+            <div style="font-weight:800;font-size:13.5px;color:var(--text-primary);line-height:1.2;">${esc(pt.org_name)}</div>
+            <div style="font-size:11px;font-weight:700;color:#c2410c;">${esc(PARTNER_TYPE_LABELS[pt.partner_type] || 'Supporter')}</div>
+          </div>
+        </button>`).join('');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function openPartnerDetail(id) {
+      const pt = (state.activePartners || []).find(x => x.id === id);
+      if (!pt) return;
+      setElText('ptnr-det-type', PARTNER_TYPE_LABELS[pt.partner_type] || 'VOLUNTARY SUPPORTER');
+      document.getElementById('ptnr-det-body').innerHTML = `
+        ${pt.logo_png ? `<img src="${pt.logo_png}" alt="${esc(pt.org_name)}" style="max-height:76px;max-width:220px;object-fit:contain;margin:0 auto 12px;border-radius:10px;background:#fff;padding:6px;border:1px solid var(--glass-border);" />` : ''}
+        <h3 style="margin:0 0 6px;font-size:19px;font-weight:800;">${esc(pt.org_name)}</h3>
+        ${pt.address ? `<div style="font-size:13px;color:var(--text-muted);margin-bottom:8px;">${esc(pt.address)}</div>` : ''}
+        ${pt.support_note ? `<div style="padding:10px 12px;border-radius:11px;background:var(--surface-subtle);border:1px solid var(--glass-border);font-size:13px;font-weight:600;color:var(--text-secondary);">Voluntary Support: ${esc(pt.support_note)}</div>` : ''}
+        <div style="margin-top:12px;font-size:11.5px;color:var(--text-muted);">Community goodwill collaboration · No compulsory referrals</div>`;
+      openModal('modal-partner-detail');
+    }
+
+    function getActivePartnersPrintStripHTML() {
+      const printable = (state.activePartners || []).filter(pt => pt.show_in_print === true);
+      if (!printable.length) return '';
+      return `
+        <div style="margin-top:8px;padding:6px 10px;border:1px solid #fed7aa;background:#fffaf5;border-radius:7px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px;font-size:9px;color:#57534e;">
+          <strong style="color:#c2410c;letter-spacing:0.04em;text-transform:uppercase;">Voluntary Camp Supporters:</strong>
+          ${printable.map(pt => `
+            <span style="display:inline-flex;align-items:center;gap:4px;font-weight:700;color:#1c1917;">
+              ${pt.logo_png ? `<img src="${pt.logo_png}" alt="" style="height:16px;max-width:44px;object-fit:contain;" />` : ''}
+              <span>${esc(pt.org_name)}</span>
+            </span>`).join('')}
+        </div>`;
+    }
+
+    function renderAdminPartnersPanel() {
+      const partners = Array.isArray(state.partners) ? state.partners : [];
+      const activeIds = new Set(Array.isArray(state.settings.active_partner_ids) ? state.settings.active_partner_ids : []);
+      const pending = partners.filter(p => p.status === 'pending');
+      const pool = partners.filter(p => p.status !== 'pending');
+      const selectedCount = pool.filter(p => p.status === 'approved' && activeIds.has(p.id)).length;
+
+      setElText('badge-pending-partner-count', pending.length);
+      setElText('ap-pending-inner', `${pending.length} Pending`);
+      setElText('ap-pool-total', `${pool.length} in Pool`);
+      setElText('ap-selected-count-badge', `${selectedCount} Selected for This Camp`);
+      setElText('ap-current-camp-meta', `Current Camp: ${getCurrentCampTag()}`);
+
+      const pendHost = document.getElementById('admin-pending-partners-list');
+      if (pendHost) {
+        pendHost.innerHTML = pending.length ? pending.map(p => `
+          <div class="queue-item" style="border-left:4px solid var(--amber-500);">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;">
+              <div>
+                <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
+                  <strong>${esc(p.org_name)}</strong>
+                  <span class="badge badge-teal">${esc(PARTNER_TYPE_LABELS[p.partner_type] || p.partner_type)}</span>
+                </div>
+                <div style="font-size:12.5px;color:var(--text-muted);margin-top:4px;">
+                  Contact: <strong>${esc(p.contact_person || '—')}</strong> · Phone: <strong>${esc(p.phone || '—')}</strong>${p.address ? ' · ' + esc(p.address) : ''}
+                </div>
+                ${p.support_note ? `<div style="font-size:12px;color:var(--text-secondary);margin-top:4px;">Note: ${esc(p.support_note)}</div>` : ''}
+              </div>
+              <div class="btn-row">
+                ${p.phone ? `<a href="tel:${esc(p.phone)}" class="btn btn-xs btn-outline">Call</a>` : ''}
+                <button type="button" class="btn btn-xs btn-emerald" onclick="approvePartnerToPool('${esc(p.id)}')">Approve to Pool</button>
+                <button type="button" class="btn btn-xs btn-danger" onclick="deletePartner('${esc(p.id)}')">Reject</button>
+              </div>
+            </div>
+          </div>`).join('')
+          : `<div style="font-size:13px;color:var(--text-muted);padding:8px;">No pending partner requests.</div>`;
+      }
+
+      const tbody = document.getElementById('admin-partners-tbody');
+      if (tbody) {
+        tbody.innerHTML = pool.length ? pool.map(p => {
+          const isSelected = p.status === 'approved' && activeIds.has(p.id);
+          const joinedCount = Array.isArray(p.camps_joined) ? p.camps_joined.length : 0;
+          return `
+            <tr>
+              <td>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  ${p.logo_png ? `<img src="${p.logo_png}" alt="" style="height:30px;max-width:54px;object-fit:contain;background:#fff;border:1px solid var(--glass-border);border-radius:6px;padding:2px;" />` : ''}
+                  <div>
+                    <strong>${esc(p.org_name)}</strong>
+                    <div style="font-size:11.5px;color:var(--text-muted);">${esc(PARTNER_TYPE_LABELS[p.partner_type] || p.partner_type)} · ${joinedCount} camp(s)</div>
+                  </div>
+                </div>
+              </td>
+              <td style="font-size:12.5px;">${esc(p.support_note || 'Voluntary support')}<div style="font-size:11px;color:var(--text-muted);">${esc(p.contact_person || '')}${p.phone ? ' · ' + esc(p.phone) : ''}</div></td>
+              <td>
+                ${p.status === 'approved'
+                  ? `<button type="button" class="btn btn-xs ${isSelected ? 'btn-emerald' : 'btn-outline'}" onclick="togglePartnerForCurrentCamp('${esc(p.id)}')">${isSelected ? '✓ In This Camp' : '+ Add to Camp'}</button>`
+                  : `<span class="badge badge-muted">Archived</span>`}
+              </td>
+              <td>
+                <button type="button" class="btn btn-xs ${p.show_in_print ? 'btn-primary' : 'btn-outline'}" onclick="togglePartnerPrintFlag('${esc(p.id)}')">${p.show_in_print ? 'Shown' : 'Hidden'}</button>
+              </td>
+              <td>
+                <div class="btn-row">
+                  <button type="button" class="btn btn-xs btn-outline" onclick="generatePartnerThankYouCert('${esc(p.id)}', false)">Cert</button>
+                  <button type="button" class="btn btn-xs btn-outline" onclick="editAdminPartner('${esc(p.id)}')">Edit</button>
+                  <button type="button" class="btn btn-xs btn-danger" onclick="deletePartner('${esc(p.id)}')">Del</button>
+                </div>
+              </td>
+            </tr>`;
+        }).join('')
+          : `<tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:14px;">Pool is empty — add willing companies, hospitals, nursing homes, or labs above.</td></tr>`;
+      }
+
+      const personalDocs = (state.users || []).filter(u => u.role === 'doctor' && u.status === 'approved');
+      const docHost = document.getElementById('admin-personal-docs-list');
+      if (docHost) {
+        docHost.innerHTML = personalDocs.length ? personalDocs.map(d => `
+          <div class="queue-item" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <div>
+              <strong>${esc(d.full_name)}</strong>
+              <span class="badge badge-blue" style="margin-left:6px;">${esc(d.qualification || 'Doctor')}</span>
+              ${d.nmc_reg ? `<span class="badge badge-muted" style="font-family:var(--font-mono);margin-left:4px;">${esc(d.nmc_reg)}</span>` : ''}
+            </div>
+            <button type="button" class="btn btn-xs btn-primary" onclick="generatePartnerThankYouCert('${esc(d.id)}', true)">
+              <i data-lucide="award" style="width:13px;height:13px;"></i> Appreciation Cert
+            </button>
+          </div>`).join('')
+          : `<div style="font-size:13px;color:var(--text-muted);padding:8px;">No approved doctors yet. Doctors can register personally anytime without any company.</div>`;
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    async function handleSaveAdminPartner(e) {
+      e.preventDefault();
+      const editId = document.getElementById('ap-edit-id').value;
+      const existing = editId ? state.partners.find(x => x.id === editId) : null;
+      const nowIso = new Date().toISOString();
+
+      const obj = {
+        id: editId || uid('ptnr'),
+        partner_type: document.getElementById('ap-type').value,
+        org_name: document.getElementById('ap-name').value.trim(),
+        contact_person: document.getElementById('ap-contact').value.trim(),
+        phone: document.getElementById('ap-phone').value.trim().replace(/\D/g, ''),
+        email: existing?.email || '',
+        address: document.getElementById('ap-address').value.trim(),
+        support_note: document.getElementById('ap-support').value.trim(),
+        logo_png: document.getElementById('ap-logo-data').value || '',
+        status: document.getElementById('ap-status').value,
+        show_in_print: document.getElementById('ap-show-print').checked,
+        camps_joined: Array.isArray(existing?.camps_joined) ? existing.camps_joined : [],
+        created_at: existing?.created_at || nowIso,
+        updated_at: nowIso
+      };
+
+      showOrbital('Saving Partner...', obj.org_name);
+      try {
+        const res = await cloudApi({ table: 'camp_partners', action: 'upsert', record: obj }, 10000);
+        const saved = Array.isArray(res.data) && res.data[0] ? res.data[0] : obj;
+        if (editId) {
+          const i = state.partners.findIndex(x => x.id === editId);
+          if (i >= 0) state.partners[i] = saved;
+        } else {
+          state.partners.unshift(saved);
+        }
+        const activeSet = new Set(Array.isArray(state.settings.active_partner_ids) ? state.settings.active_partner_ids : []);
+        state.activePartners = state.partners.filter(pt => pt.status === 'approved' && activeSet.has(pt.id));
+        resetAdminPartnerForm();
+        renderAdminPartnersPanel();
+        renderPublicActivePartners();
+        finishOrbitalSuccess('Partner Saved!', 'Stored in master pool');
+      } catch (err) {
+        hideOrbital();
+        showToast('Save failed: ' + err.message, 'error');
+      }
+    }
+
+    function editAdminPartner(id) {
+      const p = state.partners.find(x => x.id === id);
+      if (!p) return;
+      document.getElementById('ap-edit-id').value = p.id;
+      document.getElementById('ap-type').value = p.partner_type || 'company';
+      document.getElementById('ap-name').value = p.org_name || '';
+      document.getElementById('ap-contact').value = p.contact_person || '';
+      document.getElementById('ap-phone').value = p.phone || '';
+      document.getElementById('ap-address').value = p.address || '';
+      document.getElementById('ap-support').value = p.support_note || '';
+      document.getElementById('ap-status').value = p.status || 'approved';
+      document.getElementById('ap-show-print').checked = Boolean(p.show_in_print);
+      document.getElementById('ap-logo-data').value = p.logo_png || '';
+      const prev = document.getElementById('ap-logo-preview');
+      if (prev) { prev.src = p.logo_png || ''; prev.classList.toggle('hidden', !p.logo_png); }
+      setElText('ap-submit-lbl', 'Update Partner');
+    }
+
+    function resetAdminPartnerForm() {
+      document.getElementById('admin-partner-form')?.reset();
+      const ed = document.getElementById('ap-edit-id');
+      if (ed) ed.value = '';
+      clearPartnerLogo('ap-logo-data', 'ap-logo-preview', 'ap-logo-file');
+      setElText('ap-submit-lbl', 'Save to Master Pool');
+    }
+
+    async function approvePartnerToPool(id) {
+      const p = state.partners.find(x => x.id === id);
+      if (!p) return;
+      p.status = 'approved';
+      p.updated_at = new Date().toISOString();
+      try {
+        await cloudApi({ table: 'camp_partners', action: 'upsert', record: p }, 10000);
+        renderAdminPartnersPanel();
+        showToast(`${p.org_name} approved into Master Partner Pool.`, 'success');
+      } catch (err) {
+        showToast('Approval failed: ' + err.message, 'error');
+      }
+    }
+
+    async function togglePartnerForCurrentCamp(id) {
+      const p = state.partners.find(x => x.id === id);
+      if (!p) return;
+      const ids = new Set(Array.isArray(state.settings.active_partner_ids) ? state.settings.active_partner_ids : []);
+      const campTag = getCurrentCampTag();
+
+      if (ids.has(id)) {
+        ids.delete(id);
+      } else {
+        ids.add(id);
+        const hist = new Set(Array.isArray(p.camps_joined) ? p.camps_joined : []);
+        hist.add(campTag);
+        p.camps_joined = [...hist];
+        p.updated_at = new Date().toISOString();
+        await cloudApi({ table: 'camp_partners', action: 'upsert', record: p }, 10000).catch(() => {});
+      }
+
+      state.settings.active_partner_ids = [...ids];
+      state.settings.updated_at = new Date().toISOString();
+      try {
+        await cloudApi({ table: 'camp_settings', action: 'upsert', record: state.settings }, 10000);
+        state.activePartners = state.partners.filter(pt => pt.status === 'approved' && ids.has(pt.id));
+        persistLocalState();
+        renderAdminPartnersPanel();
+        renderPublicActivePartners();
+        showToast(ids.has(id) ? `${p.org_name} added to this camp.` : `${p.org_name} removed from this camp (kept in pool).`, 'success');
+      } catch (err) {
+        showToast('Could not update camp selection: ' + err.message, 'error');
+      }
+    }
+
+    async function togglePartnerPrintFlag(id) {
+      const p = state.partners.find(x => x.id === id);
+      if (!p) return;
+      p.show_in_print = !p.show_in_print;
+      p.updated_at = new Date().toISOString();
+      try {
+        await cloudApi({ table: 'camp_partners', action: 'upsert', record: p }, 10000);
+        const activeSet = new Set(Array.isArray(state.settings.active_partner_ids) ? state.settings.active_partner_ids : []);
+        state.activePartners = state.partners.filter(pt => pt.status === 'approved' && activeSet.has(pt.id));
+        renderAdminPartnersPanel();
+        showToast(p.show_in_print ? 'Logo/name enabled on print footers.' : 'Hidden from print footers.', 'info');
+      } catch (err) {
+        showToast('Update failed: ' + err.message, 'error');
+      }
+    }
+
+    async function deletePartner(id) {
+      if (!confirm('Remove this partner from Master Pool?')) return;
+      try {
+        await cloudApi({ table: 'camp_partners', action: 'delete', id }, 10000);
+        state.partners = state.partners.filter(x => x.id !== id);
+        if (Array.isArray(state.settings.active_partner_ids) && state.settings.active_partner_ids.includes(id)) {
+          state.settings.active_partner_ids = state.settings.active_partner_ids.filter(x => x !== id);
+          await cloudApi({ table: 'camp_settings', action: 'upsert', record: state.settings }, 10000).catch(() => {});
+        }
+        const activeSet = new Set(Array.isArray(state.settings.active_partner_ids) ? state.settings.active_partner_ids : []);
+        state.activePartners = state.partners.filter(pt => pt.status === 'approved' && activeSet.has(pt.id));
+        renderAdminPartnersPanel();
+        renderPublicActivePartners();
+        showToast('Partner removed.', 'info');
+      } catch (err) {
+        showToast('Delete failed: ' + err.message, 'error');
+      }
+    }
+
+    async function generatePartnerThankYouCert(id, isPersonalDoctor = false) {
+      const s = state.settings;
+      const entity = isPersonalDoctor
+        ? state.users.find(u => u.id === id)
+        : state.partners.find(p => p.id === id);
+      if (!entity) return;
+
+      const recipient = isPersonalDoctor ? entity.full_name : entity.org_name;
+      const badgeLbl = isPersonalDoctor
+        ? 'VOLUNTARY MEDICAL OFFICER'
+        : `VOLUNTARY ${String(PARTNER_TYPE_LABELS[entity.partner_type] || 'PARTNER').toUpperCase()}`;
+      const citation = isPersonalDoctor
+        ? `In heartfelt gratitude for voluntarily serving rural families personally during the ${s.camp_title} community healthcare drive.`
+        : `In heartfelt gratitude for voluntary goodwill collaboration and humanitarian community support during the ${s.camp_title} rural health drive.`;
+
+      showOrbital('Generating Certificate...', recipient);
+      try {
+        const certId = `JSV-${(s.camp_date || '2026').slice(0, 4)}-${Math.random().toString(36).slice(2, 7).toUpperCase()}`;
+        const qrUrl = await generateQRDataURL(`CERT:${certId}|${recipient}|${s.camp_title}`, 96);
+        const logoOrSpacer = (!isPersonalDoctor && entity.logo_png)
+          ? `<img src="${entity.logo_png}" alt="" style="max-height:54px;max-width:120px;object-fit:contain;margin-top:8px;" />`
+          : '';
+
+        const html = `
+          <div class="print-a4-landscape" style="font-family:'Plus Jakarta Sans',sans-serif;background:#ffffff;display:flex;align-items:stretch;">
+            <div style="flex:1;border:7px solid #ea580c;padding:9px;display:flex;align-items:stretch;background:radial-gradient(circle at 50% 0%,rgba(249,115,22,0.08),transparent 65%);">
+              <div style="flex:1;border:3px double #b45309;padding:28px 42px;display:flex;flex-direction:column;justify-content:space-between;text-align:center;">
+                <div style="display:flex;align-items:center;justify-content:center;gap:14px;">
+                  ${getPrintLogoHTML(1, 54)}
+                  <div>
+                    <div style="font-size:12.5px;font-weight:800;letter-spacing:0.14em;color:#b45309;text-transform:uppercase;">${esc(s.org_names)}</div>
+                    <div style="font-size:21px;font-weight:800;color:#c2410c;">${esc(s.camp_title)}</div>
+                  </div>
+                  ${getPrintLogoHTML(2, 54)}
+                </div>
+
+                <div>
+                  <div style="font-family:Georgia,serif;font-size:38px;font-weight:700;color:#1c1917;letter-spacing:0.05em;">CERTIFICATE OF APPRECIATION</div>
+                  <div style="display:inline-block;margin-top:10px;padding:6px 24px;background:linear-gradient(90deg,#ea580c,#d97706);color:#ffffff;border-radius:999px;font-size:12.5px;font-weight:800;letter-spacing:0.1em;">${esc(badgeLbl)}</div>
+                  <div style="margin-top:14px;">${logoOrSpacer}</div>
+                  <div style="margin-top:10px;font-family:Georgia,serif;font-size:36px;font-weight:700;color:#c2410c;border-bottom:2px solid #d97706;display:inline-block;padding:0 32px 5px;">${esc(recipient)}</div>
+                  <p style="max-width:780px;margin:14px auto 0;font-size:14.5px;color:#44403c;line-height:1.6;">${esc(citation)}</p>
+                  <div style="margin-top:7px;font-size:12.5px;font-weight:700;color:#15803d;">Venue: ${esc(s.venue)} · Date: ${esc(formatDisplayDate(s.camp_date))}</div>
+                </div>
+
+                <div style="display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:20px;">
+                  <div style="text-align:center;">
+                    <div style="border-top:1.5px solid #44403c;width:220px;margin:0 auto 5px;"></div>
+                    <div style="font-size:12.5px;font-weight:800;">Program Director, EaseLifeConnect</div>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:12px;">
+                    ${s.camp_stamp ? `<img src="${s.camp_stamp}" alt="Stamp" style="width:76px;height:76px;object-fit:contain;" />` : getOfficialCampSealSVG(76)}
+                    <div style="text-align:left;">
+                      ${qrUrl ? `<img src="${qrUrl}" alt="QR" style="width:62px;height:62px;border:1px solid #fed7aa;padding:2px;" />` : ''}
+                      <div style="font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:800;color:#57534e;">${esc(certId)}</div>
+                    </div>
+                  </div>
+                  <div style="text-align:center;">
+                    <div style="border-top:1.5px solid #44403c;width:220px;margin:0 auto 5px;"></div>
+                    <div style="font-size:12.5px;font-weight:800;">Lead Coordinator, Indian Workers</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>`;
+
+        await renderSandboxToA4PDF(html, `JibanSathi_Appreciation_${recipient.replace(/\s+/g, '_')}.pdf`, 'landscape');
+        finishOrbitalSuccess('Certificate Ready!', recipient);
+      } catch (err) {
+        console.error(err);
+        hideOrbital();
+        showToast('Certificate export failed.', 'error');
+      }
+    }
+
+    async function printVoluntaryInvitePDF() {
+      const s = state.settings;
+      const bnFont = "'Noto Serif Bengali', serif";
+      showOrbital('Generating Open Invite PDF...', 'Zero-demand voluntary collaboration letter');
+      try {
+        const html = `
+          <div class="print-a4-portrait" style="font-family:'Plus Jakarta Sans',Arial,sans-serif;color:#1c1917;background:#ffffff;">
+            <div>
+              <div style="height:4px;background:linear-gradient(90deg,#ea580c,#f59e0b,#16a34a);border-radius:4px;margin-bottom:14px;"></div>
+              <div style="display:flex;align-items:center;justify-content:space-between;padding-bottom:12px;border-bottom:2px solid #ea580c;">
+                <div style="display:flex;align-items:center;gap:12px;">
+                  ${getPrintLogoHTML(1, 50)}
+                  ${getPrintLogoHTML(2, 50)}
+                  <div>
+                    <div style="font-size:19px;font-weight:800;color:#c2410c;">${esc(s.camp_title)}</div>
+                    <div style="font-size:11.5px;font-weight:700;color:#9a3412;">${esc(s.org_names)} · Open Voluntary Invitation</div>
+                  </div>
+                </div>
+                <div style="font-size:10.5px;color:#57534e;text-align:right;">Date: ${esc(formatDisplayDate(new Date().toISOString()))}<br/>Helpline: ${esc(s.coordinator_phone || '—')}</div>
+              </div>
+
+              <div style="margin-top:20px;font-size:13px;line-height:1.72;color:#292524;">
+                <p><strong>To:</strong> Respected Doctors, Hospitals, Nursing Homes, Diagnostic Labs, Local Businesses &amp; Community Well-Wishers,</p>
+                <p><strong>Subject:</strong> Open &amp; Voluntary Invitation to Join the Community Rural Health Mission</p>
+                <p>${esc(s.camp_title)} is an independent, non-government community initiative serving rural families with free basic vitals screening, blood group identification, digital health records, and doctor consultations.</p>
+                <p>We warmly invite you to join our <strong>Voluntary Partner Pool</strong> — or, if you are a doctor, to join us <strong>personally without needing any company or organization</strong>.</p>
+                <div style="margin:14px 0;padding:13px 16px;background:#f0fdf4;border:1.5px solid #86efac;border-left:5px solid #16a34a;border-radius:10px;font-size:12.5px;">
+                  <strong>Our Simple Principles:</strong>
+                  <ul style="margin:6px 0 0 18px;padding:0;line-height:1.65;">
+                    <li><strong>Zero fixed demand:</strong> There are no set fees, sponsorship quotas, or financial obligations.</li>
+                    <li><strong>Zero compulsion:</strong> No forced patient referrals, promotions, or commitments on either side.</li>
+                    <li><strong>Camp-by-camp freedom:</strong> Participate only in the camps and dates that suit your schedule.</li>
+                    <li><strong>Optional recognition:</strong> Name/logo display on the camp portal or printed sheets happens only if you wish.</li>
+                  </ul>
+                </div>
+                <p style="font-family:${bnFont};font-size:13.2px;line-height:1.78;margin-top:16px;padding:12px 15px;background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;">
+                  <strong>বিনীত আমন্ত্রণ:</strong> গ্রামীণ মানুষের প্রাথমিক স্বাস্থ্যসেবায় আপনি স্বেচ্ছায় যেকোনোভাবে (ব্যক্তিগতভাবে চিকিৎসক হিসেবে, অথবা হাসপাতাল/নার্সিংহোম/ল্যাব/প্রতিষ্ঠান হিসেবে) আমাদের পাশে থাকতে পারেন। আমাদের পক্ষ থেকে কোনো নির্দিষ্ট আর্থিক দাবি বা বাধ্যবাধকতা নেই — আপনি কেবল আপনার সুবিধা অনুযায়ী যেকোনো ক্যাম্পে যুক্ত হতে পারবেন।
+                </p>
+                <p style="margin-top:14px;"><strong>Upcoming Scheduled Camp:</strong> ${esc(formatDisplayDate(s.next_followup_date))} · ${esc(s.venue)}</p>
+              </div>
+            </div>
+
+            <div style="margin-top:20px;padding-top:12px;border-top:1.8px solid #ea580c;display:flex;justify-content:space-between;align-items:center;">
+              <div style="font-size:11.5px;"><strong>Warm regards,</strong><div>${esc(s.org_names)}</div><div style="color:#57534e;">Contact: ${esc(s.coordinator_phone || 'Camp Desk')}</div></div>
+              ${s.camp_stamp ? `<img src="${s.camp_stamp}" alt="Stamp" style="width:72px;height:72px;object-fit:contain;" />` : getOfficialCampSealSVG(72)}
+            </div>
+          </div>`;
+
+        await renderSandboxToA4PDF(html, `JibanSathi_Voluntary_Invite_${new Date().toISOString().slice(0, 10)}.pdf`, 'portrait');
+        finishOrbitalSuccess('Invite Letter Ready!', 'Zero-demand A4 PDF saved');
+      } catch (err) {
+        console.error(err);
+        hideOrbital();
+        showToast('Could not generate invite letter.', 'error');
+      }
+    }
+
+    async function printPartnerSummaryPDF() {
+      const s = state.settings;
+      const a = computeCampAnalytics();
+      const selectedPartners = state.activePartners || [];
+      const personalDocs = (state.users || []).filter(u => u.role === 'doctor' && u.status === 'approved');
+      showOrbital('Generating Summary PDF...', 'Non-PII voluntary collaboration overview');
+      try {
+        const html = `
+          <div class="print-a4-portrait" style="font-family:'Plus Jakarta Sans',Arial,sans-serif;color:#1c1917;background:#ffffff;">
+            <div>
+              <div style="height:4px;background:linear-gradient(90deg,#ea580c,#f59e0b,#16a34a);border-radius:4px;margin-bottom:12px;"></div>
+              <div style="display:flex;align-items:center;justify-content:space-between;padding-bottom:12px;border-bottom:2px solid #ea580c;">
+                <div style="display:flex;align-items:center;gap:10px;">
+                  ${getPrintLogoHTML(1, 48)}
+                  ${getPrintLogoHTML(2, 48)}
+                  <div>
+                    <div style="font-size:18px;font-weight:800;color:#c2410c;">${esc(s.camp_title)}</div>
+                    <div style="font-size:11.5px;font-weight:700;color:#9a3412;">Voluntary Camp Collaboration Summary (Non-PII)</div>
+                    <div style="font-size:10px;color:#57534e;">${esc(s.venue)} · ${esc(formatDisplayDate(s.camp_date))}</div>
+                  </div>
+                </div>
+                ${s.camp_stamp ? `<img src="${s.camp_stamp}" alt="Stamp" style="width:68px;height:68px;object-fit:contain;" />` : getOfficialCampSealSVG(68)}
+              </div>
+
+              <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px;">
+                <div style="padding:12px;border:1px solid #fed7aa;background:#fff7ed;border-radius:10px;">
+                  <div style="font-size:9.5px;font-weight:800;color:#c2410c;">TOTAL SCREENED</div>
+                  <div style="font-size:24px;font-weight:800;color:#c2410c;">${a.total}</div>
+                </div>
+                <div style="padding:12px;border:1px solid #fecaca;background:#fef2f2;border-radius:10px;">
+                  <div style="font-size:9.5px;font-weight:800;color:#dc2626;">HIGH BP CASES</div>
+                  <div style="font-size:24px;font-weight:800;color:#dc2626;">${a.highBP}</div>
+                </div>
+                <div style="padding:12px;border:1px solid #fde68a;background:#fffbeb;border-radius:10px;">
+                  <div style="font-size:9.5px;font-weight:800;color:#d97706;">HIGH SUGAR</div>
+                  <div style="font-size:24px;font-weight:800;color:#d97706;">${a.highSugar}</div>
+                </div>
+                <div style="padding:12px;border:1px solid #bbf7d0;background:#f0fdf4;border-radius:10px;">
+                  <div style="font-size:9.5px;font-weight:800;color:#15803d;">RX ISSUED</div>
+                  <div style="font-size:24px;font-weight:800;color:#15803d;">${a.rxDone}</div>
+                </div>
+              </div>
+
+              <div style="margin-top:16px;padding:14px;border:1px solid #fed7aa;border-radius:10px;">
+                <div style="font-size:12px;font-weight:800;color:#c2410c;margin-bottom:8px;">VOLUNTARY PARTNERS FOR THIS CAMP (${selectedPartners.length})</div>
+                ${selectedPartners.length ? selectedPartners.map(pt => `
+                  <div style="display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px dashed #ffedd5;font-size:12px;">
+                    <div style="display:flex;align-items:center;gap:8px;">
+                      ${pt.logo_png ? `<img src="${pt.logo_png}" alt="" style="height:24px;max-width:48px;object-fit:contain;" />` : ''}
+                      <strong>${esc(pt.org_name)}</strong>
+                      <span style="color:#78716c;">(${esc(PARTNER_TYPE_LABELS[pt.partner_type] || pt.partner_type)})</span>
+                    </div>
+                    <span style="color:#44403c;">${esc(pt.support_note || 'Voluntary support')}</span>
+                  </div>`).join('')
+                  : `<div style="font-size:12px;color:#78716c;">No organization selected for this camp yet.</div>`}
+              </div>
+
+              <div style="margin-top:14px;padding:14px;border:1px solid #bbf7d0;background:#f0fdf4;border-radius:10px;">
+                <div style="font-size:12px;font-weight:800;color:#15803d;margin-bottom:8px;">PARTICIPATING MEDICAL OFFICERS (${personalDocs.length})</div>
+                <div style="font-size:12px;line-height:1.6;">
+                  ${personalDocs.length ? personalDocs.map(d => `<strong>${esc(d.full_name)}</strong> (${esc(d.qualification || 'Doctor')}${d.nmc_reg ? ' · ' + esc(d.nmc_reg) : ''})`).join('<br/>') : '—'}
+                </div>
+              </div>
+            </div>
+
+            <div style="margin-top:16px;padding-top:10px;border-top:1.5px solid #ea580c;font-size:10px;color:#78716c;display:flex;justify-content:space-between;">
+              <span>Aggregated anonymous counts only · Zero patient personal data shared</span>
+              <span>${esc(s.org_names)}</span>
+            </div>
+          </div>`;
+
+        await renderSandboxToA4PDF(html, `JibanSathi_Collaboration_Summary_${new Date().toISOString().slice(0, 10)}.pdf`, 'portrait');
+        finishOrbitalSuccess('Summary PDF Ready!', 'Saved non-PII overview');
+      } catch (err) {
+        console.error(err);
+        hideOrbital();
+        showToast('Summary PDF failed.', 'error');
       }
     }
 
