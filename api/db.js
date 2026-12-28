@@ -1,4 +1,6 @@
-// api/db.js — Secure Server-Side Supabase Proxy (Chunked limit/offset ready)
+// api/db.js — Secure Server-Side Auth, Privacy Gate & Chunked Supabase Proxy
+const crypto = require('crypto');
+
 const ALLOWED_TABLES = new Set([
   'camp_users',
   'camp_settings',
@@ -8,8 +10,24 @@ const ALLOWED_TABLES = new Set([
   'camp_medicines'
 ]);
 
+const STAFF_ROLES = new Set(['admin', 'registrar', 'vitals', 'lab', 'doctor']);
 const REQUEST_TIMEOUT_MS = 12000;
 const MAX_PAGE_SIZE = 1000;
+const TOKEN_TTL_SEC = 12 * 60 * 60; // 12 hours
+
+function getEnv() {
+  const url = (process.env.SUPABASE_URL || '').trim().replace(/\/+$/, '');
+  const key = (process.env.SUPABASE_KEY || '').trim();
+  const explicitSecret = (process.env.SESSION_SECRET || '').trim();
+  const secret = explicitSecret || (key ? crypto.createHash('sha256').update(`jibansathi-v4:${key}`).digest('hex') : '');
+  return { url, key, secret };
+}
+
+function makeHeaders(key, extra = {}) {
+  const h = { apikey: key, 'Content-Type': 'application/json', ...extra };
+  if (key.startsWith('eyJ')) h.Authorization = `Bearer ${key}`;
+  return h;
+}
 
 function parseContentRangeTotal(rangeHeader) {
   if (!rangeHeader || !rangeHeader.includes('/')) return null;
@@ -17,23 +35,134 @@ function parseContentRangeTotal(rangeHeader) {
   return isNaN(parsed) ? null : parsed;
 }
 
+function stripPassword(row) {
+  if (!row || typeof row !== 'object') return row;
+  const copy = { ...row };
+  delete copy.password;
+  return copy;
+}
+
+function hashPassword(plain) {
+  const salt = crypto.randomBytes(16).toString('hex');
+  const derived = crypto.scryptSync(String(plain), salt, 64).toString('hex');
+  return `scrypt$${salt}$${derived}`;
+}
+
+function verifyPassword(plain, stored) {
+  const input = String(plain ?? '');
+  const target = String(stored ?? '');
+  if (!input || !target) return false;
+
+  if (target.startsWith('scrypt$')) {
+    const parts = target.split('$');
+    if (parts.length !== 3) return false;
+    const [, salt, hexHash] = parts;
+    try {
+      const derived = crypto.scryptSync(input, salt, 64);
+      const saved = Buffer.from(hexHash, 'hex');
+      if (derived.length !== saved.length) return false;
+      return crypto.timingSafeEqual(derived, saved);
+    } catch {
+      return false;
+    }
+  }
+
+  // Backward-compatible check for legacy plain-text rows already in Supabase
+  const a = crypto.createHash('sha256').update(input).digest();
+  const b = crypto.createHash('sha256').update(target).digest();
+  return crypto.timingSafeEqual(a, b);
+}
+
+function base64UrlEncode(str) {
+  return Buffer.from(str, 'utf8').toString('base64url');
+}
+
+function signToken(user, secret) {
+  const now = Math.floor(Date.now() / 1000);
+  const payload = {
+    uid: user.id,
+    login_id: user.login_id,
+    role: user.role,
+    name: user.full_name,
+    iat: now,
+    exp: now + TOKEN_TTL_SEC
+  };
+  const body = base64UrlEncode(JSON.stringify(payload));
+  const sig = crypto.createHmac('sha256', secret).update(body).digest('base64url');
+  return `${body}.${sig}`;
+}
+
+function verifyToken(req, secret) {
+  const auth = String(req.headers.authorization || '');
+  if (!auth.startsWith('Bearer ')) return null;
+  const token = auth.slice(7).trim();
+  const parts = token.split('.');
+  if (parts.length !== 2) return null;
+  const [body, sig] = parts;
+  if (!body || !sig) return null;
+
+  const expected = crypto.createHmac('sha256', secret).update(body).digest('base64url');
+  const sigBuf = Buffer.from(sig);
+  const expBuf = Buffer.from(expected);
+  if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) return null;
+
+  try {
+    const payload = JSON.parse(Buffer.from(body, 'base64url').toString('utf8'));
+    if (!payload.exp || payload.exp < Math.floor(Date.now() / 1000)) return null;
+    if (!STAFF_ROLES.has(payload.role)) return null;
+    return payload;
+  } catch {
+    return null;
+  }
+}
+
+async function sbFetch(url, options) {
+  const res = await fetch(url, options);
+  const text = await res.text();
+  let data = null;
+  if (text) {
+    try { data = JSON.parse(text); } catch { data = { message: text.slice(0, 200) }; }
+  }
+  if (!res.ok) {
+    const msg = data?.message || data?.hint || data?.details || data?.error || `Supabase HTTP ${res.status}`;
+    const code = data?.code ? `[${data.code}] ` : '';
+    const err = new Error(`${code}${msg}`);
+    err.status = res.status;
+    throw err;
+  }
+  return { data, rangeHeader: res.headers.get('content-range') };
+}
+
+function isEligibleDonorServer(p) {
+  if (!p || !p.donor_consent) return false;
+  if (!p.blood_group || p.blood_group === 'Unknown') return false;
+  const age = parseInt(p.age, 10);
+  if (isNaN(age) || age < 18 || age > 65) return false;
+  const weight = parseFloat(p.vitals?.weight);
+  if (isNaN(weight) || weight < 45) return false;
+  if (p.last_donation_date) {
+    const last = new Date(p.last_donation_date);
+    if (!isNaN(last.getTime()) && ((Date.now() - last.getTime()) / 86400000) < 90) return false;
+  }
+  return true;
+}
+
+function sanitizeLoginId(val) {
+  return String(val || '').trim().toUpperCase().replace(/[^A-Z0-9\-_]/g, '');
+}
+
+function uid(prefix = 'id') {
+  return `${prefix}_${Date.now().toString(36)}_${crypto.randomBytes(3).toString('hex')}`;
+}
+
 module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
+  if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
-  if (req.method !== 'POST') {
-    return res.status(405).json({ error: 'Method not allowed' });
-  }
-
-  const SUPABASE_URL = (process.env.SUPABASE_URL || '').trim().replace(/\/+$/, '');
-  const SUPABASE_KEY = (process.env.SUPABASE_KEY || '').trim();
-
+  const { url: SUPABASE_URL, key: SUPABASE_KEY, secret: SESSION_SECRET } = getEnv();
   if (!SUPABASE_URL || !SUPABASE_KEY) {
-    const missing = [];
-    if (!SUPABASE_URL) missing.push('SUPABASE_URL');
-    if (!SUPABASE_KEY) missing.push('SUPABASE_KEY');
-    return res.status(500).json({ error: `Missing server env: ${missing.join(', ')}` });
+    return res.status(500).json({ error: 'Missing SUPABASE_URL or SUPABASE_KEY in Vercel env' });
   }
-
   if (!/^https?:\/\//i.test(SUPABASE_URL)) {
     return res.status(500).json({ error: 'SUPABASE_URL must start with https://' });
   }
@@ -45,29 +174,304 @@ module.exports = async function handler(req, res) {
     return res.status(400).json({ error: 'Invalid JSON payload' });
   }
 
-  const { table, action, record, id, order, filters, limit, offset } = payload;
-
-  if (!ALLOWED_TABLES.has(table)) {
-    return res.status(400).json({ error: 'Invalid table' });
-  }
-
-  const headers = {
-    apikey: SUPABASE_KEY,
-    'Content-Type': 'application/json'
-  };
-  if (SUPABASE_KEY.startsWith('eyJ')) {
-    headers.Authorization = `Bearer ${SUPABASE_KEY}`;
-  }
-
+  const { action, table, record, id, order, filters, limit, offset } = payload;
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
 
   try {
-    let url = `${SUPABASE_URL}/rest/v1/${table}`;
-    let method = 'GET';
-    let body;
+    /* -------------------- 1. PUBLIC BOOTSTRAP (ZERO PII) -------------------- */
+    if (action === 'public_bootstrap') {
+      const [setRes, medCountRes, reqCountRes] = await Promise.all([
+        sbFetch(`${SUPABASE_URL}/rest/v1/camp_settings?select=*&id=eq.primary`, {
+          method: 'GET',
+          headers: makeHeaders(SUPABASE_KEY),
+          signal: controller.signal
+        }),
+        sbFetch(`${SUPABASE_URL}/rest/v1/camp_medicines?select=id&limit=1`, {
+          method: 'GET',
+          headers: makeHeaders(SUPABASE_KEY, { Prefer: 'count=exact' }),
+          signal: controller.signal
+        }),
+        sbFetch(`${SUPABASE_URL}/rest/v1/camp_blood_requests?select=id&limit=1`, {
+          method: 'GET',
+          headers: makeHeaders(SUPABASE_KEY, { Prefer: 'count=exact' }),
+          signal: controller.signal
+        })
+      ]);
+
+      // Aggregate non-PII columns only (never fetches name, mobile, patient_id, or photos)
+      const aggCols = 'age,gender,blood_group,blood_status,donor_consent,last_donation_date,village,vitals,prescription';
+      const firstPt = await sbFetch(`${SUPABASE_URL}/rest/v1/camp_patients?select=${aggCols}&limit=1000&offset=0`, {
+        method: 'GET',
+        headers: makeHeaders(SUPABASE_KEY, { Prefer: 'count=exact' }),
+        signal: controller.signal
+      });
+      const totalPatients = parseContentRangeTotal(firstPt.rangeHeader) || 0;
+      const ptRows = Array.isArray(firstPt.data) ? [...firstPt.data] : [];
+      if (ptRows.length > 0 && totalPatients > ptRows.length) {
+        const step = ptRows.length;
+        const maxAgg = Math.min(totalPatients, 15000);
+        for (let off = step; off < maxAgg; off += step) {
+          const next = await sbFetch(`${SUPABASE_URL}/rest/v1/camp_patients?select=${aggCols}&limit=${step}&offset=${off}`, {
+            method: 'GET',
+            headers: makeHeaders(SUPABASE_KEY),
+            signal: controller.signal
+          });
+          if (Array.isArray(next.data)) ptRows.push(...next.data);
+        }
+      }
+
+      const groups = ['O+', 'O-', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-'];
+      const bloodCounts = {};
+      groups.forEach(g => { bloodCounts[g] = 0; });
+
+      let rxCount = 0;
+      let donorCount = 0;
+      let verifiedDonors = 0;
+      const allVillagesSet = new Set();
+      const donorVillagesSet = new Set();
+
+      ptRows.forEach(p => {
+        if (p.village && String(p.village).trim()) allVillagesSet.add(String(p.village).trim());
+        if (p.prescription && Array.isArray(p.prescription.medicines) && p.prescription.medicines.length > 0) {
+          rxCount++;
+        }
+        if (isEligibleDonorServer(p)) {
+          donorCount++;
+          if (p.blood_status === 'Lab-Verified') verifiedDonors++;
+          if (bloodCounts[p.blood_group] !== undefined) bloodCounts[p.blood_group]++;
+          if (p.village && String(p.village).trim()) donorVillagesSet.add(String(p.village).trim());
+        }
+      });
+
+      const settings = Array.isArray(setRes.data) && setRes.data[0] ? setRes.data[0] : null;
+      return res.status(200).json({
+        settings,
+        medicineCount: parseContentRangeTotal(medCountRes.rangeHeader) || 0,
+        stats: {
+          screened: totalPatients,
+          rxCount,
+          donorCount,
+          verifiedDonors,
+          villagesCount: allVillagesSet.size,
+          donorVillagesCount: donorVillagesSet.size,
+          donorVillages: [...donorVillagesSet].sort(),
+          bloodCounts,
+          requestCount: parseContentRangeTotal(reqCountRes.rangeHeader) || 0
+        }
+      });
+    }
+
+    /* -------------------- 2. PUBLIC EXACT PATIENT LOOKUP -------------------- */
+    if (action === 'public_lookup') {
+      const cleanPid = sanitizeLoginId(payload.patient_id);
+      const cleanMob = String(payload.mobile || '').replace(/\D/g, '');
+      if (!cleanPid || cleanMob.length !== 10) {
+        return res.status(400).json({ error: 'Valid Patient ID and 10-digit mobile required' });
+      }
+      const qs = new URLSearchParams({
+        select: '*',
+        patient_id: `ilike.${cleanPid}`,
+        mobile: `eq.${cleanMob}`,
+        limit: '1'
+      });
+      const r = await sbFetch(`${SUPABASE_URL}/rest/v1/camp_patients?${qs.toString()}`, {
+        method: 'GET',
+        headers: makeHeaders(SUPABASE_KEY),
+        signal: controller.signal
+      });
+      const patient = Array.isArray(r.data) && r.data[0] ? r.data[0] : null;
+      return res.status(200).json({ data: patient });
+    }
+
+    /* -------------------- 3. PUBLIC FORMS (LOCKED STATUS) ------------------- */
+    if (action === 'public_callback') {
+      const rec = record || {};
+      const clean = {
+        id: String(rec.id || uid('cb')).slice(0, 64),
+        patient_id: sanitizeLoginId(rec.patient_id),
+        patient_name: String(rec.patient_name || '').trim().slice(0, 120),
+        mobile: String(rec.mobile || '').replace(/\D/g, '').slice(0, 10),
+        question: String(rec.question || '').trim().slice(0, 800),
+        preferred_time: String(rec.preferred_time || 'Anytime Today').slice(0, 60),
+        status: 'Pending',
+        created_at: new Date().toISOString()
+      };
+      if (!clean.patient_id || clean.mobile.length !== 10 || !clean.question) {
+        return res.status(400).json({ error: 'Incomplete callback request' });
+      }
+      await sbFetch(`${SUPABASE_URL}/rest/v1/camp_callbacks?on_conflict=id`, {
+        method: 'POST',
+        headers: makeHeaders(SUPABASE_KEY, { Prefer: 'resolution=merge-duplicates,return=minimal' }),
+        body: JSON.stringify(clean),
+        signal: controller.signal
+      });
+      return res.status(200).json({ ok: true });
+    }
+
+    if (action === 'public_blood_request') {
+      const rec = record || {};
+      const allowedBg = new Set(['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-']);
+      const clean = {
+        id: String(rec.id || uid('ebr')).slice(0, 64),
+        patient_name: String(rec.patient_name || '').trim().slice(0, 120),
+        blood_group: String(rec.blood_group || '').trim(),
+        units: Math.min(Math.max(parseInt(rec.units, 10) || 1, 1), 10),
+        urgency: String(rec.urgency || 'URGENT').slice(0, 60),
+        hospital: String(rec.hospital || '').trim().slice(0, 200),
+        contact_name: String(rec.contact_name || '').trim().slice(0, 120),
+        contact_phone: String(rec.contact_phone || '').replace(/\D/g, '').slice(0, 10),
+        status: 'Open',
+        created_at: new Date().toISOString()
+      };
+      if (!clean.patient_name || !allowedBg.has(clean.blood_group) || clean.contact_phone.length !== 10) {
+        return res.status(400).json({ error: 'Invalid blood request details' });
+      }
+      await sbFetch(`${SUPABASE_URL}/rest/v1/camp_blood_requests?on_conflict=id`, {
+        method: 'POST',
+        headers: makeHeaders(SUPABASE_KEY, { Prefer: 'resolution=merge-duplicates,return=minimal' }),
+        body: JSON.stringify(clean),
+        signal: controller.signal
+      });
+      return res.status(200).json({ ok: true });
+    }
+
+    /* --------------- 4. DOCTOR SELF-REGISTRATION (LOCKED PENDING) ----------- */
+    if (action === 'doctor_register') {
+      const rec = record || {};
+      const loginId = sanitizeLoginId(rec.login_id);
+      const rawPass = String(rec.password || '').trim();
+      const fullName = String(rec.full_name || '').trim().slice(0, 120);
+      const nmcReg = String(rec.nmc_reg || '').trim().toUpperCase().slice(0, 60);
+      const phone = String(rec.phone || '').replace(/\D/g, '').slice(0, 10);
+
+      if (!loginId || rawPass.length < 4 || !fullName || !nmcReg || phone.length !== 10) {
+        return res.status(400).json({ error: 'Please fill all required doctor registration fields.' });
+      }
+
+      const dup = await sbFetch(
+        `${SUPABASE_URL}/rest/v1/camp_users?select=id&login_id=ilike.${encodeURIComponent(loginId)}&limit=1`,
+        { method: 'GET', headers: makeHeaders(SUPABASE_KEY), signal: controller.signal }
+      );
+      if (Array.isArray(dup.data) && dup.data.length > 0) {
+        return res.status(409).json({ error: `Login ID "${loginId}" is already taken.` });
+      }
+
+      const nowIso = new Date().toISOString();
+      const newDoc = {
+        id: uid('doc'),
+        login_id: loginId,
+        password: hashPassword(rawPass),
+        role: 'doctor',       // Server enforced
+        status: 'pending',    // Server enforced — requires Admin approval
+        full_name: /^dr\.?\s/i.test(fullName) ? fullName : `Dr. ${fullName}`,
+        qualification: String(rec.qualification || '').trim().slice(0, 120),
+        specialization: String(rec.specialization || 'General Physician').trim().slice(0, 120),
+        nmc_reg: nmcReg,
+        phone,
+        created_at: nowIso,
+        updated_at: nowIso
+      };
+
+      const ins = await sbFetch(`${SUPABASE_URL}/rest/v1/camp_users`, {
+        method: 'POST',
+        headers: makeHeaders(SUPABASE_KEY, { Prefer: 'return=representation' }),
+        body: JSON.stringify(newDoc),
+        signal: controller.signal
+      });
+      const safeUser = stripPassword(Array.isArray(ins.data) ? ins.data[0] : newDoc);
+      return res.status(200).json({ user: safeUser });
+    }
+
+    /* ----------------------- 5. SERVER-SIDE LOGIN --------------------------- */
+    if (action === 'login') {
+      const loginId = sanitizeLoginId(payload.login_id);
+      const rawPass = String(payload.password || '').trim();
+      if (!loginId || !rawPass) {
+        return res.status(400).json({ error: 'Login ID and Password are required.' });
+      }
+
+      const r = await sbFetch(
+        `${SUPABASE_URL}/rest/v1/camp_users?select=*&login_id=ilike.${encodeURIComponent(loginId)}&limit=1`,
+        { method: 'GET', headers: makeHeaders(SUPABASE_KEY), signal: controller.signal }
+      );
+      const row = Array.isArray(r.data) && r.data[0] ? r.data[0] : null;
+      if (!row || !verifyPassword(rawPass, row.password)) {
+        return res.status(401).json({ error: 'Invalid Login ID or Password. Please check with the Camp Admin.' });
+      }
+      if (row.role === 'volunteer') {
+        return res.status(403).json({ error: 'Legacy volunteer role is disabled. Ask Admin for Registrar or Vitals ID.' });
+      }
+      if (row.status === 'pending') {
+        return res.status(403).json({ error: 'Your Doctor Registration is still PENDING Admin approval.' });
+      }
+      if (row.status === 'disabled') {
+        return res.status(403).json({ error: 'This account has been disabled by the Camp Administrator.' });
+      }
+
+      const safeUser = stripPassword(row);
+      const token = signToken(safeUser, SESSION_SECRET);
+      return res.status(200).json({ token, user: safeUser });
+    }
+
+    /* -------------------- 6. AUTHENTICATED GATE BELOW ----------------------- */
+    const session = verifyToken(req, SESSION_SECRET);
+    if (!session) {
+      return res.status(401).json({ error: 'Session expired or unauthorized. Please log in again.' });
+    }
+
+    if (action === 'verify_session') {
+      const r = await sbFetch(
+        `${SUPABASE_URL}/rest/v1/camp_users?select=*&id=eq.${encodeURIComponent(session.uid)}&limit=1`,
+        { method: 'GET', headers: makeHeaders(SUPABASE_KEY), signal: controller.signal }
+      );
+      const row = Array.isArray(r.data) && r.data[0] ? r.data[0] : null;
+      if (!row || row.status !== 'approved' || row.role === 'volunteer') {
+        return res.status(401).json({ error: 'Account is no longer active.' });
+      }
+      const safeUser = stripPassword(row);
+      const refreshedToken = signToken(safeUser, SESSION_SECRET);
+      return res.status(200).json({ user: safeUser, token: refreshedToken });
+    }
+
+    /* Doctor updates only their own signature PNG */
+    if (action === 'update_my_signature') {
+      if (!['doctor', 'admin'].includes(session.role)) {
+        return res.status(403).json({ error: 'Only doctors or admins can upload signatures.' });
+      }
+      const sigPng = String(payload.signature_png || '');
+      if (sigPng && !sigPng.startsWith('data:image/png;base64,')) {
+        return res.status(400).json({ error: 'Signature must be a PNG data URL.' });
+      }
+      const r = await sbFetch(
+        `${SUPABASE_URL}/rest/v1/camp_users?id=eq.${encodeURIComponent(session.uid)}`,
+        {
+          method: 'PATCH',
+          headers: makeHeaders(SUPABASE_KEY, { Prefer: 'return=representation' }),
+          body: JSON.stringify({ signature_png: sigPng, updated_at: new Date().toISOString() }),
+          signal: controller.signal
+        }
+      );
+      const updated = Array.isArray(r.data) && r.data[0] ? stripPassword(r.data[0]) : null;
+      return res.status(200).json({ user: updated });
+    }
+
+    /* ---------------- 7. PROTECTED TABLE CRUD WITH ROLE CHECKS -------------- */
+    if (!ALLOWED_TABLES.has(table)) {
+      return res.status(400).json({ error: 'Invalid table' });
+    }
+
+    const isAdmin = session.role === 'admin';
+    const isDoctor = session.role === 'doctor';
 
     if (action === 'select') {
+      if (table === 'camp_users' && !isAdmin) return res.status(403).json({ error: 'Admin access required' });
+      if (table === 'camp_callbacks' && !isAdmin) return res.status(403).json({ error: 'Admin access required' });
+      if (table === 'camp_blood_requests' && !isAdmin) return res.status(403).json({ error: 'Admin access required' });
+      if (table === 'camp_medicines' && !isAdmin && !isDoctor) {
+        return res.status(403).json({ error: 'Medicine DB restricted to Doctor/Admin' });
+      }
+
       const qs = new URLSearchParams({ select: '*' });
       if (order && /^[a-zA-Z0-9_.,\s]+$/.test(String(order))) {
         qs.append('order', String(order).trim());
@@ -87,60 +491,91 @@ module.exports = async function handler(req, res) {
         qs.set('offset', String(safeOffset));
       }
 
-      // Compute exact total count only on first page (keeps next chunks fast)
-      if (safeOffset === 0) {
-        headers.Prefer = 'count=exact';
-      }
+      const reqHeaders = makeHeaders(SUPABASE_KEY, safeOffset === 0 ? { Prefer: 'count=exact' } : {});
+      const r = await sbFetch(`${SUPABASE_URL}/rest/v1/${table}?${qs.toString()}`, {
+        method: 'GET',
+        headers: reqHeaders,
+        signal: controller.signal
+      });
 
-      url += `?${qs.toString()}`;
-    } else if (action === 'upsert') {
-      if (!record || typeof record !== 'object') {
-        return res.status(400).json({ error: 'Missing record for upsert' });
-      }
-      if (Array.isArray(record) && record.length === 0) {
-        return res.status(200).json({ data: [], count: 0 });
-      }
-      method = 'POST';
-      url += '?on_conflict=id';
-      headers.Prefer = 'resolution=merge-duplicates,return=representation';
-      body = JSON.stringify(record);
-    } else if (action === 'delete') {
-      if (id === undefined || id === null || String(id).trim() === '') {
-        return res.status(400).json({ error: 'Missing id for delete' });
-      }
-      method = 'DELETE';
-      url += `?id=eq.${encodeURIComponent(String(id).trim())}`;
-    } else {
-      return res.status(400).json({ error: 'Invalid action' });
+      const outData = table === 'camp_users' && Array.isArray(r.data) ? r.data.map(stripPassword) : r.data;
+      return res.status(200).json({ data: outData, count: parseContentRangeTotal(r.rangeHeader) });
     }
 
-    const sbRes = await fetch(url, { method, headers, body, signal: controller.signal });
-    const rawText = await sbRes.text();
-    let data = null;
-
-    if (rawText) {
-      try {
-        data = JSON.parse(rawText);
-      } catch {
-        data = { message: rawText.slice(0, 200) };
+    if (action === 'upsert') {
+      if (!record || typeof record !== 'object' || Array.isArray(record)) {
+        return res.status(400).json({ error: 'Single record object required' });
       }
+      if (table === 'camp_settings' && !isAdmin) return res.status(403).json({ error: 'Admin access required' });
+      if (table === 'camp_users' && !isAdmin) return res.status(403).json({ error: 'Admin access required' });
+      if (table === 'camp_callbacks' && !isAdmin) return res.status(403).json({ error: 'Admin access required' });
+      if (table === 'camp_blood_requests' && !isAdmin) return res.status(403).json({ error: 'Admin access required' });
+      if (table === 'camp_medicines' && !isAdmin && !isDoctor) {
+        return res.status(403).json({ error: 'Medicine DB restricted to Doctor/Admin' });
+      }
+
+      // Special safe handling for camp_users so passwords are never leaked or overwritten with blanks
+      if (table === 'camp_users') {
+        const cleanRec = { ...record };
+        if (cleanRec.login_id) cleanRec.login_id = sanitizeLoginId(cleanRec.login_id);
+        const hasNewPass = typeof cleanRec.password === 'string' && cleanRec.password.trim().length > 0;
+
+        if (!hasNewPass) {
+          delete cleanRec.password;
+          if (!cleanRec.id) return res.status(400).json({ error: 'Password required for new account.' });
+          const r = await sbFetch(
+            `${SUPABASE_URL}/rest/v1/camp_users?id=eq.${encodeURIComponent(String(cleanRec.id))}`,
+            {
+              method: 'PATCH',
+              headers: makeHeaders(SUPABASE_KEY, { Prefer: 'return=representation' }),
+              body: JSON.stringify(cleanRec),
+              signal: controller.signal
+            }
+          );
+          if (!Array.isArray(r.data) || r.data.length === 0) {
+            return res.status(400).json({ error: 'Password required for creating a new account.' });
+          }
+          return res.status(200).json({ data: r.data.map(stripPassword) });
+        }
+
+        cleanRec.password = hashPassword(cleanRec.password.trim());
+        const r = await sbFetch(`${SUPABASE_URL}/rest/v1/camp_users?on_conflict=id`, {
+          method: 'POST',
+          headers: makeHeaders(SUPABASE_KEY, { Prefer: 'resolution=merge-duplicates,return=representation' }),
+          body: JSON.stringify(cleanRec),
+          signal: controller.signal
+        });
+        return res.status(200).json({ data: Array.isArray(r.data) ? r.data.map(stripPassword) : [] });
+      }
+
+      const r = await sbFetch(`${SUPABASE_URL}/rest/v1/${table}?on_conflict=id`, {
+        method: 'POST',
+        headers: makeHeaders(SUPABASE_KEY, { Prefer: 'resolution=merge-duplicates,return=representation' }),
+        body: JSON.stringify(record),
+        signal: controller.signal
+      });
+      return res.status(200).json({ data: r.data, count: parseContentRangeTotal(r.rangeHeader) });
     }
 
-    if (!sbRes.ok) {
-      const msg = data?.message || data?.hint || data?.details || data?.error || `Supabase HTTP ${sbRes.status}`;
-      const code = data?.code ? `[${data.code}] ` : '';
-      return res.status(sbRes.status).json({ error: `${code}${msg}` });
+    if (action === 'delete') {
+      if (!isAdmin) return res.status(403).json({ error: 'Only Admin can delete records.' });
+      if (table === 'camp_settings') return res.status(403).json({ error: 'Cannot delete settings' });
+      if (!id || String(id).trim() === '') return res.status(400).json({ error: 'Missing id for delete' });
+
+      await sbFetch(`${SUPABASE_URL}/rest/v1/${table}?id=eq.${encodeURIComponent(String(id).trim())}`, {
+        method: 'DELETE',
+        headers: makeHeaders(SUPABASE_KEY),
+        signal: controller.signal
+      });
+      return res.status(200).json({ ok: true });
     }
 
-    return res.status(200).json({
-      data,
-      count: parseContentRangeTotal(sbRes.headers.get('content-range'))
-    });
+    return res.status(400).json({ error: 'Invalid action' });
   } catch (err) {
     if (err && err.name === 'AbortError') {
       return res.status(504).json({ error: 'Database request timed out' });
     }
-    return res.status(500).json({ error: 'Proxy connection failed' });
+    return res.status(err.status || 500).json({ error: err.message || 'Proxy connection failed' });
   } finally {
     clearTimeout(timeout);
   }
