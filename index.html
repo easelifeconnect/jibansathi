@@ -6152,6 +6152,7 @@ const CLOUD_PROXY_ENDPOINT = '/api/db';
       if (!p) return;
       const rec = {
         id: uid('cb'),
+        camp_id: p.camp_id || state.publicPatientCamp?.id || state.activeCampId || 'camp_01',
         patient_id: p.patient_id,
         patient_name: p.name,
         mobile: p.mobile,
