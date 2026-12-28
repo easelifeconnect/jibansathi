@@ -1744,6 +1744,22 @@
             </div>
             <div id="pub-vitals-grid" class="vitals-grid"></div>
             <div id="pub-ai-summary" style="margin-top:14px;padding:14px;border-radius:14px;background:var(--surface-subtle);border:1px solid var(--glass-border);"></div>
+            <div id="pub-bn-ai-box" class="hidden" style="margin-top:14px;padding:15px;border-radius:15px;background:linear-gradient(135deg,#fff7ed 0%,#ffffff 65%,#f0fdf4 100%);border:1.5px solid rgba(234,88,12,0.26);font-family:'Noto Serif Bengali',serif;">
+              <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px;padding-bottom:8px;border-bottom:1px dashed rgba(234,88,12,0.28);">
+                <strong style="font-size:15px;color:#c2410c;display:flex;align-items:center;gap:7px;">
+                  <i data-lucide="sparkles" style="width:16px;height:16px;"></i> সহজ বাংলায় AI রিপোর্ট ব্যাখ্যা
+                </strong>
+                <div class="btn-row">
+                  <button type="button" id="bn-speed-slow" class="quick-chip" style="font-family:var(--font-sans);font-size:11.5px;padding:4px 9px;" onclick="setBanglaVoiceRate(0.80)">ধীরে (0.8x)</button>
+                  <button type="button" id="bn-speed-norm" class="quick-chip active" style="font-family:var(--font-sans);font-size:11.5px;padding:4px 9px;" onclick="setBanglaVoiceRate(0.95)">স্বাভাবিক</button>
+                  <button type="button" class="btn btn-xs btn-amber" style="font-family:var(--font-sans);" onclick="toggleVoiceReadAloud()">
+                    <i data-lucide="volume-2" style="width:13px;height:13px;"></i> শুনুন / থামান
+                  </button>
+                </div>
+              </div>
+              <div id="pub-bn-voice-warn" class="hidden" style="margin-bottom:10px;padding:9px 11px;border-radius:10px;background:rgba(245,158,11,0.14);border:1px solid rgba(245,158,11,0.38);font-size:12.5px;color:#92400e;line-height:1.5;"></div>
+              <div id="pub-bn-ai-sentences" style="display:flex;flex-direction:column;gap:7px;font-size:14px;line-height:1.68;color:#1c1917;"></div>
+            </div>
           </div>
 
           <div class="glass-card">
@@ -2878,6 +2894,22 @@
                     <label class="form-label" for="doc-signing-name"><i data-lucide="user-check" style="width:14px;height:14px;"></i> Signing Doctor (Auto-Filled from Profile)</label>
                     <input id="doc-signing-name" class="form-control" type="text" placeholder="Dr. Name, MBBS (WBMC/NMC Reg No)" />
                   </div>
+                  <div style="padding:12px 14px;border-radius:13px;background:var(--surface-subtle);border:1px solid var(--glass-border);margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+                  <div>
+                    <div style="font-size:12.5px;font-weight:800;display:flex;align-items:center;gap:6px;">
+                      <i data-lucide="pen-tool" style="width:14px;height:14px;color:#ea580c;"></i> My Digital Signature PNG (Optional)
+                    </div>
+                    <div style="font-size:11.5px;color:var(--text-muted);">Printed automatically on A4 Rx PDFs · Transparent PNG best</div>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                    <img id="doc-sig-preview" src="" alt="Doctor Signature" class="hidden" style="height:40px;max-width:140px;object-fit:contain;background:#fff;border:1px solid var(--glass-border);border-radius:7px;padding:2px 6px;" />
+                    <label class="btn btn-xs btn-outline" style="cursor:pointer;">
+                      <i data-lucide="upload" style="width:13px;height:13px;"></i> Upload PNG
+                      <input id="doc-sig-file" type="file" accept="image/png,image/*" onchange="handleMyDoctorSigUpload(event)" class="hidden" />
+                    </label>
+                    <button type="button" id="doc-sig-clear-btn" class="btn btn-xs btn-danger hidden" onclick="clearMyDoctorSig()">Clear</button>
+                  </div>
+                </div>
                 </div>
 
                 <div class="btn-row">
@@ -3169,6 +3201,22 @@
                 <div style="display:flex;align-items:center;gap:8px;margin-top:4px;">
                   <img id="preview-logo-2" src="" alt="" class="hidden" style="width:40px;height:40px;object-fit:contain;border-radius:8px;background:#fff;border:1px solid var(--glass-border);" />
                   <button type="button" class="btn btn-xs btn-outline" onclick="clearOrgLogo(2)">Clear Logo 2</button>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="set-doc-sig">Default Doctor Signature (PNG — Optional)</label>
+                <input id="set-doc-sig" class="form-control" type="file" accept="image/*" onchange="handleBrandAssetUpload(event, 'doctor_signature', 360, 120)" style="padding:7px;" />
+                <div style="display:flex;align-items:center;gap:8px;margin-top:4px;">
+                  <img id="preview-doc-sig" src="" alt="" class="hidden" style="height:36px;max-width:130px;object-fit:contain;border-radius:7px;background:#fff;border:1px solid var(--glass-border);padding:2px;" />
+                  <button type="button" class="btn btn-xs btn-outline" onclick="clearBrandAsset('doctor_signature')">Clear Sig</button>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="set-camp-stamp">Official Registered Camp Stamp (PNG — Optional)</label>
+                <input id="set-camp-stamp" class="form-control" type="file" accept="image/*" onchange="handleBrandAssetUpload(event, 'camp_stamp', 260, 260)" style="padding:7px;" />
+                <div style="display:flex;align-items:center;gap:8px;margin-top:4px;">
+                  <img id="preview-camp-stamp" src="" alt="" class="hidden" style="width:44px;height:44px;object-fit:contain;border-radius:8px;background:#fff;border:1px solid var(--glass-border);padding:2px;" />
+                  <button type="button" class="btn btn-xs btn-outline" onclick="clearBrandAsset('camp_stamp')">Clear Stamp</button>
                 </div>
               </div>
             </div>
@@ -3573,6 +3621,7 @@
       SYNC_QUEUE: 'jibansathi_v30_sync_queue',
       SB_CONFIG: 'jibansathi_v30_sb_config',
       THEME: 'jibansathi_v30_theme'
+      TOKEN: 'jibansathi_v30_token',
     };
 
     const DEFAULT_SETTINGS = {
@@ -3775,6 +3824,14 @@
       rxManualMode: false,
       rxEditIndex: -1,
 
+      sessionToken: '',
+      publicStats: null,
+      isLoadingMeds: false,
+      lastCloudError: '',
+      bnVoiceRate: 0.95,
+      bnSpeechSegments: [],
+      bnSpeechIdx: -1,
+
       thermalPatient: null,
       thermalWidth: '58',
       thermalDual: true,
@@ -3932,28 +3989,30 @@
       setTimeout(() => el.remove(), 3800);
     }
 
-/* =========================================================================
-       6. LOCAL PERSISTENCE + SECURE VERCEL PROXY (/api/db) & OFFLINE SYNC ENGINE
-       Zero Supabase URL or API Key exists anywhere in browser code or storage
-       ========================================================================= */
-    const CLOUD_PROXY_ENDPOINT = '/api/db';
+const CLOUD_PROXY_ENDPOINT = '/api/db';
 
     function canUseCloudProxy() {
       return navigator.onLine && window.location.protocol !== 'file:';
     }
 
-    async function cloudApi(payload, timeoutMs = 8000) {
+    async function cloudApi(payload, timeoutMs = 10000) {
       if (!canUseCloudProxy()) throw new Error('Offline or local file mode');
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), timeoutMs);
+      const headers = { 'Content-Type': 'application/json' };
+      if (state.sessionToken) headers.Authorization = `Bearer ${state.sessionToken}`;
+
       try {
         const res = await fetch(CLOUD_PROXY_ENDPOINT, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers,
           body: JSON.stringify(payload),
           signal: controller.signal
         });
         const json = await res.json().catch(() => ({}));
+        if (res.status === 401 && state.sessionToken && !['login', 'verify_session'].includes(payload.action)) {
+          clearAuthSession(true);
+        }
         if (!res.ok) throw new Error(json.error || `HTTP ${res.status}`);
         return json;
       } finally {
@@ -3961,217 +4020,205 @@
       }
     }
 
+    function clearAuthSession(notify = false) {
+      state.currentUser = null;
+      state.sessionToken = '';
+      state.patients = [];
+      state.users = [];
+      state.callbacks = [];
+      state.bloodRequests = [];
+      state.medicines = [];
+      state.syncQueue = [];
+      localStorage.removeItem(STORAGE_KEYS.TOKEN);
+      localStorage.removeItem(STORAGE_KEYS.SESSION);
+      localStorage.removeItem(STORAGE_KEYS.PATIENTS);
+      localStorage.removeItem(STORAGE_KEYS.USERS);
+      localStorage.removeItem(STORAGE_KEYS.CALLBACKS);
+      localStorage.removeItem(STORAGE_KEYS.BLOOD_REQS);
+      localStorage.removeItem(STORAGE_KEYS.MEDICINES);
+      localStorage.removeItem(STORAGE_KEYS.SYNC_QUEUE);
+      syncSessionUI();
+      if (notify) {
+        switchView('public');
+        showToast('Session expired — please log in again.', 'warn');
+      }
+    }
+
     function loadLocalState() {
       try {
-        // Purge any legacy client-side Supabase keys from old builds
         localStorage.removeItem('jibansathi_v30_sb_config');
-
         const s = JSON.parse(localStorage.getItem(STORAGE_KEYS.SETTINGS) || 'null');
         if (s) state.settings = { ...DEFAULT_SETTINGS, ...s };
 
-        const savedUsers = JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS) || 'null');
-        state.users = Array.isArray(savedUsers)
-          ? savedUsers.filter(u => u && u.role !== 'volunteer')
-          : [];
-
+        const tok = localStorage.getItem(STORAGE_KEYS.TOKEN) || '';
         const savedSession = JSON.parse(localStorage.getItem(STORAGE_KEYS.SESSION) || 'null');
-        if (savedSession && savedSession.login_id) state.currentUser = savedSession;
-
-        state.patients = JSON.parse(localStorage.getItem(STORAGE_KEYS.PATIENTS) || '[]');
-        state.callbacks = JSON.parse(localStorage.getItem(STORAGE_KEYS.CALLBACKS) || '[]');
-        state.bloodRequests = JSON.parse(localStorage.getItem(STORAGE_KEYS.BLOOD_REQS) || '[]');
-
-        const savedMeds = JSON.parse(localStorage.getItem(STORAGE_KEYS.MEDICINES) || 'null');
-        state.medicines = Array.isArray(savedMeds) && savedMeds.length > 0 ? savedMeds : [...SEED_MEDICINES];
-
-        state.syncQueue = JSON.parse(localStorage.getItem(STORAGE_KEYS.SYNC_QUEUE) || '[]');
+        if (tok && savedSession && savedSession.login_id) {
+          state.sessionToken = tok;
+          state.currentUser = savedSession;
+          // Load cached staff records only when a valid session exists
+          state.patients = JSON.parse(localStorage.getItem(STORAGE_KEYS.PATIENTS) || '[]');
+          state.syncQueue = JSON.parse(localStorage.getItem(STORAGE_KEYS.SYNC_QUEUE) || '[]');
+        } else {
+          // Ensure zero lingering patient/user PII when logged out
+          state.patients = [];
+          state.users = [];
+          state.medicines = [];
+          localStorage.removeItem(STORAGE_KEYS.PATIENTS);
+          localStorage.removeItem(STORAGE_KEYS.USERS);
+          localStorage.removeItem(STORAGE_KEYS.MEDICINES);
+        }
       } catch (e) {
         console.warn('Local state fallback:', e);
-        state.users = [];
-        state.medicines = [...SEED_MEDICINES];
       }
     }
+
     function persistLocalState() {
       try {
         localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(state.settings));
-        localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(state.users));
-        localStorage.setItem(STORAGE_KEYS.PATIENTS, JSON.stringify(state.patients));
-        localStorage.setItem(STORAGE_KEYS.CALLBACKS, JSON.stringify(state.callbacks));
-        localStorage.setItem(STORAGE_KEYS.BLOOD_REQS, JSON.stringify(state.bloodRequests));
-        localStorage.setItem(STORAGE_KEYS.MEDICINES, JSON.stringify(state.medicines));
-        localStorage.setItem(STORAGE_KEYS.SYNC_QUEUE, JSON.stringify(state.syncQueue));
-        if (state.currentUser) {
+        if (state.currentUser && state.sessionToken) {
+          localStorage.setItem(STORAGE_KEYS.TOKEN, state.sessionToken);
           localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(state.currentUser));
-        } else {
-          localStorage.removeItem(STORAGE_KEYS.SESSION);
+          localStorage.setItem(STORAGE_KEYS.PATIENTS, JSON.stringify(state.patients));
+          localStorage.setItem(STORAGE_KEYS.SYNC_QUEUE, JSON.stringify(state.syncQueue));
         }
-      } catch (e) {
+      } catch {
         showToast('Device storage nearly full — export a JSON backup in Admin.', 'warn');
+      }
+      try {
+        if (state.currentUser && ['doctor', 'admin'].includes(state.currentUser.role) && state.medicines.length > 0 && state.medicines.length <= 2500) {
+          localStorage.setItem(STORAGE_KEYS.MEDICINES, JSON.stringify(state.medicines));
+        } else {
+          localStorage.removeItem(STORAGE_KEYS.MEDICINES);
+        }
+      } catch {
+        localStorage.removeItem(STORAGE_KEYS.MEDICINES);
       }
       updateSyncStatusUI();
     }
 
-    function updateSyncStatusUI() {
-      const dot = document.getElementById('sync-dot');
-      const txt = document.getElementById('sync-status-text');
-      const qBadge = document.getElementById('sync-queue-count');
-      if (!dot || !txt || !qBadge) return;
-
-      const qLen = state.syncQueue.length;
-      if (qLen > 0) {
-        qBadge.textContent = `${qLen}`;
-        qBadge.classList.remove('hidden');
-      } else {
-        qBadge.classList.add('hidden');
-      }
-
-      if (!navigator.onLine) {
-        dot.className = 'sync-dot offline';
-        txt.textContent = 'Offline Queue';
-      } else if (state.isCloudConnected) {
-        dot.className = 'sync-dot';
-        txt.textContent = 'Cloud Secure';
-      } else {
-        dot.className = 'sync-dot offline';
-        txt.textContent = 'Local Ready';
-      }
-    }
-
-    async function enqueueAndSync(table, op, record) {
-      persistLocalState();
-      if (!canUseCloudProxy()) {
-        state.syncQueue.push({ id: uid('sq'), table, op, record, ts: Date.now() });
-        persistLocalState();
-        return;
-      }
-
+    async function loadPublicBootstrap() {
+      if (!canUseCloudProxy()) return;
       try {
-        if (op === 'delete') {
-          await cloudApi({ table, action: 'delete', id: record.id });
-        } else {
-          await cloudApi({ table, action: 'upsert', record });
-        }
-      } catch (err) {
-        console.warn(`Cloud push deferred (${table}):`, err.message);
-        state.syncQueue.push({ id: uid('sq'), table, op, record, ts: Date.now() });
+        const res = await cloudApi({ action: 'public_bootstrap' }, 12000);
+        if (res.settings) state.settings = { ...DEFAULT_SETTINGS, ...res.settings };
+        if (typeof res.medicineCount === 'number') state.cloudMedicineCount = res.medicineCount;
+        if (res.stats) state.publicStats = res.stats;
+        state.isCloudConnected = true;
         persistLocalState();
+        refreshAllUI();
+      } catch (err) {
+        state.lastCloudError = err.message || 'Bootstrap failed';
+        state.isCloudConnected = false;
+        updateSyncStatusUI();
       }
-    }
-
-    async function flushOfflineSyncQueue() {
-      if (!canUseCloudProxy() || state.syncQueue.length === 0) return;
-      const remaining = [];
-      for (const item of state.syncQueue) {
-        try {
-          if (item.op === 'delete') {
-            await cloudApi({ table: item.table, action: 'delete', id: item.record.id });
-          } else {
-            await cloudApi({ table: item.table, action: 'upsert', record: item.record });
-          }
-        } catch {
-          remaining.push(item);
-        }
-      }
-      state.syncQueue = remaining;
-      persistLocalState();
     }
 
     async function fetchAllTableChunks(table, order, chunkSize = 1000, maxRows = 15000) {
-      const first = await cloudApi({
-        table,
-        action: 'select',
-        order,
-        limit: chunkSize,
-        offset: 0
-      }, 15000);
-
+      const first = await cloudApi({ table, action: 'select', order, limit: chunkSize, offset: 0 }, 15000);
       const total = typeof first.count === 'number' ? first.count : null;
       const rows = Array.isArray(first.data) ? [...first.data] : [];
-
       if (total === null || rows.length === 0 || rows.length >= total) {
         return { data: rows, count: total ?? rows.length };
       }
 
-      const step = rows.length; // Works even if Supabase db-max-rows is below 1000
+      const step = rows.length;
       const targetTotal = Math.min(total, maxRows);
       const offsets = [];
-      for (let off = step; off < targetTotal; off += step) {
-        offsets.push(off);
-      }
+      for (let off = step; off < targetTotal; off += step) offsets.push(off);
 
-      // 3 chunks at a time to stay light on mobile network & Vercel
       for (let i = 0; i < offsets.length; i += 3) {
         const batch = offsets.slice(i, i + 3);
         const results = await Promise.all(
-          batch.map(off => cloudApi({
-            table,
-            action: 'select',
-            order,
-            limit: step,
-            offset: off
-          }, 15000))
+          batch.map(off => cloudApi({ table, action: 'select', order, limit: step, offset: off }, 15000))
         );
-        results.forEach(r => {
-          if (Array.isArray(r.data)) rows.push(...r.data);
-        });
+        results.forEach(r => { if (Array.isArray(r.data)) rows.push(...r.data); });
       }
 
-      // Deduplicate by id safely
       const seen = new Set();
       const uniqueRows = rows.filter(r => {
         if (!r || !r.id || seen.has(r.id)) return false;
         seen.add(r.id);
         return true;
       });
-
       return { data: uniqueRows, count: total };
     }
 
-    async function pullAllCloudTables(includeMedicines = true) {
-      if (!canUseCloudProxy()) return;
+    // ONLY Doctor or Admin downloads the ~6,000 medicines (zero data waste on public/other desks)
+    async function loadMedicinesIfAllowed(force = false) {
+      if (!canUseCloudProxy() || !state.currentUser || !state.sessionToken) return;
+      if (!['doctor', 'admin'].includes(state.currentUser.role)) return;
+      if (state.isLoadingMeds) return;
+      if (!force && state.medicines.length > 0 && state.cloudMedicineCount !== null && state.medicines.length >= state.cloudMedicineCount) return;
+
+      state.isLoadingMeds = true;
       try {
-        const shouldFetchMeds = includeMedicines || state.medicines.length <= 1000;
-        const tasks = [
+        const medRes = await fetchAllTableChunks('camp_medicines', 'brand.asc.nullslast,id.asc', 1000, 15000);
+        if (Array.isArray(medRes.data)) {
+          state.medicines = medRes.data;
+          state.cloudMedicineCount = typeof medRes.count === 'number' ? medRes.count : medRes.data.length;
+          persistLocalState();
+          populateCategoryFilters();
+          if (state.activeView === 'admin') renderAdminMedicinesTable();
+          updateMedicineCountUI();
+        }
+      } catch (err) {
+        console.warn('Medicine chunk load warning:', err.message);
+      } finally {
+        state.isLoadingMeds = false;
+      }
+    }
+
+    async function pullAllCloudTables(includeMedicines = false) {
+      if (!canUseCloudProxy()) return;
+      if (!state.currentUser || !state.sessionToken) {
+        return loadPublicBootstrap();
+      }
+
+      try {
+        const isAdmin = state.currentUser.role === 'admin';
+        const isDocOrAdmin = ['doctor', 'admin'].includes(state.currentUser.role);
+
+        const reqs = [
           cloudApi({ table: 'camp_settings', action: 'select', filters: { id: 'eq.primary' } }),
-          cloudApi({ table: 'camp_users', action: 'select', order: 'created_at.desc' }),
-          fetchAllTableChunks('camp_patients', 'updated_at.desc.nullslast,id.asc', 1000, 15000),
-          cloudApi({ table: 'camp_callbacks', action: 'select', order: 'created_at.desc' }),
-          cloudApi({ table: 'camp_blood_requests', action: 'select', order: 'created_at.desc' })
+          fetchAllTableChunks('camp_patients', 'updated_at.desc.nullslast,id.asc', 1000, 15000)
         ];
-        if (shouldFetchMeds) {
-          tasks.push(fetchAllTableChunks('camp_medicines', 'brand.asc.nullslast,id.asc', 1000, 15000));
+        if (isAdmin) {
+          reqs.push(
+            cloudApi({ table: 'camp_users', action: 'select', order: 'created_at.desc' }),
+            cloudApi({ table: 'camp_callbacks', action: 'select', order: 'created_at.desc' }),
+            cloudApi({ table: 'camp_blood_requests', action: 'select', order: 'created_at.desc' })
+          );
         }
 
-        const [setRes, usrRes, ptRes, cbRes, brRes, medRes] = await Promise.all(tasks);
+        const results = await Promise.all(reqs);
+        const setRes = results[0];
+        const ptRes = results[1];
 
         if (Array.isArray(setRes.data) && setRes.data[0]) {
           state.settings = { ...DEFAULT_SETTINGS, ...setRes.data[0] };
         }
-
-        if (Array.isArray(usrRes.data)) {
-          state.users = usrRes.data.filter(u => u && u.role !== 'volunteer');
-          if (state.currentUser) {
-            const freshUser = state.users.find(u => u.id === state.currentUser.id || u.login_id === state.currentUser.login_id);
-            if (freshUser && freshUser.status === 'approved') state.currentUser = freshUser;
-          }
-        }
-
         if (Array.isArray(ptRes.data)) state.patients = ptRes.data;
-        if (Array.isArray(cbRes.data)) state.callbacks = cbRes.data;
-        if (Array.isArray(brRes.data)) state.bloodRequests = brRes.data;
 
-        if (shouldFetchMeds && medRes) {
-          if (Array.isArray(medRes.data) && medRes.data.length > 0) {
-            state.medicines = medRes.data;
-            state.cloudMedicineCount = typeof medRes.count === 'number' ? medRes.count : medRes.data.length;
-          } else if (Array.isArray(medRes.data) && medRes.data.length === 0) {
-            await cloudApi({ table: 'camp_medicines', action: 'upsert', record: SEED_MEDICINES });
+        if (isAdmin) {
+          const usrRes = results[2];
+          const cbRes = results[3];
+          const brRes = results[4];
+          if (Array.isArray(usrRes.data)) {
+            state.users = usrRes.data.filter(u => u && u.role !== 'volunteer');
+            const freshSelf = state.users.find(u => u.id === state.currentUser.id);
+            if (freshSelf && freshSelf.status === 'approved') state.currentUser = freshSelf;
           }
+          if (Array.isArray(cbRes.data)) state.callbacks = cbRes.data;
+          if (Array.isArray(brRes.data)) state.bloodRequests = brRes.data;
         }
 
         state.isCloudConnected = true;
         persistLocalState();
         refreshAllUI();
+
+        if (includeMedicines && isDocOrAdmin) {
+          loadMedicinesIfAllowed(false);
+        }
       } catch (err) {
         console.warn('Cloud proxy pull warning:', err.message);
         state.lastCloudError = err.message || 'Unknown error';
@@ -4186,13 +4233,33 @@
         updateSyncStatusUI();
         return;
       }
-      flushOfflineSyncQueue().then(() => pullAllCloudTables(true));
+
+      if (state.sessionToken) {
+        cloudApi({ action: 'verify_session' }, 8000)
+          .then(res => {
+            if (res.user) {
+              state.currentUser = res.user;
+              if (res.token) state.sessionToken = res.token;
+              syncSessionUI();
+              return flushOfflineSyncQueue().then(() => pullAllCloudTables(true));
+            }
+          })
+          .catch(() => {
+            clearAuthSession(false);
+            loadPublicBootstrap();
+          });
+      } else {
+        loadPublicBootstrap();
+      }
+
       clearInterval(state.cloudPollTimer);
       state.cloudPollTimer = setInterval(() => {
         if (!document.hidden && canUseCloudProxy()) {
-          flushOfflineSyncQueue().then(() => pullAllCloudTables(false));
+          if (state.currentUser && state.sessionToken) {
+            flushOfflineSyncQueue().then(() => pullAllCloudTables(false));
+          }
         }
-      }, 12000);
+      }, 15000);
     }
 
     async function manualCloudSync() {
@@ -4200,26 +4267,22 @@
         showToast('Offline or opened locally — deploy on Vercel to enable secure cloud sync.', 'warn');
         return;
       }
-      showOrbital('Syncing Secure Cloud...', 'Loading all records in chunks via /api/db');
-      await flushOfflineSyncQueue();
-      await pullAllCloudTables(true);
-      if (state.isCloudConnected) {
-        finishOrbitalSuccess('Cloud Synced!', `${state.medicines.length.toLocaleString('en-IN')} medicines loaded`);
+      showOrbital('Syncing Secure Cloud...', state.currentUser ? 'Updating authorized workspace' : 'Updating live camp statistics');
+      if (state.currentUser && state.sessionToken) {
+        await flushOfflineSyncQueue();
+        await pullAllCloudTables(true);
+        if (['doctor', 'admin'].includes(state.currentUser.role)) {
+          await loadMedicinesIfAllowed(true);
+        }
       } else {
-        hideOrbital();
-        showToast('Cloud sync failed: ' + (state.lastCloudError || 'Check /api/db & Vercel Env Vars.'), 'error');
+        await loadPublicBootstrap();
       }
-    }
-    async function manualCloudSync() {
-      if (!canUseCloudProxy()) {
-        showToast('Offline or opened locally — deploy on Vercel to enable secure cloud sync.', 'warn');
-        return;
-      }
-      showOrbital('Syncing Secure Cloud...', 'Fetching latest camp records via server proxy');
-      await flushOfflineSyncQueue();
-      await pullAllCloudTables();
+
       if (state.isCloudConnected) {
-        finishOrbitalSuccess('Cloud Synced!', 'Live & protected via server proxy');
+        const sub = state.currentUser && ['doctor', 'admin'].includes(state.currentUser.role)
+          ? `${state.medicines.length.toLocaleString('en-IN')} medicines loaded`
+          : 'Live stats refreshed securely';
+        finishOrbitalSuccess('Cloud Synced!', sub);
       } else {
         hideOrbital();
         showToast('Cloud sync failed: ' + (state.lastCloudError || 'Check /api/db & Vercel Env Vars.'), 'error');
@@ -4395,165 +4458,7 @@
       switchView(getRoleMeta(state.currentUser.role).panel);
     }
 
-    /* Unified ID & Password Login — Verifies Live on Supabase camp_users + Auto-Routes */
-    async function handleUnifiedLogin(e) {
-      e.preventDefault();
-      const rawId = (document.getElementById('auth-login-id')?.value || '').trim().toUpperCase();
-      const rawPass = (document.getElementById('auth-login-pass')?.value || '').trim();
-      const errBox = document.getElementById('auth-login-error');
-      errBox?.classList.add('hidden');
 
-      showOrbital('Verifying Credentials...', `Authenticating ${rawId}...`);
-
-      try {
-        let matched = null;
-        let cloudFailed = false;
-        let cloudErrMsg = '';
-
-        try {
-          if (canUseCloudProxy()) {
-            const res = await cloudApi({
-              table: 'camp_users',
-              action: 'select',
-              filters: { login_id: `ilike.${rawId}` }
-            });
-            const data = Array.isArray(res.data) ? res.data[0] : null;
-            if (data) {
-              matched = data;
-              const idx = state.users.findIndex(u => u && u.id === data.id);
-              if (idx >= 0) state.users[idx] = data;
-              else state.users.unshift(data);
-            }
-          }
-        } catch (err) {
-          cloudFailed = true;
-          cloudErrMsg = err.message || 'Server error';
-          console.warn('Live user query fallback to local:', cloudErrMsg);
-        }
-
-        if (!matched) {
-          matched = state.users.find(u => u && String(u.login_id || '').toUpperCase() === rawId) || null;
-        }
-
-        if (!matched) {
-          hideOrbital();
-          if (errBox) {
-            errBox.textContent = cloudFailed
-              ? `Database connection failed (${cloudErrMsg}). Please try again.`
-              : 'Invalid Login ID or Password. Please check with the Camp Admin.';
-            errBox.classList.remove('hidden');
-          }
-          return;
-        }
-
-        if (String(matched.password) !== rawPass) {
-          hideOrbital();
-          if (errBox) {
-            errBox.textContent = 'Invalid Login ID or Password. Please check with the Camp Admin.';
-            errBox.classList.remove('hidden');
-          }
-          return;
-        }
-
-        if (matched.status === 'pending') {
-          hideOrbital();
-          if (errBox) {
-            errBox.textContent = 'Your Doctor Registration is still PENDING Admin approval. Please wait for confirmation.';
-            errBox.classList.remove('hidden');
-          }
-          return;
-        }
-
-        if (matched.status === 'disabled') {
-          hideOrbital();
-          if (errBox) {
-            errBox.textContent = 'This account has been disabled by the Camp Administrator.';
-            errBox.classList.remove('hidden');
-          }
-          return;
-        }
-
-        state.currentUser = matched;
-        persistLocalState();
-        syncSessionUI();
-        document.getElementById('unified-login-form')?.reset();
-        closeModal('modal-portal-auth');
-
-        const meta = getRoleMeta(matched.role);
-        finishOrbitalSuccess(`Welcome, ${matched.full_name}!`, `Auto-routing to ${meta.label} Workspace...`, 860);
-        setTimeout(() => switchView(meta.panel), 320);
-      } catch (err) {
-        hideOrbital();
-        if (errBox) {
-          errBox.textContent = 'Login error: ' + (err.message || 'Please try again.');
-          errBox.classList.remove('hidden');
-        }
-      }
-    }
-
-    /* Doctor Self-Registration — Saves to Supabase camp_users as Pending for Admin Approval */
-    async function handleDoctorSelfRegister(e) {
-      e.preventDefault();
-      const fb = document.getElementById('dr-reg-feedback');
-      fb?.classList.add('hidden');
-
-      const fullName = document.getElementById('dr-reg-name').value.trim();
-      const qual = document.getElementById('dr-reg-qual').value.trim();
-      const spec = document.getElementById('dr-reg-spec').value.trim();
-      const nmc = document.getElementById('dr-reg-nmc').value.trim().toUpperCase();
-      const phone = document.getElementById('dr-reg-phone').value.trim().replace(/\D/g, '');
-      const loginId = document.getElementById('dr-reg-userid').value.trim().toUpperCase().replace(/\s+/g, '');
-      const password = document.getElementById('dr-reg-pass').value.trim();
-
-      const exists = state.users.some(u => String(u.login_id || '').toUpperCase() === loginId);
-      if (exists) {
-        if (fb) {
-          fb.textContent = `Login ID "${loginId}" is already taken. Try ${loginId}01 instead.`;
-          fb.style.background = 'rgba(220,38,38,0.12)';
-          fb.style.color = 'var(--crimson-600)';
-          fb.classList.remove('hidden');
-        }
-        return;
-      }
-
-      const nowIso = new Date().toISOString();
-      const newDoc = {
-        id: uid('doc'),
-        login_id: loginId,
-        password,
-        role: 'doctor',
-        full_name: /^dr\.?\s/i.test(fullName) ? fullName : `Dr. ${fullName}`,
-        qualification: qual,
-        specialization: spec || 'General Physician',
-        nmc_reg: nmc,
-        phone,
-        status: 'pending',
-        created_at: nowIso,
-        updated_at: nowIso
-      };
-
-      showOrbital('Submitting Doctor Registration...', 'Sending to Admin Approval Queue on Supabase');
-      state.users.unshift(newDoc);
-      await enqueueAndSync('camp_users', 'upsert', newDoc);
-
-      document.getElementById('doctor-self-reg-form')?.reset();
-      if (fb) {
-        fb.innerHTML = `Registration submitted for <strong>${esc(newDoc.full_name)}</strong> (ID: <code style="font-family:var(--font-mono);">${esc(loginId)}</code>). Once Admin approves your profile, your ID &amp; Password will activate immediately.`;
-        fb.style.background = 'rgba(22,163,74,0.12)';
-        fb.style.color = 'var(--emerald-600)';
-        fb.classList.remove('hidden');
-      }
-
-      finishOrbitalSuccess('Registration Submitted!', 'Awaiting Admin Approval');
-    }
-
-    function logoutCurrentUser() {
-      state.currentUser = null;
-      persistLocalState();
-      syncSessionUI();
-      switchView('public');
-      showToast('Logged out safely.', 'info');
-    }
 
     function switchView(view) {
       const protectedViews = ['registrar', 'vitals', 'lab', 'doctor', 'admin', 'dispensing'];
@@ -4567,6 +4472,10 @@
           showToast(`Access restricted to ${view.toUpperCase()} role only.`, 'error');
           return;
         }
+      }
+
+      if (view !== 'public' && typeof stopBanglaSpeech === 'function') {
+        stopBanglaSpeech();
       }
 
       state.activeView = view;
@@ -4583,8 +4492,8 @@
       if (view === 'vitals') renderCounter1Queue();
       if (view === 'dispensing') renderCounter4Queue();
       if (view === 'lab') renderLabDeskQueue();
-      if (view === 'doctor') { initSigPickerUI(); populateCategoryFilters(); renderDoctorQueue(); }
-      if (view === 'admin') renderAdminAllTabs();
+      if (view === 'doctor') { initSigPickerUI(); populateCategoryFilters(); renderDoctorQueue(); loadMedicinesIfAllowed(false); }
+      if (view === 'admin') { renderAdminAllTabs(); loadMedicinesIfAllowed(false); }
 
       window.scrollTo({ top: 0, behavior: 'smooth' });
       if (window.lucide) lucide.createIcons();
@@ -4804,59 +4713,7 @@
     /* =========================================================================
        9. VIEW 1: NO-LOGIN PUBLIC PORTAL, QR AUTO-LOOKUP & BENGALI VOICE ENGINE
        ========================================================================= */
-    async function handlePublicLookup(e) {
-      if (e) e.preventDefault();
-      const pid = (document.getElementById('pub-patient-id')?.value || '').trim().toUpperCase();
-      const mob = (document.getElementById('pub-mobile')?.value || '').trim().replace(/\D/g, '');
-      const errBox = document.getElementById('pub-lookup-error');
-      errBox?.classList.add('hidden');
-
-      showOrbital('Verifying Health Record...', `Checking ${pid} on Supabase`);
-
-      let match = null;
-      try {
-        if (canUseCloudProxy()) {
-          const res = await cloudApi({
-            table: 'camp_patients',
-            action: 'select',
-            filters: { patient_id: `ilike.${pid}`, mobile: `eq.${mob}` }
-          });
-          const data = Array.isArray(res.data) ? res.data[0] : null;
-          if (data) {
-            match = data;
-            const idx = state.patients.findIndex(x => x.id === data.id);
-            if (idx >= 0) state.patients[idx] = data;
-            else state.patients.unshift(data);
-          }
-        }
-      } catch (err) {
-        console.warn('Public cloud lookup fallback:', err.message);
-      }
-      if (!match) {
-        match = state.patients.find(p =>
-          String(p.patient_id || '').toUpperCase() === pid &&
-          String(p.mobile || '').replace(/\D/g, '') === mob
-        ) || null;
-      }
-
-      if (!match) {
-        hideOrbital();
-        if (errBox) {
-          errBox.textContent = 'No matching record found. Both Permanent Patient ID and 10-digit Mobile Number must match strictly.';
-          errBox.classList.remove('hidden');
-        }
-        document.getElementById('public-result-container')?.classList.add('hidden');
-        return;
-      }
-
-      if (state.isSpeaking && 'speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-        state.isSpeaking = false;
-      }
-      state.publicPatient = match;
-      renderPublicPatientView(match);
-      finishOrbitalSuccess('Record Verified!', `Loaded Visit #${match.visit_count || 1}`);
-    }
+   
 
     function checkUrlAutoLookup() {
       const params = new URLSearchParams(window.location.search);
@@ -4987,6 +4844,7 @@
             Diagnosis: ${esc(h.prescription?.diagnosis || 'Screening')}
           </div>`).join('');
       }
+      renderBanglaExplanationCard(p);
       if (window.lucide) lucide.createIcons();
     }
 
@@ -5063,12 +4921,342 @@
         .replace(/Apply Local/gi, 'অল্প পরিমাণে');
     }
 
-    function toggleVoiceReadAloud() {
+    /* =========================================================================
+       CLEAR BENGALI AI REPORT EXPLAINER & CHUNKED VOICE ENGINE (bn-IN Safe)
+       ========================================================================= */
+    let bnKeepAliveTimer = null;
+
+    function toBnDigits(val) {
+      const map = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
+      return String(val ?? '').replace(/\d/g, d => map[+d]);
+    }
+
+    function formatPidForBnSpeech(pid) {
+      return String(pid || '').toUpperCase().split('-').map(part => {
+        if (/^\d+$/.test(part)) return part.split('').map(toBnDigits).join(' ');
+        return part.split('').join(' ');
+      }).join(', ');
+    }
+
+    function formatDateBnSpeech(iso) {
+      if (!iso) return '';
+      const months = ['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return String(iso);
+      return `${toBnDigits(d.getDate())} ${months[d.getMonth()]} ${toBnDigits(d.getFullYear())}`;
+    }
+
+    function formatBloodBnSpeech(bg) {
+      if (!bg || bg === 'Unknown') return '';
+      return String(bg)
+        .replace('AB', 'এ বি').replace('A', 'এ').replace('B', 'বি').replace('O', 'ও')
+        .replace('+', ' পজিটিভ').replace('-', ' নেগেটিভ');
+    }
+
+    function buildBengaliAIExplanationSegments(p) {
+      if (!p) return [];
+      const segs = [];
+      const v = p.vitals || {};
+      const prev = getPreviousVisit(p);
+      const pv = prev?.vitals || null;
+
+      segs.push({
+        lang: 'bn-IN',
+        label: 'পরিচয়',
+        text: `নমস্কার ${p.name}। আপনার জীবনসাথী কেয়ার ড্রাইভ স্বাস্থ্য রিপোর্টটি সহজ বাংলায় বুঝিয়ে বলছি।`
+      });
+
+      if (p.allergies && !/^none|nil|no|-$/i.test(p.allergies.trim())) {
+        segs.push({
+          lang: 'bn-IN',
+          label: 'অ্যালার্জি সতর্কতা',
+          text: `সতর্কতা: আপনার ${p.allergies} থেকে অ্যালার্জি আছে। ডাক্তার দেখানোর সময় বা ওষুধ কেনার আগে এটি অবশ্যই জানাবেন।`
+        });
+      }
+
+      if (p.blood_group && p.blood_group !== 'Unknown') {
+        const bgStatusBn = p.blood_status === 'Lab-Verified' ? 'ল্যাব থেকে যাচাইকৃত' : 'আপনার জানানো';
+        segs.push({
+          lang: 'bn-IN',
+          label: 'রক্তের গ্রুপ',
+          text: `আপনার রক্তের গ্রুপ হলো ${formatBloodBnSpeech(p.blood_group)}, যা ${bgStatusBn}।`
+        });
+      }
+
+      // Blood Pressure — Clear clinical meaning
+      if (v.bp_sys && v.bp_dia) {
+        let bpMeaning = 'এটি একদম স্বাভাবিকের মধ্যে আছে।';
+        if (v.bp_sys >= 180 || v.bp_dia >= 120) bpMeaning = 'এটি বিপজ্জনকভাবে বেশি। দেরি না করে আজই নিকটবর্তী হাসপাতাল বা বিপিএইচসি-তে ডাক্তার দেখান।';
+        else if (v.bp_sys >= 140 || v.bp_dia >= 90) bpMeaning = 'এটি স্বাভাবিকের চেয়ে বেশি, অর্থাৎ হাই ব্লাড প্রেসার। খাবারে কাঁচা নুন ও তেল-মশলা কমান এবং নিয়মিত প্রেসার মাপুন।';
+        else if (v.bp_sys >= 130 || v.bp_dia >= 85) bpMeaning = 'এটি একটু বেশি বা বর্ডারলাইনে আছে। প্রতিদিন ত্রিশ মিনিট হাঁটুন ও নুন কম খান।';
+        else if (v.bp_sys < 90 || v.bp_dia < 60) bpMeaning = 'এটি স্বাভাবিকের চেয়ে কম। ওআরএস বা নুন-চিনির জল খান এবং হঠাৎ উঠে দাঁড়াবেন না।';
+
+        let deltaTxt = '';
+        if (pv?.bp_sys) {
+          const diff = v.bp_sys - pv.bp_sys;
+          if (diff > 0) deltaTxt = ` গত ভিজিটের তুলনায় উপরের প্রেসার ${toBnDigits(diff)} পয়েন্ট বেড়েছে।`;
+          else if (diff < 0) deltaTxt = ` গত ভিজিটের তুলনায় উপরের প্রেসার ${toBnDigits(Math.abs(diff))} পয়েন্ট কমেছে।`;
+        }
+        segs.push({
+          lang: 'bn-IN',
+          label: 'ব্লাড প্রেসার',
+          text: `আপনার ব্লাড প্রেসার ${toBnDigits(v.bp_sys)} বাই ${toBnDigits(v.bp_dia)}। সাধারণত ১২০ বাই ৮০ স্বাভাবিক ধরা হয়। ${bpMeaning}${deltaTxt}`
+        });
+      }
+
+      // Blood Sugar — Clear Fasting/PP/Random meaning
+      if (v.sugar) {
+        const isFasting = v.sugar_type === 'Fasting';
+        const sTypeBn = isFasting ? 'খালি পেটে' : v.sugar_type === 'PP' ? 'খাওয়ার পরে' : 'র‍্যান্ডম';
+        const normalTxt = isFasting ? 'খালি পেটে ১০০-এর নিচে স্বাভাবিক।' : 'খাওয়ার পরে বা র‍্যান্ডম ১৪০-এর নিচে স্বাভাবিক।';
+        let sgMeaning = 'সুগারের মাত্রা ভালো ও স্বাভাবিক আছে।';
+
+        if (v.sugar < 70) sgMeaning = 'এটি স্বাভাবিকের চেয়ে অনেক কম। মাথা ঘুরলে বা ঘাম দিলে এখনই চিনি বা গ্লুকোজ জল পান করুন এবং ডাক্তার দেখান।';
+        else if (v.sugar >= 300 || (isFasting && v.sugar >= 200)) sgMeaning = 'এটি খুব বেশি হাই সুগার। দ্রুত ডাক্তারের পরামর্শ নিন এবং প্রচুর জল পান করুন।';
+        else if ((isFasting && v.sugar >= 126) || (!isFasting && v.sugar >= 200)) sgMeaning = 'সুগার বেশি আছে। মিষ্টি, চিনি দেওয়া চা ও অতিরিক্ত ভাত কমিয়ে সবুজ শাকসবজি ও ডাল বেশি খান।';
+        else if ((isFasting && v.sugar >= 100) || (!isFasting && v.sugar >= 140)) sgMeaning = 'এটি বর্ডারলাইনে আছে। মিষ্টি ও ভাজাপোড়া কমিয়ে নিয়মিত হাঁটাচলা করুন।';
+
+        segs.push({
+          lang: 'bn-IN',
+          label: 'ব্লাড সুগার',
+          text: `আপনার ${sTypeBn} ব্লাড সুগার ${toBnDigits(v.sugar)}। ${normalTxt} ${sgMeaning}`
+        });
+      }
+
+      // Oxygen SpO2
+      if (v.spo2) {
+        const spMeaning = v.spo2 < 92
+          ? 'রক্তে অক্সিজেন অনেক কম। অবিলম্বে হাসপাতালে বা অ্যাম্বুলেন্স ১০৮-এ যোগাযোগ করুন।'
+          : v.spo2 < 95
+            ? 'অক্সিজেন কিছুটা কম। ডাক্তারকে অবশ্যই দেখান ও শ্বাসকষ্ট হলে দেরি করবেন না।'
+            : 'রক্তে অক্সিজেনের মাত্রা সম্পূর্ণ স্বাভাবিক ও ভালো আছে।';
+        segs.push({
+          lang: 'bn-IN',
+          label: 'অক্সিজেন (SpO2)',
+          text: `আপনার শরীরে অক্সিজেনের মাত্রা ${toBnDigits(v.spo2)} শতাংশ। ৯৫ শতাংশের উপরে থাকা স্বাভাবিক। ${spMeaning}`
+        });
+      }
+
+      // Temperature & Pulse & BMI
+      if (v.temp) {
+        const tMeaning = v.temp >= 102 ? 'বেশ বেশি জ্বর আছে। জলপট্টি দিন ও ডাক্তার দেখান।'
+          : v.temp >= 99.6 ? 'হালকা জ্বর রয়েছে। বিশ্রাম নিন ও পর্যাপ্ত জল পান করুন।'
+            : 'শরীরের তাপমাত্রা স্বাভাবিক আছে।';
+        segs.push({ lang: 'bn-IN', label: 'তাপমাত্রা', text: `আপনার শরীরের তাপমাত্রা ${toBnDigits(v.temp)} ডিগ্রি। ${tMeaning}` });
+      }
+
+      const bmi = computeBMI(v.weight, v.height);
+      if (v.weight) {
+        let bmiTxt = '';
+        if (bmi) {
+          if (bmi.value < 18.5) bmiTxt = ' ওজন কিছুটা কম; ডাল, ডিম, দুধ ও পুষ্টিকর খাবার বেশি খান।';
+          else if (bmi.value >= 25) bmiTxt = ' ওজন স্বাভাবিকের চেয়ে কিছুটা বেশি; প্রতিদিন হাঁটুন ও তেল-ভাজা কমান।';
+          else bmiTxt = ' ওজন ও উচ্চতার অনুপাত একদম ঠিক আছে।';
+        }
+        segs.push({ lang: 'bn-IN', label: 'ওজন', text: `আপনার ওজন ${toBnDigits(v.weight)} কেজি।${bmiTxt}` });
+      }
+
+      // Triage summary
+      const triage = p.triage_level || 'PENDING';
+      if (triage === 'RED') {
+        segs.push({ lang: 'bn-IN', label: 'ঝুঁকির স্তর', text: 'আপনার রিপোর্ট লাল সতর্কতায় রয়েছে। অনুগ্রহ করে দ্রুত ডাক্তারবাবুর পরামর্শ নিন।' });
+      } else if (triage === 'YELLOW') {
+        segs.push({ lang: 'bn-IN', label: 'ঝুঁকির স্তর', text: 'আপনার রিপোর্ট হলুদ সতর্কতায় রয়েছে। নিয়ম মেনে খাবার ও ওষুধ চললে সহজেই নিয়ন্ত্রণে থাকবে।' });
+      } else if (triage === 'GREEN') {
+        segs.push({ lang: 'bn-IN', label: 'ঝুঁকির স্তর', text: 'আপনার প্রাথমিক স্বাস্থ্য পরীক্ষা ভালো ও স্বাভাবিক অবস্থায় রয়েছে।' });
+      }
+
+      // Prescription medicines — crystal clear one by one
+      const meds = p.prescription?.medicines || [];
+      if (meds.length > 0) {
+        if (p.prescription.diagnosis) {
+          segs.push({ lang: 'bn-IN', label: 'রোগ নির্ণয়', text: `ডাক্তারবাবু আপনার সমস্যার প্রাথমিক কারণ লিখেছেন:` });
+          segs.push({ lang: /[\u0980-\u09FF]/.test(p.prescription.diagnosis) ? 'bn-IN' : 'en-IN', label: 'রোগ নির্ণয়', text: p.prescription.diagnosis });
+        }
+        segs.push({ lang: 'bn-IN', label: 'ওষুধ', text: `ডাক্তারবাবু মোট ${toBnDigits(meds.length)} টি ওষুধ দিয়েছেন। কোনটা কখন খাবেন মন দিয়ে শুনুন।` });
+        meds.forEach((m, i) => {
+          const sigBn = BENGALI_SIG_SPOKEN[m.sig] || BENGALI_SIG_SPOKEN.BDPC;
+          const doseBn = formatBengaliDose(m.dose);
+          const routeBn = m.route && m.route !== 'Oral' ? `, ${BENGALI_ROUTE_SPOKEN[m.route] || m.route}` : '';
+          segs.push({
+            lang: 'bn-IN',
+            label: `ওষুধ ${toBnDigits(i + 1)}`,
+            text: `ওষুধ নম্বর ${toBnDigits(i + 1)}: ${m.brand}। মাত্রা ${doseBn}${routeBn}, ${sigBn}, মোট ${toBnDigits(m.days)} দিন ব্যবহার করবেন।`
+          });
+        });
+
+        const customAdv = String(p.prescription.advice || '').trim();
+        if (customAdv) {
+          segs.push({
+            lang: /[\u0980-\u09FF]/.test(customAdv) ? 'bn-IN' : 'en-IN',
+            label: 'ডাক্তারের পরামর্শ',
+            text: customAdv
+          });
+        }
+
+        const fDate = p.prescription.followup_date || state.settings.next_followup_date;
+        if (fDate) {
+          segs.push({ lang: 'bn-IN', label: 'পরবর্তী চেকআপ', text: `পরবর্তী ফলো-আপ চেকআপের তারিখ ${formatDateBnSpeech(fDate)}। ওই দিন এই স্লিপটি অবশ্যই সঙ্গে আনবেন।` });
+        }
+      } else {
+        segs.push({ lang: 'bn-IN', label: 'প্রেসক্রিপশন', text: 'ডাক্তারবাবুর প্রেসক্রিপশন এখনো আপলোড হয়নি। কিছুক্ষণ পর আবার কিউআর স্ক্যান করে দেখে নিন।' });
+      }
+
+      segs.push({ lang: 'bn-IN', label: 'জরুরি বার্তা', text: 'বুকে ব্যথা, শ্বাসকষ্ট বা হঠাৎ অজ্ঞান হওয়ার মতো সমস্যা হলে দেরি না করে ১০৮ নম্বরে অ্যাম্বুলেন্স ডাকুন। ভালো থাকুন, সুস্থ থাকুন।' });
+      return segs;
+    }
+
+    function renderBanglaExplanationCard(p) {
+      const box = document.getElementById('pub-bn-ai-box');
+      const host = document.getElementById('pub-bn-ai-sentences');
+      if (!box || !host || !p) return;
+
+      const segs = buildBengaliAIExplanationSegments(p);
+      state.bnSpeechSegments = segs;
+      box.classList.remove('hidden');
+
+      host.innerHTML = segs.map((s, i) => `
+        <div data-bn-idx="${i}" style="padding:7px 11px;border-radius:10px;background:rgba(255,255,255,0.78);border:1px solid rgba(234,88,12,0.14);transition:all 200ms ease;">
+          <span style="font-size:11px;font-weight:800;color:#c2410c;margin-right:6px;">[${esc(s.label)}]</span>
+          <span>${esc(s.text)}</span>
+        </div>`).join('');
+    }
+
+    function setBanglaVoiceRate(rate) {
+      state.bnVoiceRate = rate;
+      document.getElementById('bn-speed-slow')?.classList.toggle('active', rate <= 0.85);
+      document.getElementById('bn-speed-norm')?.classList.toggle('active', rate > 0.85);
+      if (state.isSpeaking) {
+        stopBanglaSpeech();
+        toggleVoiceReadAloud();
+      }
+    }
+
+    function ensureVoicesLoaded() {
+      return new Promise(resolve => {
+        if (!('speechSynthesis' in window)) return resolve([]);
+        const now = window.speechSynthesis.getVoices();
+        if (now && now.length > 0) return resolve(now);
+        const timer = setTimeout(() => resolve(window.speechSynthesis.getVoices() || []), 1200);
+        window.speechSynthesis.onvoiceschanged = () => {
+          clearTimeout(timer);
+          resolve(window.speechSynthesis.getVoices() || []);
+        };
+      });
+    }
+
+    function stopBanglaSpeech() {
+      state.isSpeaking = false;
+      state.bnSpeechIdx = -1;
+      clearInterval(bnKeepAliveTimer);
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      document.querySelectorAll('#pub-bn-ai-sentences [data-bn-idx]').forEach(el => {
+        el.style.background = 'rgba(255,255,255,0.78)';
+        el.style.borderColor = 'rgba(234,88,12,0.14)';
+        el.style.fontWeight = '400';
+      });
       const btn = document.getElementById('pub-voice-btn');
+      if (btn) {
+        btn.innerHTML = '<i data-lucide="volume-2" style="width:16px;height:16px;"></i> বাংলায় রিপোর্ট শুনুন (Audio)';
+        if (window.lucide) lucide.createIcons();
+      }
+    }
+
+    function highlightBnSentence(idx) {
+      document.querySelectorAll('#pub-bn-ai-sentences [data-bn-idx]').forEach(el => {
+        const active = parseInt(el.dataset.bnIdx, 10) === idx;
+        el.style.background = active ? '#ffedd5' : 'rgba(255,255,255,0.78)';
+        el.style.borderColor = active ? '#ea580c' : 'rgba(234,88,12,0.14)';
+        el.style.fontWeight = active ? '700' : '400';
+        if (active) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      });
+    }
+
+    async function toggleVoiceReadAloud() {
       if (!('speechSynthesis' in window)) {
-        showToast('Ei browser-e Bangla audio reading support korche na.', 'warn');
+        showToast('Ei browser-e voice reading support kore na — nicher Bangla text porun.', 'warn');
         return;
       }
+      if (state.isSpeaking) {
+        stopBanglaSpeech();
+        return;
+      }
+      const p = state.publicPatient;
+      if (!p) return;
+
+      const warnBox = document.getElementById('pub-bn-voice-warn');
+      warnBox?.classList.add('hidden');
+
+      const voices = await ensureVoicesLoaded();
+      const bnVoice = voices.find(v => /^bn[-_]IN$/i.test(v.lang))
+        || voices.find(v => /^bn/i.test(v.lang))
+        || voices.find(v => /bengali|bangla/i.test(v.name))
+        || null;
+      const enVoice = voices.find(v => /^en[-_]IN$/i.test(v.lang))
+        || voices.find(v => /^en/i.test(v.lang))
+        || null;
+
+      if (!bnVoice && warnBox) {
+        warnBox.innerHTML = 'আপনার ফোন বা কম্পিউটারে <strong>বাংলা (India)</strong> ভয়েস প্যাক ইনস্টল করা নেই, তাই অডিও স্পষ্ট নাও শোনা যেতে পারে। নিচের সহজ বাংলা লেখাটি পড়ে নিন — অথবা Android-এ <em>Settings → Text-to-speech → Speech Services by Google → Install voice data → Bengali (India)</em> চালু করুন।';
+        warnBox.classList.remove('hidden');
+      }
+
+      const segs = state.bnSpeechSegments.length ? state.bnSpeechSegments : buildBengaliAIExplanationSegments(p);
+      state.bnSpeechSegments = segs;
+      state.isSpeaking = true;
+      state.bnSpeechIdx = 0;
+
+      const btn = document.getElementById('pub-voice-btn');
+      if (btn) {
+        btn.innerHTML = '<i data-lucide="square" style="width:16px;height:16px;"></i> পড়া বন্ধ করুন (Stop)';
+        if (window.lucide) lucide.createIcons();
+      }
+
+      window.speechSynthesis.cancel();
+      clearInterval(bnKeepAliveTimer);
+      // Prevents Chrome Android/Desktop 15s speech freeze bug
+      bnKeepAliveTimer = setInterval(() => {
+        if (state.isSpeaking && window.speechSynthesis.speaking && !window.speechSynthesis.paused) {
+          window.speechSynthesis.resume();
+        }
+      }, 9000);
+
+      const speakNext = () => {
+        if (!state.isSpeaking) return;
+        if (state.bnSpeechIdx >= segs.length) {
+          stopBanglaSpeech();
+          return;
+        }
+        const seg = segs[state.bnSpeechIdx];
+        highlightBnSentence(state.bnSpeechIdx);
+
+        const utter = new SpeechSynthesisUtterance(seg.text);
+        if (seg.lang === 'en-IN' && enVoice) {
+          utter.lang = 'en-IN';
+          utter.voice = enVoice;
+        } else {
+          utter.lang = 'bn-IN';
+          if (bnVoice) utter.voice = bnVoice;
+        }
+        utter.rate = state.bnVoiceRate || 0.95;
+        utter.pitch = 1.0;
+
+        utter.onend = () => {
+          if (!state.isSpeaking) return;
+          state.bnSpeechIdx++;
+          setTimeout(speakNext, 180);
+        };
+        utter.onerror = () => {
+          if (!state.isSpeaking) return;
+          state.bnSpeechIdx++;
+          setTimeout(speakNext, 120);
+        };
+
+        window.speechSynthesis.speak(utter);
+      };
+
+      speakNext();
+    }
 
       const resetBtn = () => {
         state.isSpeaking = false;
@@ -5160,45 +5348,32 @@
       window.speechSynthesis.onvoiceschanged = () => { window.speechSynthesis.getVoices(); };
     }
 
-    async function submitPublicCallback(e) {
-      e.preventDefault();
-      const p = state.publicPatient;
-      if (!p) return;
-      const rec = {
-        id: uid('cb'),
-        patient_id: p.patient_id,
-        patient_name: p.name,
-        mobile: p.mobile,
-        question: document.getElementById('cb-question').value.trim(),
-        preferred_time: document.getElementById('cb-preferred-time').value,
-        status: 'Pending',
-        created_at: new Date().toISOString()
-      };
-      showOrbital('Sending Callback Request...', 'Syncing to Camp Coordinator Queue');
-      state.callbacks.unshift(rec);
-      await enqueueAndSync('camp_callbacks', 'upsert', rec);
-      document.getElementById('pub-callback-form')?.reset();
-      finishOrbitalSuccess('Callback Logged!', 'Coordinator will contact you soon');
-    }
+    
 
     /* =========================================================================
        10. VIEW 2: PRIVACY-PROTECTED PUBLIC DONOR BOARD & EMERGENCY REQUEST
        ========================================================================= */
     function renderPublicDonorBoard() {
-      const eligible = state.patients.filter(isEligibleDonor);
-      const verifiedCount = eligible.filter(p => p.blood_status === 'Lab-Verified').length;
-      const villages = [...new Set(eligible.map(p => (p.village || '').trim()).filter(Boolean))];
+      const useCloudStats = !state.currentUser && state.publicStats;
+      const eligible = useCloudStats ? [] : state.patients.filter(isEligibleDonor);
+      const totalDonors = useCloudStats ? state.publicStats.donorCount : eligible.length;
+      const verifiedCount = useCloudStats ? state.publicStats.verifiedDonors : eligible.filter(p => p.blood_status === 'Lab-Verified').length;
+      const villages = useCloudStats ? (state.publicStats.donorVillages || []) : [...new Set(eligible.map(p => (p.village || '').trim()).filter(Boolean))];
+      const reqTotal = useCloudStats ? state.publicStats.requestCount : state.bloodRequests.length;
 
-      setElText('donor-stat-total', eligible.length);
+      setElText('donor-stat-total', totalDonors);
       setElText('donor-stat-verified', verifiedCount);
       setElText('donor-stat-villages', villages.length);
-      setElText('donor-stat-requests', state.bloodRequests.length);
+      setElText('donor-stat-requests', reqTotal);
 
       const groups = ['O+', 'O-', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-'];
       const counts = {};
-      groups.forEach(g => counts[g] = 0);
-      eligible.forEach(p => { if (counts[p.blood_group] !== undefined) counts[p.blood_group]++; });
-      const maxVal = Math.max(1, ...Object.values(counts));
+      if (useCloudStats && state.publicStats.bloodCounts) {
+        groups.forEach(g => { counts[g] = state.publicStats.bloodCounts[g] || 0; });
+      } else {
+        groups.forEach(g => { counts[g] = 0; });
+        eligible.forEach(p => { if (counts[p.blood_group] !== undefined) counts[p.blood_group]++; });
+      }
 
       const barsEl = document.getElementById('public-donor-bars');
       if (barsEl) {
@@ -5222,6 +5397,149 @@
       if (window.lucide) lucide.createIcons();
     }
 
+    async function handleUnifiedLogin(e) {
+      e.preventDefault();
+      const rawId = (document.getElementById('auth-login-id')?.value || '').trim().toUpperCase();
+      const rawPass = (document.getElementById('auth-login-pass')?.value || '').trim();
+      const errBox = document.getElementById('auth-login-error');
+      errBox?.classList.add('hidden');
+
+      showOrbital('Verifying Credentials...', `Authenticating ${rawId} securely...`);
+      try {
+        const res = await cloudApi({ action: 'login', login_id: rawId, password: rawPass }, 10000);
+        if (!res.token || !res.user) throw new Error('Invalid server response');
+
+        state.sessionToken = res.token;
+        state.currentUser = res.user;
+        persistLocalState();
+        syncSessionUI();
+        document.getElementById('unified-login-form')?.reset();
+        closeModal('modal-portal-auth');
+
+        const meta = getRoleMeta(res.user.role);
+        await pullAllCloudTables(['doctor', 'admin'].includes(res.user.role));
+        finishOrbitalSuccess(`Welcome, ${res.user.full_name}!`, `Opening ${meta.label} Workspace...`, 800);
+        setTimeout(() => switchView(meta.panel), 260);
+      } catch (err) {
+        hideOrbital();
+        if (errBox) {
+          errBox.textContent = err.message || 'Invalid Login ID or Password.';
+          errBox.classList.remove('hidden');
+        }
+      }
+    }
+
+    async function handleDoctorSelfRegister(e) {
+      e.preventDefault();
+      const fb = document.getElementById('dr-reg-feedback');
+      fb?.classList.add('hidden');
+
+      const newDoc = {
+        full_name: document.getElementById('dr-reg-name').value.trim(),
+        qualification: document.getElementById('dr-reg-qual').value.trim(),
+        specialization: document.getElementById('dr-reg-spec').value.trim(),
+        nmc_reg: document.getElementById('dr-reg-nmc').value.trim().toUpperCase(),
+        phone: document.getElementById('dr-reg-phone').value.trim().replace(/\D/g, ''),
+        login_id: document.getElementById('dr-reg-userid').value.trim().toUpperCase().replace(/\s+/g, ''),
+        password: document.getElementById('dr-reg-pass').value.trim()
+      };
+
+      showOrbital('Submitting Doctor Registration...', 'Sending securely for Admin Approval');
+      try {
+        const res = await cloudApi({ action: 'doctor_register', record: newDoc }, 10000);
+        document.getElementById('doctor-self-reg-form')?.reset();
+        if (fb) {
+          fb.innerHTML = `Registration submitted for <strong>${esc(res.user?.full_name || newDoc.full_name)}</strong> (ID: <code style="font-family:var(--font-mono);">${esc(newDoc.login_id)}</code>). Once Admin approves your profile, your ID &amp; Password activates immediately.`;
+          fb.style.background = 'rgba(22,163,74,0.12)';
+          fb.style.color = 'var(--emerald-600)';
+          fb.classList.remove('hidden');
+        }
+        finishOrbitalSuccess('Registration Submitted!', 'Awaiting Admin Approval');
+      } catch (err) {
+        hideOrbital();
+        if (fb) {
+          fb.textContent = err.message || 'Registration failed.';
+          fb.style.background = 'rgba(220,38,38,0.12)';
+          fb.style.color = 'var(--crimson-600)';
+          fb.classList.remove('hidden');
+        }
+      }
+    }
+
+    function logoutCurrentUser() {
+      if (state.isSpeaking && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        state.isSpeaking = false;
+      }
+      clearAuthSession(false);
+      switchView('public');
+      loadPublicBootstrap();
+      showToast('Logged out safely & local staff cache cleared.', 'info');
+    }
+
+    async function handlePublicLookup(e) {
+      if (e) e.preventDefault();
+      const pid = (document.getElementById('pub-patient-id')?.value || '').trim().toUpperCase();
+      const mob = (document.getElementById('pub-mobile')?.value || '').trim().replace(/\D/g, '');
+      const errBox = document.getElementById('pub-lookup-error');
+      errBox?.classList.add('hidden');
+
+      showOrbital('Verifying Health Record...', `Checking ${pid} securely`);
+      let match = null;
+      try {
+        if (canUseCloudProxy()) {
+          const res = await cloudApi({ action: 'public_lookup', patient_id: pid, mobile: mob }, 10000);
+          match = res.data || null;
+        }
+      } catch (err) {
+        console.warn('Public lookup warning:', err.message);
+      }
+      if (!match && state.patients.length > 0) {
+        match = state.patients.find(p =>
+          String(p.patient_id || '').toUpperCase() === pid &&
+          String(p.mobile || '').replace(/\D/g, '') === mob
+        ) || null;
+      }
+
+      if (!match) {
+        hideOrbital();
+        if (errBox) {
+          errBox.textContent = 'No matching record found. Both Permanent Patient ID and 10-digit Mobile Number must match strictly.';
+          errBox.classList.remove('hidden');
+        }
+        document.getElementById('public-result-container')?.classList.add('hidden');
+        return;
+      }
+
+      stopBanglaSpeech();
+      state.publicPatient = match;
+      renderPublicPatientView(match);
+      finishOrbitalSuccess('Record Verified!', `Loaded Visit #${match.visit_count || 1}`);
+    }
+
+    async function submitPublicCallback(e) {
+      e.preventDefault();
+      const p = state.publicPatient;
+      if (!p) return;
+      const rec = {
+        id: uid('cb'),
+        patient_id: p.patient_id,
+        patient_name: p.name,
+        mobile: p.mobile,
+        question: document.getElementById('cb-question').value.trim(),
+        preferred_time: document.getElementById('cb-preferred-time').value
+      };
+      showOrbital('Sending Callback Request...', 'Submitting to Camp Coordinator');
+      try {
+        await cloudApi({ action: 'public_callback', record: rec }, 10000);
+        document.getElementById('pub-callback-form')?.reset();
+        finishOrbitalSuccess('Callback Logged!', 'Coordinator will contact you soon');
+      } catch (err) {
+        hideOrbital();
+        showToast('Could not send callback: ' + err.message, 'error');
+      }
+    }
+
     async function submitEmergencyBloodRequest(e) {
       e.preventDefault();
       const rec = {
@@ -5232,22 +5550,25 @@
         urgency: document.getElementById('ebr-urgency').value,
         hospital: document.getElementById('ebr-hospital').value.trim(),
         contact_name: document.getElementById('ebr-contact-name').value.trim(),
-        contact_phone: document.getElementById('ebr-contact-phone').value.trim(),
-        status: 'Open',
-        created_at: new Date().toISOString()
+        contact_phone: document.getElementById('ebr-contact-phone').value.trim()
       };
-      showOrbital('Logging Emergency Blood Alert...', 'Syncing to Supabase & alerting Coordinator');
-      state.bloodRequests.unshift(rec);
-      await enqueueAndSync('camp_blood_requests', 'upsert', rec);
-      document.getElementById('emergency-blood-form')?.reset();
-      renderPublicDonorBoard();
+      showOrbital('Logging Emergency Blood Alert...', 'Alerting Camp Coordinator');
+      try {
+        await cloudApi({ action: 'public_blood_request', record: rec }, 10000);
+        document.getElementById('emergency-blood-form')?.reset();
+        if (state.publicStats) state.publicStats.requestCount = (state.publicStats.requestCount || 0) + 1;
+        renderPublicDonorBoard();
 
-      const coord = String(state.settings.coordinator_phone || '').replace(/\D/g, '');
-      const msg = `🚨 EMERGENCY BLOOD REQUEST (${state.settings.camp_title})\nPatient: ${rec.patient_name}\nRequired Group: ${rec.blood_group} (${rec.units} Unit/s)\nUrgency: ${rec.urgency}\nHospital: ${rec.hospital}\nAttendant: ${rec.contact_name} (${rec.contact_phone})`;
-      if (coord) window.open(`https://wa.me/91${coord}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
-      finishOrbitalSuccess('Emergency Alert Logged!', 'Coordinator notified via WhatsApp');
+        const coord = String(state.settings.coordinator_phone || '').replace(/\D/g, '');
+        const msg = `🚨 EMERGENCY BLOOD REQUEST (${state.settings.camp_title})\nPatient: ${rec.patient_name}\nRequired Group: ${rec.blood_group} (${rec.units} Unit/s)\nUrgency: ${rec.urgency}\nHospital: ${rec.hospital}\nAttendant: ${rec.contact_name} (${rec.contact_phone})`;
+        if (coord) window.open(`https://wa.me/91${coord}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+        finishOrbitalSuccess('Emergency Alert Logged!', 'Coordinator notified via WhatsApp');
+      } catch (err) {
+        hideOrbital();
+        showToast('Alert error: ' + err.message, 'error');
+      }
     }
-
+    
     /* =========================================================================
        11. VIEW 3: VOLUNTEER DESK (REGISTRATION, COUNTER 1, COUNTER 3, COUNTER 4)
        ========================================================================= */
@@ -6266,6 +6587,7 @@
       cancelEditRxItem();
       renderDocRxQueue();
       initSigPickerUI();
+      refreshMyDoctorSigPreview();
       if (window.lucide) lucide.createIcons();
     }
 
@@ -6514,6 +6836,8 @@
         doctor_short_name: docUser ? docUser.full_name : state.settings.doctor_name,
         doctor_qual: docUser ? docUser.qualification : state.settings.doctor_qual,
         doctor_reg: docUser ? docUser.nmc_reg : state.settings.doctor_reg,
+        doctor_uid: docUser ? docUser.id : '',
+        doctor_signature: (docUser?.signature_png || state.settings.doctor_signature || ''),
         verified_at: new Date().toISOString()
       };
       p.updated_at = new Date().toISOString();
@@ -6578,7 +6902,7 @@
                 </div>
                 <div style="font-size:12.5px;color:var(--text-muted);margin-top:4px;">
                   Specialization: ${esc(d.specialization || 'General')} · Mobile: <strong>${esc(d.phone || '—')}</strong> ·
-                  Requested ID: <code style="font-family:var(--font-mono);font-weight:800;">${esc(d.login_id)}</code> / Pass: <code style="font-family:var(--font-mono);">${esc(d.password)}</code>
+                  Requested ID: <code style="font-family:var(--font-mono);font-weight:800;">${esc(d.login_id)}</code>
                 </div>
               </div>
               <div class="btn-row">
@@ -6608,7 +6932,7 @@
               <td><span class="badge ${meta.badge}">${meta.label}</span></td>
               <td style="font-family:var(--font-mono);font-size:12.5px;">
                 <strong>${esc(u.login_id)}</strong><br/>
-                <span style="color:var(--text-muted);">Pass: ${esc(u.password)}</span>
+                <span style="color:var(--text-muted);">Pass: •••••• (Protected)</span>
               </td>
               <td><span class="badge ${stCls}">${esc(u.status).toUpperCase()}</span></td>
               <td>
@@ -6652,48 +6976,86 @@
       const ph = String(u.phone).replace(/\D/g, '');
       const meta = getRoleMeta(u.role);
       const url = `${window.location.origin}${window.location.pathname}`;
-      const msg = `Namaskar ${u.full_name},\nYour ${meta.label} account for ${state.settings.camp_title} (${state.settings.org_names}) is APPROVED & ACTIVE.\n\nLogin ID: ${u.login_id}\nPassword: ${u.password}\nPortal Link: ${url}\n\nTap the top-right "Portal Access" icon and enter your ID & Password to open your workspace automatically.`;
+      const msg = `Namaskar ${u.full_name},\nYour ${meta.label} account for ${state.settings.camp_title} (${state.settings.org_names}) is APPROVED & ACTIVE.\n\nLogin ID: ${u.login_id}\nPassword: (Use the password provided by Camp Admin)\nPortal Link: ${url}\n\nTap the top-right "Portal Access" icon and enter your ID & Password to open your workspace automatically.`;
       window.open(`https://wa.me/91${ph}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
     }
 
-    async function handleSaveCampUser(e) {
+async function handleSaveCampUser(e) {
       e.preventDefault();
       const editId = document.getElementById('usr-edit-id').value;
-      const loginId = document.getElementById('usr-login-id').value.trim().toUpperCase().replace(/\s+/g, '');
+      const loginId = document.getElementById('usr-login-id').value.trim().toUpperCase().replace(/[^A-Z0-9\-_]/g, '');
+      const rawPass = (document.getElementById('usr-password')?.value || '').trim();
+
+      if (!loginId) {
+        showToast('Enter a valid Login ID (letters, numbers, - or _).', 'error');
+        return;
+      }
+
       const dup = state.users.find(u => String(u.login_id || '').toUpperCase() === loginId && u.id !== editId);
       if (dup) {
         showToast(`Login ID "${loginId}" already exists! Choose a unique ID.`, 'error');
         return;
       }
 
+      if (!editId && rawPass.length < 4) {
+        showToast('Enter a password (min 4 chars) for new account.', 'error');
+        return;
+      }
+      if (editId && rawPass && rawPass.length < 4) {
+        showToast('New password must be at least 4 characters (or leave blank to keep current).', 'error');
+        return;
+      }
+
+      const existing = editId ? state.users.find(x => x.id === editId) : null;
       const nowIso = new Date().toISOString();
       const userObj = {
         id: editId || uid('usr'),
         role: document.getElementById('usr-role').value,
         full_name: document.getElementById('usr-full-name').value.trim(),
         login_id: loginId,
-        password: document.getElementById('usr-password').value.trim(),
         phone: document.getElementById('usr-phone').value.trim().replace(/\D/g, ''),
         qualification: document.getElementById('usr-qual').value.trim(),
-        specialization: '',
+        specialization: existing?.specialization || '',
         nmc_reg: document.getElementById('usr-regno').value.trim().toUpperCase(),
         status: document.getElementById('usr-status').value,
-        created_at: editId ? (state.users.find(x => x.id === editId)?.created_at || nowIso) : nowIso,
+        created_at: existing?.created_at || nowIso,
         updated_at: nowIso
       };
 
-      if (editId) {
-        const idx = state.users.findIndex(x => x.id === editId);
-        if (idx >= 0) state.users[idx] = userObj;
-      } else {
-        state.users.unshift(userObj);
-      }
+      // Password sudhu notun account ba password change korar somoy pathabe
+      if (rawPass) userObj.password = rawPass;
 
-      showOrbital('Saving Account to Supabase...', `${userObj.login_id} (${userObj.role.toUpperCase()})`);
-      await enqueueAndSync('camp_users', 'upsert', userObj);
-      resetAdminUserForm();
-      renderAdminUsersPanel();
-      finishOrbitalSuccess('Account Saved!', `${userObj.login_id} ready for auto-routing`);
+      showOrbital('Saving Account Securely...', `${userObj.login_id} (${userObj.role.toUpperCase()})`);
+      try {
+        // enqueueAndSync-er bodole direct cloudApi (jate password syncQueue/localStorage-e na thake)
+        const res = await cloudApi({ table: 'camp_users', action: 'upsert', record: userObj }, 10000);
+        const savedUser = Array.isArray(res.data) && res.data[0] ? res.data[0] : (() => {
+          const safeCopy = { ...userObj };
+          delete safeCopy.password;
+          return safeCopy;
+        })();
+
+        if (editId) {
+          const idx = state.users.findIndex(x => x.id === editId);
+          if (idx >= 0) state.users[idx] = savedUser;
+          else state.users.unshift(savedUser);
+        } else {
+          state.users.unshift(savedUser);
+        }
+
+        if (state.currentUser && state.currentUser.id === savedUser.id) {
+          state.currentUser = savedUser;
+          persistLocalState();
+          syncSessionUI();
+        }
+
+        resetAdminUserForm();
+        renderAdminUsersPanel();
+        finishOrbitalSuccess('Account Saved!', `${savedUser.login_id} ready for auto-routing`);
+      } catch (err) {
+        hideOrbital();
+        showToast('Could not save account: ' + (err.message || 'Server error'), 'error');
+      }
     }
 
     function editCampUser(id) {
@@ -6703,7 +7065,12 @@
       document.getElementById('usr-role').value = u.role;
       document.getElementById('usr-full-name').value = u.full_name;
       document.getElementById('usr-login-id').value = u.login_id;
-      document.getElementById('usr-password').value = u.password;
+      const passInp = document.getElementById('usr-password');
+      if (passInp) {
+        passInp.value = '';
+        passInp.required = false;
+        passInp.placeholder = 'Leave blank to keep current password';
+      }
       document.getElementById('usr-phone').value = u.phone || '';
       document.getElementById('usr-qual').value = u.qualification || '';
       document.getElementById('usr-regno').value = u.nmc_reg || '';
@@ -6715,6 +7082,11 @@
       document.getElementById('admin-user-form')?.reset();
       const ed = document.getElementById('usr-edit-id');
       if (ed) ed.value = '';
+      const passInp = document.getElementById('usr-password');
+      if (passInp) {
+        passInp.required = true;
+        passInp.placeholder = 'Set login password';
+      }
       setElText('usr-submit-lbl', 'Create & Sync User Account');
     }
 
@@ -6827,6 +7199,10 @@
       const p2 = document.getElementById('preview-logo-2');
       if (p1) { p1.src = s.logo1 || ''; p1.classList.toggle('hidden', !s.logo1); }
       if (p2) { p2.src = s.logo2 || ''; p2.classList.toggle('hidden', !s.logo2); }
+      const ds = document.getElementById('preview-doc-sig');
+      const cs = document.getElementById('preview-camp-stamp');
+      if (ds) { ds.src = s.doctor_signature || ''; ds.classList.toggle('hidden', !s.doctor_signature); }
+      if (cs) { cs.src = s.camp_stamp || ''; cs.classList.toggle('hidden', !s.camp_stamp); }
     }
 
     function handleLogoUpload(e, slot) {
@@ -6859,6 +7235,90 @@
       state.settings[slot === 1 ? 'logo1' : 'logo2'] = '';
       populateAdminSettingsForm();
       applyBrandingUI();
+    }
+    /* Transparent-Safe PNG Compressor (Logo / Doctor Signature / Camp Stamp) */
+    function handleBrandAssetUpload(e, fieldKey, maxW = 320, maxH = 140) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const ratio = Math.min(maxW / img.width, maxH / img.height, 1);
+          const c = document.createElement('canvas');
+          c.width = Math.max(1, Math.round(img.width * ratio));
+          c.height = Math.max(1, Math.round(img.height * ratio));
+          const ctx = c.getContext('2d');
+          ctx.clearRect(0, 0, c.width, c.height); // Preserves transparent PNG background
+          ctx.drawImage(img, 0, 0, c.width, c.height);
+          state.settings[fieldKey] = c.toDataURL('image/png');
+          populateAdminSettingsForm();
+          showToast('Image loaded — click "Save All Settings" to sync.', 'success');
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearBrandAsset(fieldKey) {
+      state.settings[fieldKey] = '';
+      populateAdminSettingsForm();
+      showToast('Cleared — click "Save All Settings" to save.', 'info');
+    }
+
+    function refreshMyDoctorSigPreview() {
+      const sig = (state.currentUser?.signature_png || '');
+      const img = document.getElementById('doc-sig-preview');
+      const clr = document.getElementById('doc-sig-clear-btn');
+      if (img) { img.src = sig; img.classList.toggle('hidden', !sig); }
+      if (clr) clr.classList.toggle('hidden', !sig);
+    }
+
+    async function handleMyDoctorSigUpload(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = async () => {
+          const ratio = Math.min(360 / img.width, 120 / img.height, 1);
+          const c = document.createElement('canvas');
+          c.width = Math.max(1, Math.round(img.width * ratio));
+          c.height = Math.max(1, Math.round(img.height * ratio));
+          const ctx = c.getContext('2d');
+          ctx.clearRect(0, 0, c.width, c.height);
+          ctx.drawImage(img, 0, 0, c.width, c.height);
+          const png = c.toDataURL('image/png');
+          showOrbital('Uploading Signature...', 'Saving to your Doctor profile');
+          try {
+            const res = await cloudApi({ action: 'update_my_signature', signature_png: png }, 10000);
+            if (res.user) state.currentUser = res.user;
+            else if (state.currentUser) state.currentUser.signature_png = png;
+            persistLocalState();
+            refreshMyDoctorSigPreview();
+            finishOrbitalSuccess('Signature Saved!', 'Will appear on your Rx PDFs');
+          } catch (err) {
+            hideOrbital();
+            showToast('Signature upload failed: ' + err.message, 'error');
+          }
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+      e.target.value = '';
+    }
+
+    async function clearMyDoctorSig() {
+      try {
+        const res = await cloudApi({ action: 'update_my_signature', signature_png: '' }, 10000);
+        if (res.user) state.currentUser = res.user;
+        else if (state.currentUser) state.currentUser.signature_png = '';
+        persistLocalState();
+        refreshMyDoctorSigPreview();
+        showToast('Signature removed.', 'info');
+      } catch (err) {
+        showToast('Could not clear signature: ' + err.message, 'error');
+      }
     }
 
     async function handleSaveCampSettings(e) {
@@ -7397,17 +7857,18 @@
     }
 
     function renderFrontPageShowcase() {
-      const s = state.settings;
+      const useCloudStats = !state.currentUser && state.publicStats;
       const pts = state.patients || [];
-      const rxCount = pts.filter(p => p.prescription?.medicines?.length > 0).length;
-      const donorCount = pts.filter(isEligibleDonor).length;
-      const villagesCount = new Set(pts.map(p => (p.village || '').trim()).filter(Boolean)).size;
+      const screenedCount = useCloudStats ? state.publicStats.screened : pts.length;
+      const rxCount = useCloudStats ? state.publicStats.rxCount : pts.filter(p => p.prescription?.medicines?.length > 0).length;
+      const donorCount = useCloudStats ? state.publicStats.donorCount : pts.filter(isEligibleDonor).length;
+      const villagesCount = useCloudStats ? state.publicStats.villagesCount : new Set(pts.map(p => (p.village || '').trim()).filter(Boolean)).size;
 
-      setElText('fp-stat-screened', pts.length);
+      setElText('fp-stat-screened', screenedCount);
       setElText('fp-stat-rx', rxCount);
       setElText('fp-stat-donors', donorCount);
       setElText('fp-stat-villages', villagesCount);
-      updateMedicineCountUI();
+      if (typeof updateMedicineCountUI === 'function') updateMedicineCountUI();
 
       // 1. Live Horizontal Marquee Items (Duplicated for seamless loop)
       const marqueeItems = [
@@ -7729,7 +8190,11 @@
           'Intramuscular / IV Injection': 'ইনজেকশন'
         };
 
-        const bnAdviceText = buildBengaliClinicalAdvice(p, rx);
+        const customAdvice = String(rx.advice || '').trim();
+        const customHasBn = /[\u0980-\u09FF]/.test(customAdvice);
+        const autoBnTips = buildBengaliClinicalAdvice(p, { advice: '' });
+        const docSigImg = rx.doctor_signature || s.doctor_signature || '';
+        const campStampImg = s.camp_stamp || '';
 
         // html2canvas-safe pill builder (strict visual middle alignment)
         const pill = (text, bg, fg, border = 'none', extra = '') => `
@@ -7908,13 +8373,23 @@
                     </table>
                   </div>
 
-                  <!-- Clean Bengali Clinical Advice Box (Noto Serif Bengali) -->
                   <div style="margin-top:16px;padding:12px 15px;border-radius:10px;background:#f0fdf4;border:1px solid #bbf7d0;border-left:4px solid #16a34a;position:relative;z-index:2;">
-                    <div style="font-family:${bnFont};font-weight:800;color:#15803d;font-size:12px;margin-bottom:5px;">
-                      চিকিৎসকের পরামর্শ ও সতর্কতা
-                    </div>
-                    <div style="font-family:${bnFont};font-size:11.8px;font-weight:500;color:#1c1917;line-height:1.68;">
-                      ${esc(bnAdviceText)}
+                    ${customAdvice ? `
+                      <div style="margin-bottom:9px;padding-bottom:8px;border-bottom:1px dashed #86efac;">
+                        <div style="font-family:${bnFont};font-weight:800;color:#15803d;font-size:11.5px;margin-bottom:4px;">
+                          চিকিৎসকের বিশেষ পরামর্শ <span style="font-family:${enFont};font-size:10px;">/ Doctor's Advice</span>
+                        </div>
+                        <div style="font-family:${customHasBn ? bnFont : enFont};font-size:11.6px;font-weight:600;color:#1c1917;line-height:1.58;white-space:pre-line;">
+                          ${esc(customAdvice)}
+                        </div>
+                      </div>` : ''}
+                    <div>
+                      <div style="font-family:${bnFont};font-weight:800;color:#15803d;font-size:11.5px;margin-bottom:4px;">
+                        ${customAdvice ? 'অতিরিক্ত যত্ন ও সতর্কতা (বাংলা নির্দেশিকা)' : 'চিকিৎসকের পরামর্শ ও সতর্কতা'}
+                      </div>
+                      <div style="font-family:${bnFont};font-size:11.5px;font-weight:500;color:#1c1917;line-height:1.65;">
+                        ${esc(autoBnTips)}
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -7934,12 +8409,14 @@
                 </div>
 
                 <div style="display:flex;align-items:center;gap:14px;">
-                  ${getOfficialCampSealSVG(74)}
+                  ${campStampImg ? `<img src="${campStampImg}" alt="Registered Stamp" style="width:78px;height:78px;object-fit:contain;flex-shrink:0;" />` : getOfficialCampSealSVG(74)}
                   <div style="text-align:right;min-width:170px;">
                     <div style="margin-bottom:5px;">
                       ${pill('✓ DOCTOR VERIFIED', '#f0fdf4', '#15803d', '1.5px solid #15803d', 'border-radius:5px;padding:3px 9px 6px;font-size:9px;')}
                     </div>
-                    <div style="font-family:Georgia,serif;font-style:italic;font-size:15.5px;font-weight:700;color:#1c1917;line-height:1.15;">${esc(docShort)}</div>
+                    ${docSigImg
+                      ? `<img src="${docSigImg}" alt="Doctor Signature" style="max-height:44px;max-width:165px;object-fit:contain;display:block;margin:2px 0 2px auto;" />`
+                      : `<div style="font-family:Georgia,serif;font-style:italic;font-size:15.5px;font-weight:700;color:#1c1917;line-height:1.15;">${esc(docShort)}</div>`}
                     <div style="font-size:9.8px;font-weight:700;color:#44403c;margin-top:3px;">${esc(docDisplay)}</div>
                     <div style="font-size:9px;color:#78716c;margin-top:2px;">Signed Digitally · ${esc(rxDate)}</div>
                   </div>
