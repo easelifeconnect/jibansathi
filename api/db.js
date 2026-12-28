@@ -25,6 +25,7 @@ function getEnv() {
 
 function makeHeaders(key, extra = {}) {
   const h = { apikey: key, 'Content-Type': 'application/json', ...extra };
+  // Attach Bearer header only for legacy eyJ... JWT keys (not sb_publishable_ / sb_secret_)
   if (key.startsWith('eyJ')) h.Authorization = `Bearer ${key}`;
   return h;
 }
@@ -35,22 +36,35 @@ function parseContentRangeTotal(rangeHeader) {
   return isNaN(parsed) ? null : parsed;
 }
 
-function stripPassword(row) {
+function sanitizeLoginId(val) {
+  return String(val || '').trim().toUpperCase().replace(/[^A-Z0-9\-_.@]/g, '');
+}
+
+function normalizeUser(row) {
   if (!row || typeof row !== 'object') return row;
   const copy = { ...row };
   delete copy.password;
+  if (copy.login_id !== undefined && copy.login_id !== null) {
+    copy.login_id = String(copy.login_id).trim().toUpperCase();
+  }
+  if (copy.role !== undefined && copy.role !== null) {
+    copy.role = String(copy.role).trim().toLowerCase();
+  }
+  if (copy.status !== undefined && copy.status !== null) {
+    copy.status = String(copy.status).trim().toLowerCase();
+  }
   return copy;
 }
 
 function hashPassword(plain) {
   const salt = crypto.randomBytes(16).toString('hex');
-  const derived = crypto.scryptSync(String(plain), salt, 64).toString('hex');
+  const derived = crypto.scryptSync(String(plain).trim(), salt, 64).toString('hex');
   return `scrypt$${salt}$${derived}`;
 }
 
 function verifyPassword(plain, stored) {
-  const input = String(plain ?? '');
-  const target = String(stored ?? '');
+  const input = String(plain ?? '').trim();
+  const target = String(stored ?? '').trim();
   if (!input || !target) return false;
 
   if (target.startsWith('scrypt$')) {
@@ -67,7 +81,7 @@ function verifyPassword(plain, stored) {
     }
   }
 
-  // Backward-compatible check for legacy plain-text rows already in Supabase
+  // Backward-compatible check for legacy plain-text rows (ignores accidental DB whitespace)
   const a = crypto.createHash('sha256').update(input).digest();
   const b = crypto.createHash('sha256').update(target).digest();
   return crypto.timingSafeEqual(a, b);
@@ -109,7 +123,9 @@ function verifyToken(req, secret) {
   try {
     const payload = JSON.parse(Buffer.from(body, 'base64url').toString('utf8'));
     if (!payload.exp || payload.exp < Math.floor(Date.now() / 1000)) return null;
-    if (!STAFF_ROLES.has(payload.role)) return null;
+    const role = String(payload.role || '').trim().toLowerCase();
+    if (!STAFF_ROLES.has(role)) return null;
+    payload.role = role;
     return payload;
   } catch {
     return null;
@@ -145,10 +161,6 @@ function isEligibleDonorServer(p) {
     if (!isNaN(last.getTime()) && ((Date.now() - last.getTime()) / 86400000) < 90) return false;
   }
   return true;
-}
-
-function sanitizeLoginId(val) {
-  return String(val || '').trim().toUpperCase().replace(/[^A-Z0-9\-_]/g, '');
 }
 
 function uid(prefix = 'id') {
@@ -271,16 +283,19 @@ module.exports = async function handler(req, res) {
       }
       const qs = new URLSearchParams({
         select: '*',
-        patient_id: `ilike.${cleanPid}`,
-        mobile: `eq.${cleanMob}`,
-        limit: '1'
+        patient_id: `ilike.*${cleanPid}*`,
+        limit: '10'
       });
       const r = await sbFetch(`${SUPABASE_URL}/rest/v1/camp_patients?${qs.toString()}`, {
         method: 'GET',
         headers: makeHeaders(SUPABASE_KEY),
         signal: controller.signal
       });
-      const patient = Array.isArray(r.data) && r.data[0] ? r.data[0] : null;
+      const rows = Array.isArray(r.data) ? r.data : [];
+      const patient = rows.find(p =>
+        String(p.patient_id || '').trim().toUpperCase() === cleanPid &&
+        String(p.mobile || '').replace(/\D/g, '') === cleanMob
+      ) || null;
       return res.status(200).json({ data: patient });
     }
 
@@ -350,10 +365,11 @@ module.exports = async function handler(req, res) {
       }
 
       const dup = await sbFetch(
-        `${SUPABASE_URL}/rest/v1/camp_users?select=id&login_id=ilike.${encodeURIComponent(loginId)}&limit=1`,
+        `${SUPABASE_URL}/rest/v1/camp_users?select=id,login_id&login_id=ilike.*${encodeURIComponent(loginId)}*&limit=10`,
         { method: 'GET', headers: makeHeaders(SUPABASE_KEY), signal: controller.signal }
       );
-      if (Array.isArray(dup.data) && dup.data.length > 0) {
+      const hasDup = Array.isArray(dup.data) && dup.data.some(u => String(u.login_id || '').trim().toUpperCase() === loginId);
+      if (hasDup) {
         return res.status(409).json({ error: `Login ID "${loginId}" is already taken.` });
       }
 
@@ -379,7 +395,7 @@ module.exports = async function handler(req, res) {
         body: JSON.stringify(newDoc),
         signal: controller.signal
       });
-      const safeUser = stripPassword(Array.isArray(ins.data) ? ins.data[0] : newDoc);
+      const safeUser = normalizeUser(Array.isArray(ins.data) ? ins.data[0] : newDoc);
       return res.status(200).json({ user: safeUser });
     }
 
@@ -391,25 +407,54 @@ module.exports = async function handler(req, res) {
         return res.status(400).json({ error: 'Login ID and Password are required.' });
       }
 
+      // Wildcard fetch + exact trimmed JS check so accidental spaces in DB never break login
       const r = await sbFetch(
-        `${SUPABASE_URL}/rest/v1/camp_users?select=*&login_id=ilike.${encodeURIComponent(loginId)}&limit=1`,
+        `${SUPABASE_URL}/rest/v1/camp_users?select=*&login_id=ilike.*${encodeURIComponent(loginId)}*&limit=20`,
         { method: 'GET', headers: makeHeaders(SUPABASE_KEY), signal: controller.signal }
       );
-      const row = Array.isArray(r.data) && r.data[0] ? r.data[0] : null;
-      if (!row || !verifyPassword(rawPass, row.password)) {
-        return res.status(401).json({ error: 'Invalid Login ID or Password. Please check with the Camp Admin.' });
-      }
-      if (row.role === 'volunteer') {
-        return res.status(403).json({ error: 'Legacy volunteer role is disabled. Ask Admin for Registrar or Vitals ID.' });
-      }
-      if (row.status === 'pending') {
-        return res.status(403).json({ error: 'Your Doctor Registration is still PENDING Admin approval.' });
-      }
-      if (row.status === 'disabled') {
-        return res.status(403).json({ error: 'This account has been disabled by the Camp Administrator.' });
+      const rows = Array.isArray(r.data) ? r.data : [];
+      const matchedById = rows.filter(
+        u => String(u.login_id || '').trim().toUpperCase() === loginId
+      );
+
+      if (matchedById.length === 0) {
+        return res.status(401).json({
+          error: `Login ID "${loginId}" not found in camp_users (check ID spelling or Supabase RLS/key).`
+        });
       }
 
-      const safeUser = stripPassword(row);
+      const matchedByPass = matchedById.filter(u => verifyPassword(rawPass, u.password));
+      if (matchedByPass.length === 0) {
+        return res.status(401).json({
+          error: `Incorrect password for "${loginId}". Please check your password and try again.`
+        });
+      }
+
+      // If duplicate rows exist for the same ID, pick the approved active staff row first
+      const chosenRaw = matchedByPass.find(u => {
+        const st = String(u.status || '').trim().toLowerCase();
+        const rl = String(u.role || '').trim().toLowerCase();
+        return st === 'approved' && STAFF_ROLES.has(rl);
+      }) || matchedByPass[0];
+
+      const safeUser = normalizeUser(chosenRaw);
+
+      if (safeUser.role === 'volunteer') {
+        return res.status(403).json({ error: 'Legacy volunteer role is disabled. Ask Admin for Registrar or Vitals ID.' });
+      }
+      if (!STAFF_ROLES.has(safeUser.role)) {
+        return res.status(403).json({ error: `Unrecognized account role "${safeUser.role}". Update role in camp_users.` });
+      }
+      if (safeUser.status === 'pending') {
+        return res.status(403).json({ error: 'Your Doctor Registration is still PENDING Admin approval.' });
+      }
+      if (safeUser.status === 'disabled') {
+        return res.status(403).json({ error: 'This account has been disabled by the Camp Administrator.' });
+      }
+      if (safeUser.status !== 'approved') {
+        return res.status(403).json({ error: `Account status is "${safeUser.status || 'empty'}" — must be "approved".` });
+      }
+
       const token = signToken(safeUser, SESSION_SECRET);
       return res.status(200).json({ token, user: safeUser });
     }
@@ -425,16 +470,15 @@ module.exports = async function handler(req, res) {
         `${SUPABASE_URL}/rest/v1/camp_users?select=*&id=eq.${encodeURIComponent(session.uid)}&limit=1`,
         { method: 'GET', headers: makeHeaders(SUPABASE_KEY), signal: controller.signal }
       );
-      const row = Array.isArray(r.data) && r.data[0] ? r.data[0] : null;
-      if (!row || row.status !== 'approved' || row.role === 'volunteer') {
+      const row = Array.isArray(r.data) && r.data[0] ? normalizeUser(r.data[0]) : null;
+      if (!row || row.status !== 'approved' || !STAFF_ROLES.has(row.role)) {
         return res.status(401).json({ error: 'Account is no longer active.' });
       }
-      const safeUser = stripPassword(row);
-      const refreshedToken = signToken(safeUser, SESSION_SECRET);
-      return res.status(200).json({ user: safeUser, token: refreshedToken });
+      const refreshedToken = signToken(row, SESSION_SECRET);
+      return res.status(200).json({ user: row, token: refreshedToken });
     }
 
-    /* Doctor updates only their own signature PNG */
+    /* Doctor / Admin updates only their own signature PNG */
     if (action === 'update_my_signature') {
       if (!['doctor', 'admin'].includes(session.role)) {
         return res.status(403).json({ error: 'Only doctors or admins can upload signatures.' });
@@ -452,7 +496,7 @@ module.exports = async function handler(req, res) {
           signal: controller.signal
         }
       );
-      const updated = Array.isArray(r.data) && r.data[0] ? stripPassword(r.data[0]) : null;
+      const updated = Array.isArray(r.data) && r.data[0] ? normalizeUser(r.data[0]) : null;
       return res.status(200).json({ user: updated });
     }
 
@@ -498,7 +542,7 @@ module.exports = async function handler(req, res) {
         signal: controller.signal
       });
 
-      const outData = table === 'camp_users' && Array.isArray(r.data) ? r.data.map(stripPassword) : r.data;
+      const outData = table === 'camp_users' && Array.isArray(r.data) ? r.data.map(normalizeUser) : r.data;
       return res.status(200).json({ data: outData, count: parseContentRangeTotal(r.rangeHeader) });
     }
 
@@ -518,6 +562,12 @@ module.exports = async function handler(req, res) {
       if (table === 'camp_users') {
         const cleanRec = { ...record };
         if (cleanRec.login_id) cleanRec.login_id = sanitizeLoginId(cleanRec.login_id);
+        if (cleanRec.role) cleanRec.role = String(cleanRec.role).trim().toLowerCase();
+        if (cleanRec.status) cleanRec.status = String(cleanRec.status).trim().toLowerCase();
+        if (cleanRec.role && !STAFF_ROLES.has(cleanRec.role)) {
+          return res.status(400).json({ error: `Invalid role "${cleanRec.role}".` });
+        }
+
         const hasNewPass = typeof cleanRec.password === 'string' && cleanRec.password.trim().length > 0;
 
         if (!hasNewPass) {
@@ -535,7 +585,7 @@ module.exports = async function handler(req, res) {
           if (!Array.isArray(r.data) || r.data.length === 0) {
             return res.status(400).json({ error: 'Password required for creating a new account.' });
           }
-          return res.status(200).json({ data: r.data.map(stripPassword) });
+          return res.status(200).json({ data: r.data.map(normalizeUser) });
         }
 
         cleanRec.password = hashPassword(cleanRec.password.trim());
@@ -545,7 +595,7 @@ module.exports = async function handler(req, res) {
           body: JSON.stringify(cleanRec),
           signal: controller.signal
         });
-        return res.status(200).json({ data: Array.isArray(r.data) ? r.data.map(stripPassword) : [] });
+        return res.status(200).json({ data: Array.isArray(r.data) ? r.data.map(normalizeUser) : [] });
       }
 
       const r = await sbFetch(`${SUPABASE_URL}/rest/v1/${table}?on_conflict=id`, {
