@@ -4787,9 +4787,9 @@
         <div style="display:flex;justify-content:space-between;padding:6px 10px;border-radius:8px;background:var(--surface-subtle);"><span>Focus Search / Close Popup</span><strong>/ &nbsp;·&nbsp; Esc</strong></div>
       </div>
       <div style="margin-top:14px;padding-top:11px;border-top:1px dashed var(--glass-border);display:flex;gap:8px;flex-wrap:wrap;">
-        <button type="button" class="btn btn-xs btn-emerald" onclick="playMelodicQueueChime('normal')">Test Queue Melody</button>
-        <button type="button" class="btn btn-xs btn-danger" onclick="startContinuousRedAlarm()">Test RED Loop Music</button>
-        <button type="button" class="btn btn-xs btn-outline" onclick="stopContinuousRedAlarm()">Stop Music</button>
+        <button type="button" class="btn btn-xs btn-emerald" onclick="playMelodicQueueChime('normal')">Test Queue Chime</button>
+        <button type="button" class="btn btn-xs btn-danger" onclick="testRailwayRedAnnouncement()">Test RED Railway PA</button>
+        <button type="button" class="btn btn-xs btn-outline" onclick="stopContinuousRedAlarm()">Stop Announcement</button>
         <button type="button" class="btn btn-xs btn-outline" onclick="closeModal('modal-shortcuts'); openPinSetupMode();">Change 4-Digit PIN</button>
       </div>
     </div>
@@ -14709,8 +14709,10 @@ async function handleSaveCampUser(e) {
       ackedRedIds: new Set(),
       alertSeeded: false,
       latestRedId: null,
+      activeRedPatient: null,
       redAlarmTimer: null,
       redAlarmActive: false,
+      redAnnounceSessionId: 0,
       pinMode: 'unlock', // 'unlock' | 'setup' | 'confirm'
       pinBuffer: '',
       pinFirstEntry: '',
@@ -14718,27 +14720,27 @@ async function handleSaveCampUser(e) {
       masterBus: null
     };
 
-    /* -------------------- 1. STUDIO MELODIC AUDIO & CONTINUOUS RED ALARM ----- */
+    /* -------------------- 1. RAILWAY / HOSPITAL PA ANNOUNCER & CHIME ENGINE --- */
     function getStudioAudioBus() {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return null;
       if (!v7State.audioCtx) {
         const ctx = new AC();
-        // Warm studio bus: Compressor + Silky Low-Pass + Subtle Echo Delay
+        // PA Hall Acoustic Bus: Compressor + Warm Low-Pass + Station Echo Delay
         const comp = ctx.createDynamicsCompressor();
         comp.threshold.setValueAtTime(-16, ctx.currentTime);
         comp.ratio.setValueAtTime(4, ctx.currentTime);
 
         const lp = ctx.createBiquadFilter();
         lp.type = 'lowpass';
-        lp.frequency.setValueAtTime(3600, ctx.currentTime);
+        lp.frequency.setValueAtTime(3800, ctx.currentTime);
 
         const delay = ctx.createDelay(1.0);
-        delay.delayTime.setValueAtTime(0.24, ctx.currentTime);
+        delay.delayTime.setValueAtTime(0.26, ctx.currentTime);
         const fb = ctx.createGain();
-        fb.gain.setValueAtTime(0.28, ctx.currentTime);
+        fb.gain.setValueAtTime(0.30, ctx.currentTime);
         const wet = ctx.createGain();
-        wet.gain.setValueAtTime(0.32, ctx.currentTime);
+        wet.gain.setValueAtTime(0.34, ctx.currentTime);
 
         lp.connect(comp);
         lp.connect(delay);
@@ -14757,7 +14759,6 @@ async function handleSaveCampUser(e) {
       return { ctx: v7State.audioCtx, bus: v7State.masterBus };
     }
 
-    // Unlock browser AudioContext automatically on first click or keypress
     ['pointerdown', 'keydown'].forEach(evt => {
       document.addEventListener(evt, () => {
         if (v7State.audioCtx && v7State.audioCtx.state === 'suspended') {
@@ -14766,96 +14767,276 @@ async function handleSaveCampUser(e) {
       }, { passive: true });
     });
 
-    function playWarmBellNote(ctx, bus, freq, startAt, dur, vol, isPad = false) {
-      const osc1 = ctx.createOscillator();
-      const osc2 = ctx.createOscillator();
-      const gain = ctx.createGain();
+    // Synthesizes authentic metallic Railway / Hospital PA tubular chime bar
+    function playTubularChimeNote(ctx, bus, freq, startAt, dur, vol) {
+      const partials = [
+        { mult: 1.0,  amp: 1.00, type: 'sine' },
+        { mult: 2.0,  amp: 0.34, type: 'sine' },
+        { mult: 2.76, amp: 0.14, type: 'triangle' } // Authentic chime overtone
+      ];
+      partials.forEach(pt => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = pt.type;
+        osc.frequency.setValueAtTime(freq * pt.mult, startAt);
 
-      osc1.type = isPad ? 'triangle' : 'sine';
-      osc2.type = 'sine';
-      osc1.frequency.setValueAtTime(freq, startAt);
-      // Warm octave shimmer on bells; subtle detune on pad chord
-      osc2.frequency.setValueAtTime(isPad ? freq * 1.004 : freq * 2.0, startAt);
+        const pVol = vol * pt.amp;
+        gain.gain.setValueAtTime(0.0001, startAt);
+        gain.gain.linearRampToValueAtTime(pVol, startAt + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0001, startAt + dur);
 
-      const g2 = ctx.createGain();
-      g2.gain.setValueAtTime(isPad ? 0.35 : 0.22, startAt);
-
-      gain.gain.setValueAtTime(0.0001, startAt);
-      gain.gain.linearRampToValueAtTime(vol, startAt + (isPad ? 0.14 : 0.018));
-      gain.gain.exponentialRampToValueAtTime(0.0001, startAt + dur);
-
-      osc1.connect(gain);
-      osc2.connect(g2);
-      g2.connect(gain);
-      gain.connect(bus);
-
-      osc1.start(startAt);
-      osc2.start(startAt);
-      osc1.stop(startAt + dur + 0.05);
-      osc2.stop(startAt + dur + 0.05);
+        osc.connect(gain);
+        gain.connect(bus);
+        osc.start(startAt);
+        osc.stop(startAt + dur + 0.05);
+      });
     }
 
-    function playMelodicQueueChime(type = 'normal') {
+    // Plays classic Indian Railways / Airport PA chime phrases
+    function playRailwayPAChime(kind = 'open') {
       if (!v7State.musicOn) return;
       const audio = getStudioAudioBus();
       if (!audio) return;
       const { ctx, bus } = audio;
-      const now = ctx.currentTime + 0.03;
+      const now = ctx.currentTime + 0.02;
 
-      if (type === 'red') {
-        // Lush, refined warm harmonic pad + shimmering crystal-bell phrase (urgent yet musical)
-        playWarmBellNote(ctx, bus, 293.66, now, 2.4, 0.08, true); // D4 soft pad
-        playWarmBellNote(ctx, bus, 440.00, now, 2.4, 0.06, true); // A4 soft pad
+      // 'open': Iconic 4-tone attention chime (G4 -> C5 -> E5 -> G5)
+      // 'gap':  Soft 2-tone bridge chime between Bengali & English announcements
+      // 'close': Gentle 3-tone sign-off chime before next repeat gap
+      const seq = kind === 'gap'
+        ? [
+            { f: 659.25, t: 0.00, d: 0.55, v: 0.13 }, // E5
+            { f: 523.25, t: 0.22, d: 0.72, v: 0.14 }  // C5
+          ]
+        : kind === 'close'
+          ? [
+              { f: 783.99, t: 0.00, d: 0.50, v: 0.12 }, // G5
+              { f: 659.25, t: 0.20, d: 0.55, v: 0.12 }, // E5
+              { f: 523.25, t: 0.40, d: 0.85, v: 0.14 }  // C5
+            ]
+          : [
+              { f: 392.00, t: 0.00, d: 0.65, v: 0.15 }, // G4
+              { f: 523.25, t: 0.24, d: 0.65, v: 0.16 }, // C5
+              { f: 659.25, t: 0.48, d: 0.70, v: 0.17 }, // E5
+              { f: 783.99, t: 0.72, d: 1.15, v: 0.19 }  // G5
+            ];
 
-        const redPhrase = [
-          { f: 587.33,  t: 0.00, d: 0.65, v: 0.16 }, // D5
-          { f: 739.99,  t: 0.16, d: 0.65, v: 0.15 }, // F#5
-          { f: 880.00,  t: 0.32, d: 0.72, v: 0.16 }, // A5
-          { f: 1174.66, t: 0.48, d: 0.95, v: 0.17 }, // D6
-          { f: 880.00,  t: 1.05, d: 0.55, v: 0.14 }, // A5
-          { f: 1318.51, t: 1.21, d: 0.65, v: 0.16 }, // E6
-          { f: 1174.66, t: 1.38, d: 1.15, v: 0.17 }  // D6 resolve
-        ];
-        redPhrase.forEach(n => playWarmBellNote(ctx, bus, n.f, now + n.t, n.d, n.v, false));
-        if (navigator.vibrate) navigator.vibrate([120, 70, 120, 70, 180]);
-      } else {
-        // Soft acoustic Cmaj9 harp arpeggio for new regular queue patient
-        const normPhrase = [
-          { f: 523.25,  t: 0.00, d: 0.55, v: 0.12 }, // C5
-          { f: 659.25,  t: 0.11, d: 0.55, v: 0.12 }, // E5
-          { f: 783.99,  t: 0.22, d: 0.62, v: 0.13 }, // G5
-          { f: 987.77,  t: 0.33, d: 0.70, v: 0.12 }, // B5
-          { f: 1174.66, t: 0.45, d: 0.95, v: 0.13 }  // D6
-        ];
-        normPhrase.forEach(n => playWarmBellNote(ctx, bus, n.f, now + n.t, n.d, n.v, false));
-        if (navigator.vibrate) navigator.vibrate(55);
+      seq.forEach(n => playTubularChimeNote(ctx, bus, n.f, now + n.t, n.d, n.v));
+      if (navigator.vibrate && kind === 'open') {
+        navigator.vibrate([120, 70, 120, 70, 180]);
       }
     }
 
-    // Keeps RED alert melody playing continuously until Doctor closes or opens the alert!
-    function startContinuousRedAlarm() {
-      stopContinuousRedAlarm();
-      v7State.redAlarmActive = true;
-      if (v7State.musicOn) playMelodicQueueChime('red');
-      v7State.redAlarmTimer = setInterval(() => {
-        const bar = document.getElementById('v7-red-flash-banner');
-        const bannerHidden = bar && bar.classList.contains('hidden');
-        // Allow manual test from Shortcuts modal even if banner is hidden
-        const inShortcutsTest = document.getElementById('modal-shortcuts')?.classList.contains('open');
-        if (!v7State.redAlarmActive || (bannerHidden && !inShortcutsTest)) {
-          stopContinuousRedAlarm();
-          return;
+    function playMelodicQueueChime(type = 'normal') {
+      if (!v7State.musicOn) return;
+      if (type === 'red') {
+        playRailwayPAChime('open');
+        return;
+      }
+      const audio = getStudioAudioBus();
+      if (!audio) return;
+      const { ctx, bus } = audio;
+      const now = ctx.currentTime + 0.02;
+      [
+        { f: 523.25, t: 0.00, d: 0.55, v: 0.12 },
+        { f: 659.25, t: 0.12, d: 0.55, v: 0.12 },
+        { f: 783.99, t: 0.24, d: 0.75, v: 0.14 }
+      ].forEach(n => playTubularChimeNote(ctx, bus, n.f, now + n.t, n.d, n.v));
+      if (navigator.vibrate) navigator.vibrate(55);
+    }
+
+    // Ranks best human-like Natural / Google / Indian voices on Windows & Android
+    function pickBestAnnouncerVoice(voices, langPrefix) {
+      if (!Array.isArray(voices) || !voices.length) return null;
+      const isBn = langPrefix === 'bn';
+      const matches = voices.filter(v =>
+        isBn
+          ? (/^bn/i.test(v.lang) || /bengali|bangla/i.test(v.name))
+          : (/^en[-_]IN$/i.test(v.lang) || (/^en/i.test(v.lang) && /india|neerja|heera|ravi|prabhat/i.test(v.name)))
+      );
+      const pool = matches.length ? matches : (!isBn ? voices.filter(v => /^en/i.test(v.lang)) : []);
+      if (!pool.length) return null;
+
+      const score = (v) => {
+        let s = 0;
+        if (/natural|neural|online/i.test(v.name)) s += 50;
+        if (/google/i.test(v.name)) s += 35;
+        if (isBn && /bn[-_]IN/i.test(v.lang)) s += 25;
+        if (!isBn && /en[-_]IN/i.test(v.lang)) s += 30;
+        if (/neerja|tanishaa|heera|female/i.test(v.name)) s += 15; // Classic station announcer timbre
+        return s;
+      };
+      return pool.slice().sort((a, b) => score(b) - score(a))[0];
+    }
+
+    function formatPidForEnglishPA(pid) {
+      return String(pid || 'UNKNOWN')
+        .toUpperCase()
+        .replace(/-/g, ', ')
+        .replace(/([A-Z0-9])/g, '$1 ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function buildRailwayRedAnnouncementScripts(p) {
+      const name = String(p?.name || 'Emergency Patient').trim();
+      const pid = String(p?.patient_id || '').trim();
+      const chamber = String(p?.assigned_chamber || '').trim();
+      const v = p?.vitals || {};
+
+      // Critical vitals summary in Bengali & English
+      const bnVitals = [];
+      const enVitals = [];
+      if (v.bp_sys && v.bp_dia) {
+        bnVitals.push(`ব্লাড প্রেসার ${toBnDigits(v.bp_sys)} বাই ${toBnDigits(v.bp_dia)}`);
+        enVitals.push(`Blood Pressure ${v.bp_sys} over ${v.bp_dia}`);
+      }
+      if (v.spo2) {
+        bnVitals.push(`অক্সিজেন ${toBnDigits(v.spo2)} শতাংশ`);
+        enVitals.push(`Oxygen ${v.spo2} percent`);
+      }
+      if (v.sugar) {
+        bnVitals.push(`সুগার ${toBnDigits(v.sugar)}`);
+        enVitals.push(`Blood Sugar ${v.sugar}`);
+      }
+      if (v.temp && v.temp >= 101) {
+        bnVitals.push(`জ্বর ${toBnDigits(v.temp)} ডিগ্রি`);
+        enVitals.push(`Temperature ${v.temp} degrees`);
+      }
+
+      const isDirectPHC = chamber.toUpperCase().includes('PHC') || String(p?.symptoms || '').includes('DIRECT PHC');
+      const bnLoc = isDirectPHC
+        ? 'রোগীটিকে রেজিস্ট্রেশন ডেস্ক থেকে সরাসরি পি এইচ সি রেফার করা হয়েছে'
+        : (chamber ? `${chamber}-এ পাঠানো হয়েছে` : 'ডাক্তার প্যানেলে জরুরি অপেক্ষায় রয়েছেন');
+      const enLoc = isDirectPHC
+        ? 'marked for direct P H C transfer from Desk 1'
+        : (chamber ? `assigned to ${chamber}` : 'waiting in urgent doctor queue');
+
+      const pidBn = typeof formatPidForBnSpeech === 'function' ? formatPidForBnSpeech(pid) : pid;
+      const pidEn = formatPidForEnglishPA(pid);
+
+      const bnText = `ডাক্তারবাবু, অনুগ্রহ করে মনোযোগ দিন। জরুরি রেড অ্যালার্ট। রোগীর নাম ${name}, পেশেন্ট আইডি ${pidBn}। ${bnLoc}। ${bnVitals.length ? bnVitals.join(', ') + '।' : ''} অনুগ্রহ করে অবিলম্বে রোগীটিকে দেখুন।`;
+      const enText = `May I have your attention please. Red Triage Emergency Alert. Patient ${name}, Patient I D ${pidEn}, ${enLoc}. ${enVitals.length ? enVitals.join(', ') + '.' : ''} Doctor is requested to attend immediately.`;
+
+      return { bnText, enText };
+    }
+
+    function speakPAUtterance(text, lang, voice, rate, sessionId) {
+      return new Promise(resolve => {
+        if (!('speechSynthesis' in window) || !v7State.redAlarmActive || v7State.redAnnounceSessionId !== sessionId) {
+          return resolve();
         }
-        if (v7State.musicOn) playMelodicQueueChime('red');
-      }, 3600);
+        let settled = false;
+        const finish = () => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(watchdog);
+          resolve();
+        };
+
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = lang;
+        if (voice) utter.voice = voice;
+        utter.rate = rate;
+        utter.pitch = 1.02;
+        utter.volume = 1.0;
+
+        utter.onend = finish;
+        utter.onerror = finish;
+
+        // Safety watchdog so loop never stalls if browser drops onend event
+        const watchdog = setTimeout(finish, Math.max(7000, text.length * 135));
+        window.speechSynthesis.speak(utter);
+      });
+    }
+
+    function waitAlarmGap(ms, sessionId) {
+      return new Promise(resolve => {
+        clearTimeout(v7State.redAlarmTimer);
+        v7State.redAlarmTimer = setTimeout(() => {
+          resolve(v7State.redAlarmActive && v7State.redAnnounceSessionId === sessionId);
+        }, ms);
+      });
+    }
+
+    // Continuous Railway-Style PA Loop: Chime -> Bangla Announce -> Gap Chime -> English Announce -> Closing Chime -> Pause -> Repeat!
+    async function startContinuousRedAlarm(patientObj = null) {
+      stopContinuousRedAlarm();
+      const targetPt = patientObj || v7State.activeRedPatient || (v7State.latestRedId ? getPatientById(v7State.latestRedId) : null);
+      v7State.activeRedPatient = targetPt;
+      v7State.redAlarmActive = true;
+      const mySession = ++v7State.redAnnounceSessionId;
+
+      if (!v7State.musicOn) return;
+
+      const voices = typeof ensureVoicesLoaded === 'function'
+        ? await ensureVoicesLoaded()
+        : (window.speechSynthesis?.getVoices?.() || []);
+      const bnVoice = pickBestAnnouncerVoice(voices, 'bn');
+      const enVoice = pickBestAnnouncerVoice(voices, 'en');
+      const scripts = buildRailwayRedAnnouncementScripts(targetPt);
+
+      const isStillActive = () => {
+        if (!v7State.redAlarmActive || !v7State.musicOn || v7State.redAnnounceSessionId !== mySession) return false;
+        const barHidden = document.getElementById('v7-red-flash-banner')?.classList.contains('hidden');
+        const inShortcutsTest = document.getElementById('modal-shortcuts')?.classList.contains('open');
+        return !barHidden || inShortcutsTest;
+      };
+
+      while (isStillActive()) {
+        // 1. Classic 4-Note Railway Attention Chime
+        playRailwayPAChime('open');
+        if (!(await waitAlarmGap(1350, mySession)) || !isStillActive()) break;
+
+        // 2. Bengali PA Announcement (Only when bn voice is available so it sounds crisp & natural)
+        if (bnVoice) {
+          await speakPAUtterance(scripts.bnText, 'bn-IN', bnVoice, 0.92, mySession);
+          if (!isStillActive()) break;
+
+          // 3. Soft 2-Note Gap Chime between Bengali & English announcements
+          if (!(await waitAlarmGap(380, mySession)) || !isStillActive()) break;
+          playRailwayPAChime('gap');
+          if (!(await waitAlarmGap(950, mySession)) || !isStillActive()) break;
+        }
+
+        // 4. Indian English Railway-Style PA Announcement
+        await speakPAUtterance(scripts.enText, 'en-IN', enVoice, 0.93, mySession);
+        if (!isStillActive()) break;
+
+        // 5. Closing 3-Note Chime + Pause Gap before next announcement cycle
+        if (!(await waitAlarmGap(350, mySession)) || !isStillActive()) break;
+        playRailwayPAChime('close');
+        if (!(await waitAlarmGap(2400, mySession)) || !isStillActive()) break;
+      }
     }
 
     function stopContinuousRedAlarm() {
       v7State.redAlarmActive = false;
+      v7State.redAnnounceSessionId++;
       if (v7State.redAlarmTimer) {
-        clearInterval(v7State.redAlarmTimer);
+        clearTimeout(v7State.redAlarmTimer);
         v7State.redAlarmTimer = null;
       }
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+    }
+
+    function testRailwayRedAnnouncement() {
+      const samplePt = getPatientById(v7State.latestRedId) || {
+        id: 'demo_test_red',
+        patient_id: 'JSP-D02-005',
+        name: 'Tapas Roy',
+        assigned_chamber: 'Chamber 1',
+        vitals: { bp_sys: 192, bp_dia: 114, spo2: 90, sugar: 248 }
+      };
+      if (!v7State.musicOn) {
+        v7State.musicOn = true;
+        localStorage.setItem(V7_KEYS.MUSIC, '1');
+        updateV7ToolbarUI();
+      }
+      startContinuousRedAlarm(samplePt);
+      showToast('Playing Railway-style RED PA Announcement — tap "Stop Announcement" anytime.', 'info');
     }
 
     function toggleQueueMusicAlert() {
@@ -14864,16 +15045,16 @@ async function handleSaveCampUser(e) {
       updateV7ToolbarUI();
       if (v7State.musicOn) {
         const barOpen = !document.getElementById('v7-red-flash-banner')?.classList.contains('hidden');
-        if (barOpen) startContinuousRedAlarm();
+        if (barOpen) startContinuousRedAlarm(v7State.activeRedPatient);
         else playMelodicQueueChime('normal');
-        showToast('Melodic studio audio ON!', 'success');
+        showToast('PA Announcement & Queue Chime ON!', 'success');
       } else {
         stopContinuousRedAlarm();
-        showToast('Queue music muted.', 'info');
+        showToast('PA Announcements & Chimes muted.', 'info');
       }
     }
 
-    // Cross-tab instant RED ping (so Vitals Tab -> Doctor Tab fires in <1s on same device too)
+    // Cross-tab instant RED ping (Vitals / Registrar Tab -> Doctor Tab fires immediately)
     function notifyCrossTabRedAlert(pt) {
       if (!pt || !pt.id) return;
       try {
@@ -14895,6 +15076,7 @@ async function handleSaveCampUser(e) {
     function showRedAlertBannerForPatient(p) {
       if (!p) return;
       v7State.latestRedId = p.id;
+      v7State.activeRedPatient = p;
       const bar = document.getElementById('v7-red-flash-banner');
       const txt = document.getElementById('v7-red-flash-text');
       const v = p.vitals || {};
@@ -14909,7 +15091,7 @@ async function handleSaveCampUser(e) {
         txt.textContent = `${p.name} (${p.patient_id})${stats ? ' · ' + stats : ''} — Immediate Doctor Review Needed`;
         bar.classList.remove('hidden');
       }
-      startContinuousRedAlarm();
+      startContinuousRedAlarm(p);
     }
 
     function checkNewQueueMelodicAlerts() {
@@ -14934,7 +15116,7 @@ async function handleSaveCampUser(e) {
         const hasRx = Boolean(p.prescription && Array.isArray(p.prescription.medicines) && p.prescription.medicines.length > 0);
         const assignedToMeOrOpen = role === 'admin' || !p.assigned_doctor_id || p.assigned_doctor_id === myUid;
 
-        // RED alert triggers ONLY for Doctor & Admin when a patient becomes RED without Rx
+        // RED PA announcement triggers for Doctor & Admin when a patient becomes RED without Rx
         if (p.triage_level === 'RED' && !hasRx && !v7State.knownRedIds.has(p.id) && !v7State.ackedRedIds.has(p.id)) {
           v7State.knownRedIds.add(p.id);
           if (['doctor', 'admin'].includes(role) && assignedToMeOrOpen) {
@@ -14956,7 +15138,7 @@ async function handleSaveCampUser(e) {
 
     function openLatestRedAlertPatient() {
       const targetId = v7State.latestRedId;
-      dismissRedFlashBanner(); // Stops continuous music + hides banner
+      dismissRedFlashBanner(); // Immediately cancels PA voice + chime & hides banner
       if (!targetId) return;
 
       const pt = getPatientById(targetId);
@@ -14993,6 +15175,7 @@ async function handleSaveCampUser(e) {
 
     function dismissRedFlashBanner() {
       if (v7State.latestRedId) v7State.ackedRedIds.add(v7State.latestRedId);
+      v7State.activeRedPatient = null;
       stopContinuousRedAlarm();
       document.getElementById('v7-red-flash-banner')?.classList.add('hidden');
     }
