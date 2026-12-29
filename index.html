@@ -9925,24 +9925,34 @@ async function handleSaveCampUser(e) {
           <div class="print-a4-portrait" style="font-family:${enFont};color:#1c1917;background:#ffffff;">
             <div>
               <div style="height:4px;background:linear-gradient(90deg,#ea580c,#f59e0b,#16a34a);border-radius:4px;margin-bottom:12px;"></div>
-              <div style="display:flex;align-items:center;justify-content:space-between;padding-bottom:12px;border-bottom:2px solid #ea580c;">
-              <span style="display:inline-block;background:#fff7ed;color:#c2410c;border:1px solid #fdba74;border-radius:5px;padding:3px 9px 6px;font-family:${monoFont};font-size:8.8px;font-weight:800;letter-spacing:0.06em;line-height:1.1;">CAMP ${esc(camp.camp_code)}</span>
-                <div style="dsplay:flex;align-items:center;gap:10px;">
-                  ${getPrintLogoHTML(1, 48)}
-                  ${getPrintLogoHTML(2, 48)}
-                  <div>
-                    <div>
-                      <span style="font-size:18px;font-weight:800;color:#c2410c;vertical-align:middle;">${esc(camp.title)}</span>
-                      
-                    </div>
-                    <div style="font-size:11.2px;font-weight:700;color:#9a3412;margin-top:3px;">${esc(camp.org_names)} · Official Diagnostic &amp; AI Screening Report</div>
-                    <div style="font-size:10px;color:#57534e;margin-top:2px;">Venue: ${esc(camp.venue)} · Date: ${esc(formatDisplayDate(camp.camp_date))}</div>
-                  </div>
+
+              <!-- Corner Camp Code + Clean Diagnostic Header -->
+              <div style="border-bottom:2px solid #ea580c;padding-bottom:12px;">
+                <div style="text-align:right;margin-top:-6px;margin-bottom:5px;line-height:1;">
+                  <span style="display:inline-block;background:#fff7ed;color:#c2410c;border:1px solid #fdba74;border-radius:5px;padding:3px 9px 6px;font-family:${monoFont};font-size:8.8px;font-weight:800;letter-spacing:0.06em;line-height:1.1;">CAMP ${esc(camp.camp_code)}</span>
                 </div>
-                <div style="text-align:right;">
-                  <div style="font-family:${monoFont};font-weight:800;font-size:14px;color:#c2410c;">${esc(p.patient_id)}</div>
-                  <div style="font-size:11px;font-weight:700;color:#57534e;margin-top:2px;">Visit #${p.visit_count || 1}</div>
-                </div>
+
+                <table style="width:100%;border-collapse:collapse;">
+                  <tr>
+                    <td style="padding:0 12px 0 0;vertical-align:middle;">
+                      <table style="border-collapse:collapse;">
+                        <tr>
+                          <td style="padding-right:6px;vertical-align:middle;">${getPrintLogoHTML(1, 48)}</td>
+                          <td style="padding-right:10px;vertical-align:middle;">${getPrintLogoHTML(2, 48)}</td>
+                          <td style="vertical-align:middle;">
+                            <div style="font-size:18px;font-weight:800;color:#c2410c;line-height:1.18;">${esc(camp.title)}</div>
+                            <div style="font-size:11.2px;font-weight:700;color:#9a3412;margin-top:3px;line-height:1.25;">${esc(camp.org_names)} · Official Diagnostic &amp; AI Screening Report</div>
+                            <div style="font-size:10px;color:#57534e;margin-top:2px;line-height:1.25;">Venue: <strong>${esc(camp.venue)}</strong> · Date: ${esc(formatDisplayDate(camp.camp_date))}</div>
+                          </td>
+                        </tr>
+                      </table>
+                    </td>
+                    <td style="width:168px;padding:0 0 0 12px;border-left:1.5px solid #fed7aa;text-align:right;vertical-align:middle;white-space:nowrap;">
+                      <div style="font-family:${monoFont};font-weight:800;font-size:14px;color:#c2410c;line-height:1.2;">${esc(p.patient_id)}</div>
+                      <div style="font-size:11px;font-weight:700;color:#57534e;margin-top:3px;line-height:1.2;">Visit #${p.visit_count || 1}</div>
+                    </td>
+                  </tr>
+                </table>
               </div>
 
               ${getA4TitleSponsorPillHTML(camp)}
