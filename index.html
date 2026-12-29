@@ -1379,6 +1379,73 @@
       transform: translate(-50%, -50%); border: 3px solid #22c55e; border-radius: 14px;
       box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.45); pointer-events: none;
     }
+    /* =========================================================================
+       13. v6.0: BODY-MAP PICKER, LAB TESTS CHECKLIST, FAMILY BAR & OFFLINE QR
+       ========================================================================= */
+    .bodymap-wrap {
+      display: grid; grid-template-columns: 165px 1fr; gap: 14px; align-items: center;
+      padding: 13px; border-radius: 15px; background: var(--surface-subtle);
+      border: 1.5px solid var(--glass-border);
+    }
+    @media (max-width: 560px) { .bodymap-wrap { grid-template-columns: 1fr; justify-items: center; } }
+
+    .bodymap-svg { width: 156px; height: 224px; display: block; user-select: none; }
+    .bm-zone {
+      fill: rgba(234, 88, 12, 0.10); stroke: rgba(194, 65, 12, 0.45); stroke-width: 1.6;
+      cursor: pointer; transition: all 180ms ease;
+    }
+    .bm-zone:hover { fill: rgba(249, 115, 22, 0.28); stroke: #ea580c; stroke-width: 2; }
+    .bm-zone.active {
+      fill: rgba(220, 38, 38, 0.44); stroke: #dc2626; stroke-width: 2.4;
+      filter: drop-shadow(0 0 6px rgba(220, 38, 38, 0.45));
+    }
+
+    .bm-tag-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+    .bm-chip {
+      padding: 5.5px 10px; border-radius: 999px; border: 1.2px solid var(--glass-border);
+      background: var(--input-bg); font-size: 12px; font-weight: 700; cursor: pointer;
+      transition: all 160ms ease;
+    }
+    .bm-chip:hover { border-color: #ea580c; color: #c2410c; }
+    .bm-chip.active { background: #dc2626; color: #ffffff; border-color: #dc2626; }
+
+    /* Doctor 1-Tap Advised Lab Tests Checklist */
+    .labtest-checklist {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      gap: 7px; max-height: 220px; overflow-y: auto; padding: 4px 2px;
+    }
+    .labtest-pill {
+      display: flex; align-items: flex-start; gap: 7px; text-align: left;
+      padding: 8px 10px; border-radius: 11px; border: 1.4px solid var(--glass-border);
+      background: var(--input-bg); cursor: pointer; transition: all 160ms ease;
+    }
+    .labtest-pill:hover { border-color: #0284c7; }
+    .labtest-pill.active {
+      background: linear-gradient(135deg, #e0f2fe, #f0f9ff);
+      border-color: #0284c7; box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.20);
+    }
+    [data-theme="dark"] .labtest-pill.active { background: rgba(2, 132, 199, 0.22); }
+
+    /* Family Household Switcher Bar */
+    .family-bar {
+      display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
+      padding: 12px 15px; border-radius: 16px; margin-bottom: 14px;
+      background: linear-gradient(135deg, #fff7ed, #ffffff);
+      border: 1.5px solid rgba(234, 88, 12, 0.28);
+    }
+    [data-theme="dark"] .family-bar { background: rgba(44, 30, 21, 0.85); }
+    .family-chip {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 7px 12px; border-radius: 12px; border: 1.4px solid var(--glass-border);
+      background: var(--glass-strong); font-size: 12.5px; font-weight: 700; cursor: pointer;
+      transition: all 180ms var(--ease-spring);
+    }
+    .family-chip:hover { border-color: #ea580c; transform: translateY(-1px); }
+    .family-chip.active {
+      background: linear-gradient(135deg, #f97316, #ea580c);
+      color: #ffffff; border-color: transparent;
+      box-shadow: 0 5px 14px -4px rgba(234, 88, 12, 0.45);
+    }
   </style>
 </head>
 <body>
@@ -1840,6 +1907,9 @@
 
         <!-- Public Patient Live Record Container -->
         <div id="public-result-container" class="hidden">
+          <!-- Family Household Switcher (Auto-Shown When 2+ Members Share Same Mobile) -->
+          <div id="pub-family-switcher" class="family-bar hidden"></div>
+
           <div id="pub-allergy-strip" class="allergy-alert-strip hidden">
             <i data-lucide="triangle-alert" style="width:20px;height:20px;flex-shrink:0;"></i>
             <div>ALLERGY ALERT: <span id="pub-allergy-text"></span></div>
@@ -1875,6 +1945,9 @@
               </button>
               <button type="button" id="pub-dl-rx-btn" class="btn btn-emerald btn-sm" onclick="generatePrescriptionPDF(state.publicPatient)">
                 <i data-lucide="file-badge" style="width:16px;height:16px;"></i> Doctor Rx PDF
+              </button>
+              <button type="button" class="btn btn-sm btn-primary" style="background:linear-gradient(135deg,#1e3a5f,#0f172a);" onclick="generateCompleteHealthBookletPDF(state.publicPatient)">
+                <i data-lucide="book-open-check" style="width:16px;height:16px;"></i> Complete Health Booklet (PDF)
               </button>
               <button type="button" class="btn btn-outline btn-sm" onclick="generatePocketIDCardPNG(state.publicPatient)">
                 <i data-lucide="credit-card" style="width:16px;height:16px;"></i> Pocket Health ID (PNG)
@@ -2461,6 +2534,14 @@
               </div>
 
               <div class="form-group span-full">
+                <label class="form-label">
+                  <i data-lucide="person-standing" style="width:14px;height:14px;color:#dc2626;"></i>
+                  Visual Body-Map Symptom Picker (Tap Where It Hurts · ব্যথার জায়গায় ট্যাপ করুন)
+                </label>
+                <div id="reg-bodymap-host" class="bodymap-wrap"></div>
+              </div>
+
+              <div class="form-group span-full">
                 <label class="form-label"><i data-lucide="list-checks" style="width:14px;height:14px;"></i> Quick Chief Symptoms Checklist (Tap to toggle)</label>
                 <div id="reg-symptom-chips" class="chip-row">
                   <button type="button" class="quick-chip" onclick="toggleSymptomChip(this)">Fever</button>
@@ -2585,6 +2666,9 @@
                 <span class="title-icon"><i data-lucide="list-ordered" style="width:18px;height:18px;"></i></span>
                 Vitals Queue
               </h3>
+              <button type="button" class="btn btn-xs btn-emerald" onclick="openStaffOfflineQRScanner('vitals')" title="Load patient directly from Thermal QR Slip even with 0% internet">
+              <i data-lucide="scan-line" style="width:13px;height:13px;"></i> Offline QR
+              </button>
               <select id="c1-filter" class="form-control" style="width:auto;padding:5px 9px;font-size:12.5px;" onchange="renderCounter1Queue()">
                 <option value="pending">Pending Vitals</option>
                 <option value="all">All Patients</option>
@@ -2805,6 +2889,9 @@
                 <span class="title-icon" style="color:var(--crimson-600);"><i data-lucide="flask-conical" style="width:18px;height:18px;"></i></span>
                 Counter 2 · Blood Lab Queue
               </h3>
+              <button type="button" class="btn btn-xs btn-emerald" onclick="openStaffOfflineQRScanner('lab')" title="Scan Thermal QR Slip offline">
+              <i data-lucide="scan-line" style="width:13px;height:13px;"></i> Offline QR
+              </button>
               <select id="lab-queue-filter" class="form-control" style="width:auto;padding:5px 9px;font-size:12.5px;" onchange="renderLabDeskQueue()">
                 <option value="pending">Pending Blood Test</option>
                 <option value="verified">Lab-Verified</option>
@@ -2884,6 +2971,9 @@
                 <span class="title-icon"><i data-lucide="clipboard-check" style="width:18px;height:18px;"></i></span>
                 Doctor Clinical Queue
               </h3>
+              <button type="button" class="btn btn-xs btn-emerald" onclick="openStaffOfflineQRScanner('doctor')" title="Scan Thermal QR Slip offline">
+              <i data-lucide="scan-line" style="width:13px;height:13px;"></i> Offline QR
+              </button>
               <span id="doc-queue-count" class="badge badge-teal">0</span>
             </div>
             <div id="doc-chamber-strip" class="hidden" style="margin-bottom:10px;padding:8px 11px;border-radius:11px;background:rgba(22,163,74,0.10);border:1px solid rgba(22,163,74,0.32);font-size:12px;font-weight:800;color:#15803d;"></div>
@@ -2933,6 +3023,9 @@
                     <button type="button" class="btn btn-xs btn-outline" onclick="generateDiagnosticPDF(getPatientById(state.docSelectedId))">
                       <i data-lucide="file-text" style="width:14px;height:14px;"></i> Diag PDF
                     </button>
+                    <button type="button" class="btn btn-xs btn-primary" style="background:linear-gradient(135deg,#1e3a5f,#0f172a);" onclick="generateCompleteHealthBookletPDF(getPatientById(state.docSelectedId))">
+                      <i data-lucide="book-open-check" style="width:14px;height:14px;"></i> Health Booklet
+                    </button>
                   </div>
                 </div>
 
@@ -2946,6 +3039,13 @@
                   <div id="doc-old-rx-box" style="padding:11px 13px;border-radius:12px;background:var(--surface-subtle);border:1px solid var(--glass-border);font-size:13px;display:flex;align-items:center;gap:12px;">
                     <span style="color:var(--text-muted);">No old prescription photo uploaded.</span>
                   </div>
+                  <div id="doc-bodymap-card" style="margin-top:12px;">
+                  <div style="font-size:11.5px;font-weight:800;color:#dc2626;margin-bottom:6px;display:flex;align-items:center;justify-content:space-between;">
+                    <span>PATIENT PAIN / SYMPTOM BODY-MAP (Tap to update)</span>
+                    <span id="doc-bodymap-count" class="badge badge-muted">0 Zones</span>
+                  </div>
+                  <div id="doc-bodymap-host" class="bodymap-wrap"></div>
+                </div>
                 </div>
               </div>
 
@@ -2955,6 +3055,10 @@
                     <span class="title-icon"><i data-lucide="pill" style="width:18px;height:18px;"></i></span>
                     One-by-One Medicine & Clinical Sig (ODAC / BDPC) Builder
                   </h3>
+                  <button type="button" id="btn-copy-prev-rx" class="btn btn-xs btn-emerald hidden" onclick="copyPreviousCampRx()">
+                    <i data-lucide="copy-plus" style="width:14px;height:14px;"></i>
+                    <span id="copy-prev-rx-lbl">Copy Previous Camp Rx</span>
+                  </button>
                   <button type="button" class="btn btn-xs btn-outline" onclick="toggleManualMedMode()">
                     <i data-lucide="plus-circle" style="width:14px;height:14px;"></i>
                     <span id="manual-med-toggle-label">Manual Entry + Save to DB</span>
@@ -3115,7 +3219,45 @@
                   </div>
                   <div id="doc-rx-queue-list" class="queue-list"></div>
                 </div>
+                <!-- 1-TAP ADVISED LAB TESTS REQUISITION (DB + MANUAL ENTRY) -->
+                <div style="padding:14px;border-radius:15px;background:linear-gradient(135deg,#f0f9ff 0%,#ffffff 100%);border:1.5px solid rgba(2,132,199,0.32);margin-bottom:16px;">
+                  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+                    <strong style="font-size:13.5px;color:#0369a1;display:flex;align-items:center;gap:7px;">
+                      <i data-lucide="microscope" style="width:17px;height:17px;"></i>
+                      Advised Lab Tests / Investigations (<span id="doc-labtest-db-count">0</span> in DB)
+                    </strong>
+                    <span id="doc-labtest-sel-badge" class="badge badge-blue">0 Selected</span>
+                  </div>
 
+                  <!-- Selected Tests Pills -->
+                  <div id="doc-selected-labtests-bar" class="chip-row" style="margin-bottom:10px;"></div>
+
+                  <!-- Search & Category Filter -->
+                  <div class="form-grid cols-2" style="margin-bottom:9px;">
+                    <input id="doc-labtest-search" class="form-control" type="text" placeholder="Search ECG, HbA1c, Thyroid, USG, CBC..." oninput="renderDoctorLabTestsChecklist()" style="padding:8px 11px;font-size:13px;" />
+                    <select id="doc-labtest-cat" class="form-control" onchange="renderDoctorLabTestsChecklist()" style="padding:8px 11px;font-size:13px;"></select>
+                  </div>
+
+                  <!-- 1-Tap Database Test Checklist -->
+                  <div id="doc-labtest-checklist" class="labtest-checklist"></div>
+
+                  <!-- Manual Unlisted Lab Test Entry + Optional Save to Supabase DB -->
+                  <div style="margin-top:11px;padding-top:10px;border-top:1px dashed rgba(2,132,199,0.28);">
+                    <div style="font-size:11.5px;font-weight:800;color:#0369a1;margin-bottom:6px;">+ ADD CUSTOM / UNLISTED TEST MANUALLY</div>
+                    <div class="form-grid cols-3" style="gap:8px;">
+                      <input id="man-test-name" class="form-control" type="text" placeholder="Test name (e.g., Serum Ferritin)" style="padding:8px 10px;font-size:13px;" />
+                      <input id="man-test-bn" class="form-control" type="text" placeholder="বাংলা নাম / Note (Optional)" style="padding:8px 10px;font-size:13px;" />
+                      <div style="display:flex;gap:6px;align-items:center;">
+                        <input id="man-test-prep" class="form-control" type="text" placeholder="Prep (e.g. Fasting)" style="padding:8px 10px;font-size:13px;flex:1;" />
+                        <button type="button" class="btn btn-sm btn-primary" onclick="addManualLabTest()">Add</button>
+                      </div>
+                    </div>
+                    <label style="display:inline-flex;align-items:center;gap:6px;margin-top:7px;font-size:12px;font-weight:700;cursor:pointer;color:var(--text-secondary);">
+                      <input id="man-test-save-db" type="checkbox" checked />
+                      Also save custom test into Supabase <code>camp_lab_tests</code> for all doctors
+                    </label>
+                  </div>
+                </div>
                 <div class="form-grid cols-2" style="margin-bottom:16px;">
                   <div class="form-group span-full">
                     <label class="form-label" for="doc-advice"><i data-lucide="shield-plus" style="width:14px;height:14px;"></i> Clinical Advice, Diet & Precautions</label>
@@ -4579,6 +4721,16 @@
       cloudMedicineCount: null,
       lastCloudError: '',
 
+      labTests: [], 
+      rxAdvisedTests: [], 
+      regBodyZones: [], 
+      docBodyZones: [], 
+      publicFamilyMembers: [], 
+      publicLongitudinal: [], 
+      docPrevRxCandidate: null, 
+      qrScanMode: 'public', 
+      qrStaffTarget: 'vitals',
+
       fpLang: 'en',
       publicCamps: [],
       publicDoctors: [],
@@ -4833,6 +4985,8 @@ const CLOUD_PROXY_ENDPOINT = '/api/db';
       state.assignedCamps = [];
       state.activeCampId = '';
       state.rosterCampId = '';
+      state.labTests = []; 
+      state.rxAdvisedTests = [];
       localStorage.removeItem(STORAGE_KEYS.ACTIVE_CAMP);
       localStorage.removeItem(STORAGE_KEYS.TOKEN);
       localStorage.removeItem(STORAGE_KEYS.SESSION);
@@ -5139,6 +5293,10 @@ const CLOUD_PROXY_ENDPOINT = '/api/db';
         if (includeMedicines && isDocOrAdmin) {
           loadMedicinesIfAllowed(false);
         }
+        if (isDocOrAdmin) {
+          loadLabTestsIfAllowed(false);
+        }
+
       } catch (err) {
         console.warn('Cloud proxy pull warning:', err.message);
         state.lastCloudError = err.message || 'Unknown error';
@@ -5663,6 +5821,7 @@ const CLOUD_PROXY_ENDPOINT = '/api/db';
     function renderPublicPatientView(p) {
       if (!p) return;
       document.getElementById('public-result-container')?.classList.remove('hidden');
+      renderPublicFamilySwitcher(p);
 
       // Ensure Bangla Audio Button label stays clean
       const vBtn = document.getElementById('pub-voice-btn');
@@ -5759,6 +5918,7 @@ const CLOUD_PROXY_ENDPOINT = '/api/db';
                 </div>
               </div>`).join('')}
           </div>
+          ${renderPublicAdvisedTestsHTML(p.prescription.advised_tests)}
           ${p.prescription.advice ? `<div style="margin-top:12px;padding:11px 13px;border-radius:11px;background:var(--surface-subtle);font-size:13px;"><strong>Doctor Advice:</strong> ${esc(p.prescription.advice)}</div>` : ''}
           ${p.prescription.followup_date ? `<div style="margin-top:8px;font-size:13px;font-weight:800;color:var(--teal-700);">Next Follow-Up Date: ${formatDisplayDate(p.prescription.followup_date)}</div>` : ''}
         `;
@@ -6024,6 +6184,15 @@ const CLOUD_PROXY_ENDPOINT = '/api/db';
             text: `ওষুধ নম্বর ${toBnDigits(i + 1)}: ${m.brand}। মাত্রা ${doseBn}${routeBn}, ${sigBn}, মোট ${toBnDigits(m.days)} দিন ব্যবহার করবেন।`
           });
         });
+
+        const advTests = Array.isArray(p.prescription.advised_tests) ? p.prescription.advised_tests : [];
+        if (advTests.length > 0) {
+          segs.push({
+            lang: 'bn-IN',
+            label: 'প্রয়োজনীয় পরীক্ষা',
+            text: `ডাক্তারবাবু এই পরীক্ষাগুলি করানোর পরামর্শ দিয়েছেন: ${advTests.map(t => t.bn_name || t.test_name).join(', ')}।`
+          });
+        }
 
         const customAdv = String(p.prescription.advice || '').trim();
         if (customAdv) {
@@ -6349,12 +6518,16 @@ const CLOUD_PROXY_ENDPOINT = '/api/db';
       let match = null;
       state.publicPatientCamp = null;
       state.publicPatientPartners = [];
+      state.publicFamilyMembers = [];
+      state.publicLongitudinal = [];
       try {
         if (canUseCloudProxy()) {
           const res = await cloudApi({ action: 'public_lookup', patient_id: pid, mobile: mob }, 10000);
           match = res.data || null;
           state.publicPatientCamp = res.camp || null;
           state.publicPatientPartners = Array.isArray(res.campPartners) ? res.campPartners : [];
+          state.publicFamilyMembers = Array.isArray(res.familyMembers) ? res.familyMembers : [];
+          state.publicLongitudinal = Array.isArray(res.longitudinalRecords) ? res.longitudinalRecords : [];
         }
       } catch (err) {
         console.warn('Public lookup warning:', err.message);
@@ -6570,6 +6743,8 @@ const CLOUD_PROXY_ENDPOINT = '/api/db';
       document.getElementById('reg-returning-banner')?.classList.add('hidden');
       document.getElementById('reg-family-hint')?.classList.add('hidden');
       document.querySelectorAll('#reg-symptom-chips .quick-chip').forEach(c => c.classList.remove('active'));
+      state.regBodyZones = [];
+      renderBodyMapUI('reg-bodymap-host', state.regBodyZones, toggleRegBodyZone);
       clearOldRxUpload();
     }
 
@@ -6620,6 +6795,7 @@ const CLOUD_PROXY_ENDPOINT = '/api/db';
           donor_consent: document.getElementById('reg-donor-consent').value === 'yes',
           last_donation_date: document.getElementById('reg-last-donation').value || '',
           symptoms: combinedSymptoms || 'Follow-up Checkup',
+          body_map_areas: [...state.regBodyZones],
           allergies: document.getElementById('reg-allergies').value.trim(),
           medical_history: document.getElementById('reg-history').value.trim(),
           old_rx_photo: document.getElementById('reg-old-rx-data').value || prev.old_rx_photo || '',
@@ -6656,6 +6832,7 @@ const CLOUD_PROXY_ENDPOINT = '/api/db';
           donor_consent: document.getElementById('reg-donor-consent').value === 'yes',
           last_donation_date: document.getElementById('reg-last-donation').value || '',
           symptoms: combinedSymptoms || 'General Checkup',
+          body_map_areas: [...state.regBodyZones],
           allergies: document.getElementById('reg-allergies').value.trim(),
           medical_history: document.getElementById('reg-history').value.trim(),
           old_rx_photo: document.getElementById('reg-old-rx-data').value || '',
@@ -7519,6 +7696,18 @@ const CLOUD_PROXY_ENDPOINT = '/api/db';
       document.getElementById('doc-signing-name').value = rx.doctor_name || getActiveDoctorSignatureString();
 
       state.rxDraftItems = Array.isArray(rx.medicines) ? JSON.parse(JSON.stringify(rx.medicines)) : [];
+      state.docBodyZones = Array.isArray(p.body_map_areas) ? [...p.body_map_areas] : [];
+      renderBodyMapUI('doc-bodymap-host', state.docBodyZones, toggleDocBodyZone);
+      setElText('doc-bodymap-count', `${state.docBodyZones.length} Zones`);
+
+      state.rxAdvisedTests = Array.isArray(rx.advised_tests) ? JSON.parse(JSON.stringify(rx.advised_tests)) : [];
+      loadLabTestsIfAllowed(false).then(() => {
+        populateLabTestCategories();
+        renderDoctorLabTestsChecklist();
+        renderSelectedLabTestsBar();
+      });
+      preparePreviousRxCopyButton(p);
+
       cancelEditRxItem();
       renderDocRxQueue();
       initSigPickerUI();
@@ -7765,6 +7954,7 @@ const CLOUD_PROXY_ENDPOINT = '/api/db';
       p.prescription = {
         diagnosis,
         medicines: JSON.parse(JSON.stringify(state.rxDraftItems)),
+        advised_tests: JSON.parse(JSON.stringify(state.rxAdvisedTests || [])),
         advice: document.getElementById('doc-advice').value.trim(),
         followup_date: document.getElementById('doc-followup-date').value,
         doctor_name: document.getElementById('doc-signing-name').value.trim() || getActiveDoctorSignatureString(),
@@ -7774,8 +7964,9 @@ const CLOUD_PROXY_ENDPOINT = '/api/db';
         doctor_uid: docUser ? docUser.id : '',
         doctor_signature: (docUser?.signature_png || state.settings.doctor_signature || ''),
         doctor_chamber: getMyActiveAssignment()?.counter_label || p.assigned_chamber || '',
-        verified_at: new Date().toISOString()
+        verified_at: new Date().toISOString() 
       };
+      p.body_map_areas = [...state.docBodyZones];
       p.updated_at = new Date().toISOString();
       p.camp_id = p.camp_id || state.activeCampId;
       if (docUser && !p.assigned_doctor_id) {
@@ -9333,8 +9524,27 @@ async function handleSaveCampUser(e) {
             </tr>`;
         };
 
+        const advisedTests = Array.isArray(rx.advised_tests) ? rx.advised_tests : [];
+        const buildAdvisedTestsBoxHTML = () => {
+          if (!advisedTests.length) return '';
+          return `
+            <div style="margin-top:10px;padding:8px 12px 10px;border-radius:8px;background:rgba(240,249,255,0.95);border:1.2px solid #7dd3fc;border-left:4px solid #0284c7;position:relative;z-index:2;flex-shrink:0;">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+                <span style="font-size:9.8px;font-weight:800;color:#0369a1;letter-spacing:0.05em;text-transform:uppercase;">ADVISED INVESTIGATIONS / LAB TESTS</span>
+                <span style="font-family:${bnFont};font-size:10.5px;font-weight:700;color:#0369a1;">প্রয়োজনীয় পরীক্ষা</span>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                ${advisedTests.map((t, ti) => `
+                  <span style="display:inline-block;padding:3px 8px 6px;border-radius:5px;background:#ffffff;border:1px solid #bae6fd;font-size:9.6px;line-height:1.25;color:#0f172a;">
+                    <strong>${ti + 1}. ${esc(t.test_name)}</strong>${t.prep_note ? ` <span style="color:#0369a1;font-size:8.6px;">(${esc(t.prep_note)})</span>` : ''}
+                  </span>`).join('')}
+              </div>
+            </div>`;
+        };
+
         const buildAdviceBoxHTML = () => `
-          <div style="margin-top:12px;padding:9px 13px 12px;border-radius:8px;background:rgba(240,253,244,0.94);border:1px solid #86efac;border-left:4px solid #15803d;position:relative;z-index:2;flex-shrink:0;">
+          ${buildAdvisedTestsBoxHTML()}
+          <div style="margin-top:10px;padding:9px 13px 12px;border-radius:8px;background:rgba(240,253,244,0.94);border:1px solid #86efac;border-left:4px solid #15803d;position:relative;z-index:2;flex-shrink:0;">
             ${customAdvice ? `
               <div style="margin-bottom:7px;padding-bottom:7px;border-bottom:1px dashed #86efac;">
                 <div style="font-family:${bnFont};font-weight:700;color:#15803d;font-size:10.8px;margin-bottom:3px;">
@@ -10569,6 +10779,21 @@ async function handleSaveCampUser(e) {
             </div>
             ${medsHtml}
 
+            <!-- 6.5 Advised Lab Tests (Auto-Hidden When None) -->
+            ${Array.isArray(rx.advised_tests) && rx.advised_tests.length ? `
+              <div class="th-keep" style="border:1.8px solid #000;margin:6px 0;line-height:1.38;">
+                <div style="background:#000;color:#fff;padding:2px 5px;font-size:0.74em;font-weight:800;display:flex;justify-content:space-between;align-items:center;">
+                  <span>ADVISED TESTS</span>
+                  <span style="font-family:${bnFont};">প্রয়োজনীয় পরীক্ষা</span>
+                </div>
+                <div style="padding:4px 5px;font-size:0.82em;font-weight:700;">
+                  ${rx.advised_tests.map((t, i) => `
+                    <div style="${i > 0 ? 'border-top:1px dotted #000;margin-top:3px;padding-top:3px;' : ''}">
+                      [ ] ${i + 1}. <strong>${esc(t.test_name)}</strong>${t.bn_name ? `<div style="font-family:${bnFont};font-size:0.94em;font-weight:600;">${esc(t.bn_name)}</div>` : ''}${t.prep_note ? `<div style="font-size:0.86em;">Note: ${esc(t.prep_note)}</div>` : ''}
+                    </div>`).join('')}
+                </div>
+              </div>` : ''}
+
             <!-- 7. Advice -->
             <div class="th-keep" style="border:1.5px solid #000;margin:6px 0;line-height:1.4;">
               <div style="border-bottom:1px solid #000;padding:2px 5px;font-size:0.76em;font-weight:800;font-family:${bnFont};">পরামর্শ ও সতর্কতা / ADVICE</div>
@@ -10639,7 +10864,7 @@ async function handleSaveCampUser(e) {
       const wClass = is58 ? 'w58' : 'w80';
       const bnFont = "'Noto Serif Bengali', sans-serif";
       const qrSize = is58 ? 108 : 134;
-      const qrUrl = await generateQRDataURL(getPublicReportUrl(p), qrSize);
+      const qrUrl = await generateQRDataURL(buildOfflineCarryQRUrl(p), qrSize);
       const c2Skipped = p.blood_status !== 'Pending' && p.blood_group !== 'Unknown';
       const activeCamp = getActiveCamp();
       const showC3 = activeCamp ? activeCamp.enable_c3 !== false : state.settings.enable_c3 !== false;
@@ -13481,6 +13706,625 @@ async function handleSaveCampUser(e) {
         showToast('QR detected, but it is not a JibanSathi Patient Slip QR.', 'warn');
       }
     }
+    /* =========================================================================
+       22G. v6.0 SUITE: ADVISED LAB TESTS, BODY-MAP, OFFLINE QR CARRY,
+            COPY PREVIOUS RX, FAMILY SWITCHER & COMPLETE HEALTH BOOKLET PDF
+       ========================================================================= */
+
+    /* -------------------- 1. ADVISED LAB TESTS (DB + MANUAL) ----------------- */
+    const FALLBACK_LAB_TESTS = [
+      { id: 'tst_01', test_name: 'CBC (Complete Blood Count)', bn_name: 'সম্পূর্ণ রক্ত পরীক্ষা', category: 'Blood Test', prep_note: 'No fasting needed' },
+      { id: 'tst_02', test_name: 'ECG (12-Lead)', bn_name: 'ইসিজি (হৃদযন্ত্রের পরীক্ষা)', category: 'Cardiac', prep_note: 'Rest 5 mins' },
+      { id: 'tst_03', test_name: 'HbA1c (3-Month Sugar)', bn_name: 'গত ৩ মাসের গড় সুগার', category: 'Diabetes', prep_note: 'No fasting' },
+      { id: 'tst_04', test_name: 'FBS & PPBS', bn_name: 'খালি ও ভরা পেটে সুগার', category: 'Diabetes', prep_note: '8–10 hrs fasting' },
+      { id: 'tst_05', test_name: 'Thyroid Profile (T3, T4, TSH)', bn_name: 'থাইরয়েড পরীক্ষা', category: 'Hormone', prep_note: 'Morning preferred' },
+      { id: 'tst_06', test_name: 'Lipid Profile', bn_name: 'কোলেস্টেরল পরীক্ষা', category: 'Cardiac', prep_note: '10–12 hrs fasting' },
+      { id: 'tst_07', test_name: 'Serum Creatinine & Urea (KFT)', bn_name: 'কিডনি পরীক্ষা', category: 'Kidney', prep_note: '' },
+      { id: 'tst_08', test_name: 'LFT (Liver Function Test)', bn_name: 'লিভার পরীক্ষা', category: 'Liver', prep_note: 'Fasting preferred' },
+      { id: 'tst_09', test_name: 'Urine R/E', bn_name: 'প্রস্রাব পরীক্ষা', category: 'Urine', prep_note: 'Morning sample' },
+      { id: 'tst_10', test_name: 'Chest X-Ray (PA)', bn_name: 'বুকের এক্স-রে', category: 'Imaging', prep_note: '' },
+      { id: 'tst_11', test_name: 'USG Whole Abdomen', bn_name: 'পেটের আল্ট্রাসোনোগ্রাফি', category: 'Imaging', prep_note: 'Empty stomach + full bladder' }
+    ];
+
+    async function loadLabTestsIfAllowed(force = false) {
+      if (!force && Array.isArray(state.labTests) && state.labTests.length > 0) return;
+      if (canUseCloudProxy() && state.sessionToken && ['doctor', 'admin'].includes(state.currentUser?.role)) {
+        try {
+          const res = await cloudApi({ table: 'camp_lab_tests', action: 'select', order: 'category.asc,test_name.asc' }, 10000);
+          if (Array.isArray(res.data) && res.data.length > 0) {
+            state.labTests = res.data;
+            populateLabTestCategories();
+            renderDoctorLabTestsChecklist();
+            return;
+          }
+        } catch (err) {
+          console.warn('Lab tests fallback:', err.message);
+        }
+      }
+      if (!state.labTests || !state.labTests.length) state.labTests = [...FALLBACK_LAB_TESTS];
+      populateLabTestCategories();
+      renderDoctorLabTestsChecklist();
+    }
+
+    function populateLabTestCategories() {
+      const sel = document.getElementById('doc-labtest-cat');
+      const list = state.labTests || [];
+      setElText('doc-labtest-db-count', list.length);
+      if (!sel) return;
+      const cats = [...new Set(list.map(t => t.category || 'General'))].sort();
+      const prev = sel.value;
+      sel.innerHTML = `<option value="">All Categories (${cats.length})</option>` + cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+      if (prev) sel.value = prev;
+    }
+
+    function renderDoctorLabTestsChecklist() {
+      const host = document.getElementById('doc-labtest-checklist');
+      if (!host) return;
+      const q = (document.getElementById('doc-labtest-search')?.value || '').trim().toLowerCase();
+      const cat = document.getElementById('doc-labtest-cat')?.value || '';
+      const selIds = new Set((state.rxAdvisedTests || []).map(x => x.id));
+      const list = (state.labTests || []).filter(t => {
+        if (cat && t.category !== cat) return false;
+        if (!q) return true;
+        return (t.test_name || '').toLowerCase().includes(q) || (t.bn_name || '').toLowerCase().includes(q) || (t.category || '').toLowerCase().includes(q);
+      });
+
+      host.innerHTML = list.length ? list.map(t => {
+        const on = selIds.has(t.id);
+        return `
+          <button type="button" class="labtest-pill ${on ? 'active' : ''}" onclick="toggleAdvisedLabTest('${esc(t.id)}')">
+            <span style="font-weight:800;color:${on ? '#0284c7' : '#94a3b8'};font-size:14px;line-height:1.1;">${on ? '☑' : '☐'}</span>
+            <div style="min-width:0;">
+              <div style="font-weight:800;font-size:12px;color:var(--text-primary);line-height:1.25;">${esc(t.test_name)}</div>
+              ${t.bn_name ? `<div style="font-family:'Noto Serif Bengali',serif;font-size:11px;color:#0369a1;margin-top:2px;">${esc(t.bn_name)}</div>` : ''}
+              ${t.prep_note ? `<div style="font-size:10px;color:var(--text-muted);margin-top:1px;">${esc(t.prep_note)}</div>` : ''}
+            </div>
+          </button>`;
+      }).join('') : `<div style="grid-column:1/-1;font-size:12.5px;color:var(--text-muted);padding:8px;">No matching test in DB — type below to add manually.</div>`;
+    }
+
+    function toggleAdvisedLabTest(testId) {
+      const idx = state.rxAdvisedTests.findIndex(x => x.id === testId);
+      if (idx >= 0) {
+        state.rxAdvisedTests.splice(idx, 1);
+      } else {
+        const found = (state.labTests || []).find(t => t.id === testId);
+        if (found) state.rxAdvisedTests.push({ id: found.id, test_name: found.test_name, bn_name: found.bn_name || '', prep_note: found.prep_note || '' });
+      }
+      renderDoctorLabTestsChecklist();
+      renderSelectedLabTestsBar();
+    }
+
+    function removeSelectedLabTest(idx) {
+      state.rxAdvisedTests.splice(idx, 1);
+      renderDoctorLabTestsChecklist();
+      renderSelectedLabTestsBar();
+    }
+
+    function renderSelectedLabTestsBar() {
+      const bar = document.getElementById('doc-selected-labtests-bar');
+      const list = state.rxAdvisedTests || [];
+      setElText('doc-labtest-sel-badge', `${list.length} Selected`);
+      if (!bar) return;
+      bar.innerHTML = list.length ? list.map((t, i) => `
+        <span class="badge badge-blue" style="padding:5px 10px;gap:6px;">
+          <span>✓ ${esc(t.test_name)}</span>
+          <button type="button" onclick="removeSelectedLabTest(${i})" style="border:none;background:transparent;color:inherit;font-weight:800;cursor:pointer;padding:0;line-height:1;">×</button>
+        </span>`).join('')
+        : `<span style="font-size:12px;color:var(--text-muted);">Tap any test below to include in A4 Rx &amp; Thermal Rx Slip (optional).</span>`;
+    }
+
+    async function addManualLabTest() {
+      const name = (document.getElementById('man-test-name')?.value || '').trim();
+      const bn = (document.getElementById('man-test-bn')?.value || '').trim();
+      const prep = (document.getElementById('man-test-prep')?.value || '').trim();
+      const saveDb = Boolean(document.getElementById('man-test-save-db')?.checked);
+      if (!name) { showToast('Enter a lab test name first.', 'warn'); return; }
+
+      const newObj = { id: uid('tst'), test_name: name, bn_name: bn, category: 'Custom', prep_note: prep, updated_at: new Date().toISOString() };
+      state.rxAdvisedTests.push({ id: newObj.id, test_name: newObj.test_name, bn_name: newObj.bn_name, prep_note: newObj.prep_note });
+
+      if (saveDb) {
+        state.labTests.push(newObj);
+        await enqueueAndSync('camp_lab_tests', 'upsert', newObj);
+        populateLabTestCategories();
+        showToast(`${name} saved to Supabase camp_lab_tests!`, 'success');
+      }
+      document.getElementById('man-test-name').value = '';
+      document.getElementById('man-test-bn').value = '';
+      document.getElementById('man-test-prep').value = '';
+      renderDoctorLabTestsChecklist();
+      renderSelectedLabTestsBar();
+    }
+
+    function renderPublicAdvisedTestsHTML(tests) {
+      if (!Array.isArray(tests) || !tests.length) return '';
+      return `
+        <div style="margin-top:12px;padding:12px 14px;border-radius:12px;background:rgba(2,132,199,0.08);border:1.5px solid rgba(2,132,199,0.32);">
+          <div style="font-weight:800;font-size:13px;color:#0369a1;margin-bottom:7px;">Advised Investigations / প্রয়োজনীয় পরীক্ষা (${tests.length})</div>
+          <div style="display:flex;flex-wrap:wrap;gap:7px;">
+            ${tests.map((t, i) => `
+              <span class="badge badge-blue" style="padding:6px 10px;border-radius:10px;white-space:normal;text-align:left;">
+                ${i + 1}. ${esc(t.test_name)}${t.bn_name ? ` — ${esc(t.bn_name)}` : ''}${t.prep_note ? ` (${esc(t.prep_note)})` : ''}
+              </span>`).join('')}
+          </div>
+        </div>`;
+    }
+
+    /* -------------------- 2. VISUAL BODY-MAP SYMPTOM PICKER ------------------ */
+    const BODY_MAP_ZONES = [
+      { id: 'head',        en: 'Headache / Dizziness',        bn: 'মাথা ব্যথা / ঘোরা' },
+      { id: 'eyes',        en: 'Eye Problem',                 bn: 'চোখের সমস্যা' },
+      { id: 'ears_throat', en: 'Ear / Throat Pain',           bn: 'কান / গলা ব্যথা' },
+      { id: 'chest',       en: 'Chest Pain / Breathlessness', bn: 'বুক ব্যথা / শ্বাসকষ্ট' },
+      { id: 'abdomen',     en: 'Stomach / Acidity',           bn: 'পেট ব্যথা / গ্যাস' },
+      { id: 'back',        en: 'Lower Back Pain',             bn: 'কোমর ব্যথা' },
+      { id: 'arms',        en: 'Arm / Shoulder Pain',         bn: 'হাত / কাঁধ ব্যথা' },
+      { id: 'knees_legs',  en: 'Knee / Leg Joint Pain',       bn: 'হাঁটু / পায়ের ব্যথা' },
+      { id: 'skin',        en: 'Skin Rash / Itching',         bn: 'চর্মরোগ / চুলকানি' },
+      { id: 'general',     en: 'Fever / Body Weakness',       bn: 'জ্বর / সারা শরীরে দুর্বলতা' }
+    ];
+
+    function renderBodyMapUI(hostId, activeZones, onToggleFnName) {
+      const host = document.getElementById(hostId);
+      if (!host) return;
+      const set = new Set(Array.isArray(activeZones) ? activeZones : []);
+      const fn = typeof onToggleFnName === 'string' ? onToggleFnName : onToggleFnName.name;
+      const cls = (z) => `bm-zone${set.has(z) ? ' active' : ''}`;
+
+      host.innerHTML = `
+        <svg class="bodymap-svg" viewBox="0 0 180 260" xmlns="http://www.w3.org/2000/svg">
+          <!-- Head -->
+          <circle cx="90" cy="30" r="21" class="${cls('head')}" onclick="${fn}('head')" />
+          <!-- Eyes -->
+          <rect x="77" y="25" width="26" height="8" rx="4" class="${cls('eyes')}" onclick="${fn}('eyes')" />
+          <!-- Ear / Throat -->
+          <rect x="81" y="51" width="18" height="14" rx="4" class="${cls('ears_throat')}" onclick="${fn}('ears_throat')" />
+          <!-- Chest -->
+          <path d="M58,66 H122 L118,112 H62 Z" rx="10" class="${cls('chest')}" onclick="${fn}('chest')" />
+          <!-- Abdomen -->
+          <rect x="63" y="114" width="54" height="36" rx="8" class="${cls('abdomen')}" onclick="${fn}('abdomen')" />
+          <!-- Lower Back / Waist -->
+          <rect x="61" y="152" width="58" height="20" rx="8" class="${cls('back')}" onclick="${fn}('back')" />
+          <!-- Left & Right Arms -->
+          <rect x="33" y="68" width="21" height="84" rx="10" class="${cls('arms')}" onclick="${fn}('arms')" />
+          <rect x="126" y="68" width="21" height="84" rx="10" class="${cls('arms')}" onclick="${fn}('arms')" />
+          <!-- Left & Right Legs / Knees -->
+          <rect x="64" y="175" width="23" height="76" rx="10" class="${cls('knees_legs')}" onclick="${fn}('knees_legs')" />
+          <rect x="93" y="175" width="23" height="76" rx="10" class="${cls('knees_legs')}" onclick="${fn}('knees_legs')" />
+          <text x="90" y="94" text-anchor="middle" font-size="9" font-weight="800" fill="#9a3412" pointer-events="none">CHEST</text>
+          <text x="90" y="136" text-anchor="middle" font-size="8.5" font-weight="800" fill="#9a3412" pointer-events="none">STOMACH</text>
+          <text x="90" y="165" text-anchor="middle" font-size="8" font-weight="800" fill="#9a3412" pointer-events="none">BACK</text>
+        </svg>
+        <div>
+          <div style="font-size:11.5px;font-weight:700;color:var(--text-muted);margin-bottom:7px;">
+            Tap body diagram or quick zones (Red = Active Complaint):
+          </div>
+          <div class="bm-tag-grid">
+            ${BODY_MAP_ZONES.map(z => `
+              <button type="button" class="bm-chip ${set.has(z.id) ? 'active' : ''}" onclick="${fn}('${z.id}')">
+                ${esc(z.en)} <span style="font-family:'Noto Serif Bengali',serif;font-weight:600;opacity:0.9;">(${esc(z.bn)})</span>
+              </button>`).join('')}
+          </div>
+        </div>`;
+    }
+
+    function toggleRegBodyZone(zoneId) {
+      const idx = state.regBodyZones.indexOf(zoneId);
+      const z = BODY_MAP_ZONES.find(x => x.id === zoneId);
+      const inp = document.getElementById('reg-symptoms-text');
+      const label = z ? `${z.en} (${z.bn})` : zoneId;
+
+      if (idx >= 0) {
+        state.regBodyZones.splice(idx, 1);
+        if (inp) {
+          inp.value = inp.value.split(',').map(s => s.trim()).filter(s => s && s !== label).join(', ');
+        }
+      } else {
+        state.regBodyZones.push(zoneId);
+        if (inp) {
+          const cur = inp.value.trim();
+          if (!cur.includes(label)) inp.value = cur ? `${cur}, ${label}` : label;
+        }
+      }
+      renderBodyMapUI('reg-bodymap-host', state.regBodyZones, toggleRegBodyZone);
+    }
+
+    function toggleDocBodyZone(zoneId) {
+      const idx = state.docBodyZones.indexOf(zoneId);
+      if (idx >= 0) state.docBodyZones.splice(idx, 1);
+      else state.docBodyZones.push(zoneId);
+      setElText('doc-bodymap-count', `${state.docBodyZones.length} Zones`);
+      renderBodyMapUI('doc-bodymap-host', state.docBodyZones, toggleDocBodyZone);
+    }
+
+    /* -------------------- 3. ZERO-INTERNET QR DATA-CARRY --------------------- */
+    function buildOfflineCarryQRUrl(p) {
+      const baseUrl = getPublicReportUrl(p);
+      const v = p.vitals || {};
+      const parts = [
+        'v1',
+        p.camp_id || state.activeCampId || 'camp_01',
+        p.patient_id || '',
+        String(p.name || '').replace(/\|/g, ' ').slice(0, 36),
+        String(p.age || ''),
+        String(p.gender || 'F').slice(0, 1),
+        String(p.mobile || '').replace(/\D/g, '').slice(0, 10),
+        String(p.village || '').replace(/\|/g, ' ').slice(0, 26),
+        p.blood_group || 'Unknown',
+        p.blood_status === 'Lab-Verified' ? 'LV' : (p.blood_status === 'Self-Reported' ? 'SR' : 'P'),
+        String(p.allergies || '').replace(/\|/g, ' ').slice(0, 22),
+        String(p.symptoms || '').replace(/\|/g, ' ').slice(0, 32),
+        v.bp_sys && v.bp_dia ? `${v.bp_sys}/${v.bp_dia}` : '',
+        v.sugar ? `${v.sugar}:${(v.sugar_type || 'R').slice(0, 1)}` : '',
+        v.spo2 || '',
+        v.temp || '',
+        v.weight || '',
+        p.triage_level || 'PENDING'
+      ];
+      return `${baseUrl}#off=${encodeURIComponent(parts.join('|'))}`;
+    }
+
+    function openStaffOfflineQRScanner(targetDesk) {
+      state.qrScanMode = 'staff_handoff';
+      state.qrStaffTarget = targetDesk || 'vitals';
+      openPublicQRScanner();
+    }
+
+    // Override QR handler safely to support BOTH Public Lookup & Zero-Internet Staff Desk Handoff
+    const _origHandleScannedQRText = handleScannedQRText;
+    handleScannedQRText = function(rawText) {
+      if (state.qrScanMode !== 'staff_handoff') {
+        return _origHandleScannedQRText(rawText);
+      }
+      state.qrScanMode = 'public';
+      closePublicQRScanner();
+
+      const target = state.qrStaffTarget || 'vitals';
+      let pid = '';
+      let offlineObj = null;
+
+      try {
+        const u = new URL(rawText);
+        pid = (u.searchParams.get('pid') || u.searchParams.get('id') || '').trim().toUpperCase();
+        const hash = String(u.hash || '');
+        if (hash.startsWith('#off=')) {
+          const arr = decodeURIComponent(hash.slice(5)).split('|');
+          if (arr[0] === 'v1' && arr[2]) {
+            const [sys, dia] = String(arr[12] || '').split('/');
+            const [sgVal, sgCode] = String(arr[13] || '').split(':');
+            const bgSt = arr[9] === 'LV' ? 'Lab-Verified' : arr[9] === 'SR' ? 'Self-Reported' : 'Pending';
+            const sgType = sgCode === 'F' ? 'Fasting' : sgCode === 'P' ? 'PP' : 'Random';
+            const gMap = { M: 'Male', F: 'Female', O: 'Other' };
+            offlineObj = {
+              id: uid('pt_off'),
+              camp_id: arr[1] || state.activeCampId || 'camp_01',
+              patient_id: arr[2].toUpperCase(),
+              name: arr[3] || 'Offline Patient',
+              age: parseInt(arr[4], 10) || 0,
+              gender: gMap[arr[5]] || 'Female',
+              mobile: arr[6] || '',
+              village: arr[7] || '',
+              blood_group: arr[8] || 'Unknown',
+              blood_status: bgSt,
+              allergies: arr[10] || '',
+              symptoms: arr[11] || '',
+              vitals: {
+                bp_sys: sys ? parseInt(sys, 10) : null,
+                bp_dia: dia ? parseInt(dia, 10) : null,
+                sugar: sgVal ? parseInt(sgVal, 10) : null,
+                sugar_type: sgType,
+                spo2: arr[14] ? parseInt(arr[14], 10) : null,
+                temp: arr[15] ? parseFloat(arr[15]) : null,
+                weight: arr[16] ? parseFloat(arr[16]) : null
+              },
+              triage_level: arr[17] || 'PENDING',
+              visit_count: 1,
+              visit_history: [],
+              ai_report: {},
+              prescription: {},
+              created_at: new Date().toISOString(),
+              updated_at: new Date().toISOString()
+            };
+            pid = offlineObj.patient_id;
+          }
+        }
+      } catch {}
+
+      let pt = pid ? state.patients.find(x => String(x.patient_id || '').toUpperCase() === pid) : null;
+      if (!pt && offlineObj) {
+        pt = offlineObj;
+        state.patients.unshift(pt);
+        enqueueAndSync('camp_patients', 'upsert', pt);
+        showToast(`Offline QR Loaded (${pt.patient_id}) — queued for auto-sync!`, 'success');
+      } else if (pt && offlineObj) {
+        // Merge any newer vitals carried by QR when offline
+        if (!pt.vitals?.bp_sys && offlineObj.vitals?.bp_sys) pt.vitals = { ...offlineObj.vitals, ...(pt.vitals || {}) };
+        showToast(`Matched ${pt.name} (${pt.patient_id}) via QR!`, 'success');
+      }
+
+      if (!pt) {
+        showToast('Patient not found on device and QR has no offline carry data.', 'warn');
+        return;
+      }
+      if (target === 'vitals') selectCounter1Patient(pt.id);
+      else if (target === 'lab') selectLabPatient(pt.id);
+      else if (target === 'doctor') selectDoctorPatient(pt.id);
+    };
+
+    /* -------------------- 4. 1-TAP COPY PREVIOUS CAMP Rx --------------------- */
+    async function preparePreviousRxCopyButton(p) {
+      const btn = document.getElementById('btn-copy-prev-rx');
+      const lbl = document.getElementById('copy-prev-rx-lbl');
+      state.docPrevRxCandidate = null;
+      btn?.classList.add('hidden');
+      if (!p) return;
+
+      // 1) Check local visit_history first
+      const hist = Array.isArray(p.visit_history) ? p.visit_history : [];
+      for (let i = hist.length - 1; i >= 0; i--) {
+        if (hist[i]?.prescription?.medicines?.length) {
+          state.docPrevRxCandidate = { ...hist[i].prescription, source: `Visit #${hist[i].visit_no}` };
+          break;
+        }
+      }
+
+      // 2) If not found locally, check cross-camp history from Supabase
+      if (!state.docPrevRxCandidate && canUseCloudProxy() && state.sessionToken && p.mobile) {
+        try {
+          const res = await cloudApi({ action: 'get_patient_longitudinal', mobile: p.mobile, name: p.name }, 8000);
+          const recs = Array.isArray(res.records) ? res.records : [];
+          for (const r of recs) {
+            if (r.id === p.id) continue;
+            if (r.prescription?.medicines?.length) {
+              state.docPrevRxCandidate = { ...r.prescription, source: r.patient_id };
+              break;
+            }
+          }
+        } catch {}
+      }
+
+      if (state.docPrevRxCandidate && btn && lbl) {
+        lbl.textContent = `Copy Prev Rx (${state.docPrevRxCandidate.medicines.length} Meds · ${state.docPrevRxCandidate.source})`;
+        btn.classList.remove('hidden');
+      }
+    }
+
+    function copyPreviousCampRx() {
+      const prevRx = state.docPrevRxCandidate;
+      if (!prevRx || !prevRx.medicines?.length) return;
+      state.rxDraftItems = JSON.parse(JSON.stringify(prevRx.medicines));
+      if (!document.getElementById('doc-diagnosis').value.trim() && prevRx.diagnosis) {
+        document.getElementById('doc-diagnosis').value = prevRx.diagnosis;
+      }
+      if (!document.getElementById('doc-advice').value.trim() && prevRx.advice) {
+        document.getElementById('doc-advice').value = prevRx.advice;
+      }
+      if (Array.isArray(prevRx.advised_tests) && prevRx.advised_tests.length) {
+        state.rxAdvisedTests = JSON.parse(JSON.stringify(prevRx.advised_tests));
+        renderDoctorLabTestsChecklist();
+        renderSelectedLabTestsBar();
+      }
+      renderDocRxQueue();
+      showToast(`Copied ${state.rxDraftItems.length} medicine(s) from ${prevRx.source} — review & save!`, 'success');
+    }
+
+    /* -------------------- 5. FAMILY HOUSEHOLD SWITCHER ----------------------- */
+    function renderPublicFamilySwitcher(currentP) {
+      const bar = document.getElementById('pub-family-switcher');
+      if (!bar) return;
+      const list = Array.isArray(state.publicFamilyMembers) ? state.publicFamilyMembers : [];
+      if (list.length <= 1) {
+        bar.classList.add('hidden');
+        return;
+      }
+      bar.classList.remove('hidden');
+      bar.innerHTML = `
+        <span style="font-size:12px;font-weight:800;color:#c2410c;display:inline-flex;align-items:center;gap:5px;">
+          <i data-lucide="users" style="width:15px;height:15px;"></i> Family Members (${list.length}):
+        </span>
+        ${list.map(m => {
+          const active = String(m.patient_id).toUpperCase() === String(currentP.patient_id).toUpperCase();
+          return `
+            <button type="button" class="family-chip ${active ? 'active' : ''}" onclick="switchFamilyMember('${esc(m.patient_id)}','${esc(currentP.mobile)}')">
+              <span>${esc(m.name)}</span>
+              <span style="font-size:11px;opacity:0.85;">(${m.age}y · ${esc(m.blood_group && m.blood_group !== 'Unknown' ? m.blood_group : 'TBA')})</span>
+            </button>`;
+        }).join('')}`;
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function switchFamilyMember(pid, mobile) {
+      const pidEl = document.getElementById('pub-patient-id');
+      const mobEl = document.getElementById('pub-mobile');
+      if (pidEl) pidEl.value = pid;
+      if (mobEl) mobEl.value = mobile;
+      handlePublicLookup();
+    }
+
+    /* -------------------- 6. MULTI-CAMP COMPLETE HEALTH BOOKLET PDF ---------- */
+    function buildTrendSparklineSVG(points, strokeColor, unit) {
+      const valid = points.filter(pt => pt.val !== null && !isNaN(pt.val));
+      if (valid.length < 2) return `<div style="font-size:10px;color:#64748b;padding:12px 0;text-align:center;">At least 2 visits needed for trend graph</div>`;
+      const W = 210, H = 68, pad = 14;
+      const min = Math.min(...valid.map(x => x.val));
+      const max = Math.max(...valid.map(x => x.val));
+      const span = Math.max(1, max - min);
+      const coords = valid.map((pt, i) => {
+        const x = pad + (i / (valid.length - 1)) * (W - pad * 2);
+        const y = H - pad - ((pt.val - min) / span) * (H - pad * 2);
+        return { x: Number(x.toFixed(1)), y: Number(y.toFixed(1)), val: pt.val, lbl: pt.lbl };
+      });
+      const poly = coords.map(c => `${c.x},${c.y}`).join(' ');
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+        <polyline fill="none" stroke="${strokeColor}" stroke-width="2.4" points="${poly}" />
+        ${coords.map(c => `
+          <circle cx="${c.x}" cy="${c.y}" r="3.4" fill="${strokeColor}" stroke="#ffffff" stroke-width="1.2" />
+          <text x="${c.x}" y="${Math.max(10, c.y - 6)}" text-anchor="middle" font-family="Arial" font-size="8.5" font-weight="700" fill="#0f172a">${c.val}</text>
+        `).join('')}
+      </svg>`;
+      return `<img src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}" alt="" style="width:${W}px;height:${H}px;display:block;margin:0 auto;" />`;
+    }
+
+    async function generateCompleteHealthBookletPDF(p) {
+      if (!p) { showToast('Select a patient first.', 'warn'); return; }
+      showOrbital('Compiling Health Booklet...', `${p.name} · Longitudinal Hospital File`);
+      try {
+        const camp = getCampMetaForPatient(p);
+        const enFont = "Arial, 'Helvetica Neue', Helvetica, sans-serif";
+        const bnFont = "'Noto Serif Bengali', serif";
+        const monoFont = "'Courier New', Courier, monospace";
+
+        // Gather all records across camps
+        let allRecords = [p];
+        let campMap = new Map((state.camps || []).map(c => [c.id, c]));
+        if (state.publicPatient && p.id === state.publicPatient.id && state.publicLongitudinal?.length) {
+          allRecords = state.publicLongitudinal;
+        } else if (canUseCloudProxy() && state.sessionToken && p.mobile) {
+          try {
+            const res = await cloudApi({ action: 'get_patient_longitudinal', mobile: p.mobile, name: p.name }, 10000);
+            if (Array.isArray(res.records) && res.records.length) allRecords = res.records;
+            if (Array.isArray(res.camps)) res.camps.forEach(c => campMap.set(c.id, c));
+          } catch {}
+        }
+
+        // Flatten every visit chronologically
+        const timeline = [];
+        allRecords.forEach(rec => {
+          const cObj = campMap.get(rec.camp_id);
+          const cLabel = cObj ? `${cObj.camp_code} (${cObj.venue})` : (rec.camp_id || 'C01');
+          (Array.isArray(rec.visit_history) ? rec.visit_history : []).forEach(h => {
+            timeline.push({
+              date: h.date || rec.created_at,
+              campLabel: cLabel,
+              visitTag: `${rec.patient_id} · V#${h.visit_no || 1}`,
+              vitals: h.vitals || {},
+              triage: h.triage_level || 'GREEN',
+              symptoms: h.symptoms || '',
+              prescription: h.prescription || {}
+            });
+          });
+          timeline.push({
+            date: rec.updated_at || rec.created_at,
+            campLabel: cLabel,
+            visitTag: `${rec.patient_id} · V#${rec.visit_count || 1}`,
+            vitals: rec.vitals || {},
+            triage: rec.triage_level || 'PENDING',
+            symptoms: rec.symptoms || '',
+            prescription: rec.prescription || {}
+          });
+        });
+        timeline.sort((a, b) => new Date(a.date || 0) - new Date(b.date || 0));
+
+        const qrUrl = await generateQRDataURL(getPublicReportUrl(p), 98);
+        const sealHTML = camp.camp_stamp
+          ? `<img src="${camp.camp_stamp}" alt="Stamp" style="width:68px;height:68px;object-fit:contain;" />`
+          : getOfficialCampSealSVG(68);
+
+        const bpSeries = timeline.map((t, i) => ({ lbl: `V${i + 1}`, val: t.vitals?.bp_sys ? Number(t.vitals.bp_sys) : null }));
+        const sgSeries = timeline.map((t, i) => ({ lbl: `V${i + 1}`, val: t.vitals?.sugar ? Number(t.vitals.sugar) : null }));
+        const wtSeries = timeline.map((t, i) => ({ lbl: `V${i + 1}`, val: t.vitals?.weight ? Number(t.vitals.weight) : null }));
+
+        const html = `
+          <div class="print-a4-portrait" style="box-sizing:border-box;width:794px;min-height:1123px;padding:24px 30px 20px;font-family:${enFont};color:#0f172a;background:#ffffff;display:flex;flex-direction:column;justify-content:space-between;">
+            <div>
+              <div style="display:flex;height:5px;border-radius:3px;overflow:hidden;margin-bottom:12px;">
+                <div style="flex:2.2;background:#1e3a5f;"></div>
+                <div style="flex:1;background:#ea580c;"></div>
+                <div style="flex:0.6;background:#15803d;"></div>
+              </div>
+
+              <!-- Executive Hospital-File Header -->
+              <div style="display:flex;align-items:center;justify-content:space-between;padding-bottom:12px;border-bottom:2.2px solid #1e3a5f;">
+                <div style="display:flex;align-items:center;gap:10px;">
+                  ${getPrintLogoHTML(1, 46)}
+                  ${getPrintLogoHTML(2, 46)}
+                  <div>
+                    <div style="font-size:18px;font-weight:800;color:#1e3a5f;">COMPLETE LONGITUDINAL HEALTH BOOKLET</div>
+                    <div style="font-size:10.8px;font-weight:700;color:#ea580c;margin-top:2px;">${esc(camp.title)} · ${esc(camp.org_names)} (Hospital Referral Ready)</div>
+                    <div style="font-size:9.8px;color:#475569;margin-top:2px;">Compiled: ${esc(formatDisplayDate(new Date().toISOString()))} · Total Recorded Visits: <strong>${timeline.length}</strong></div>
+                  </div>
+                </div>
+                <div style="text-align:right;">
+                  <div style="font-family:${monoFont};font-weight:800;font-size:13.5px;color:#1e3a5f;">${esc(p.patient_id)}</div>
+                  <div style="font-size:10px;font-weight:700;color:#dc2626;margin-top:2px;">Blood: ${esc(p.blood_group || 'TBA')} (${esc(p.blood_status)})</div>
+                </div>
+              </div>
+
+              <!-- Patient Clinical Profile -->
+              <div style="margin-top:11px;padding:10px 13px;background:#f8fafc;border:1.2px solid #cbd5e1;border-top:2.5px solid #1e3a5f;border-radius:7px;display:grid;grid-template-columns:1.3fr 1fr 1.2fr;gap:10px;font-size:10.5px;">
+                <div><span style="font-size:8.4px;font-weight:800;color:#64748b;">PATIENT NAME &amp; DEMOGRAPHICS</span><div style="font-size:13px;font-weight:800;margin-top:2px;">${esc(p.name)}</div><div>${p.age} Yrs · ${esc(p.gender)} · ${esc(p.village)}</div></div>
+                <div><span style="font-size:8.4px;font-weight:800;color:#64748b;">CONTACT &amp; ALLERGIES</span><div style="font-family:${monoFont};font-weight:700;margin-top:2px;">+91 ${esc(p.mobile)}</div><div style="color:#dc2626;font-weight:800;margin-top:2px;">Allergy: ${esc(p.allergies || 'None')}</div></div>
+                <div><span style="font-size:8.4px;font-weight:800;color:#64748b;">CHRONIC HISTORY</span><div style="margin-top:2px;font-weight:700;">${esc(p.medical_history || 'No known chronic illness')}</div></div>
+              </div>
+
+              <!-- 3-Chart Longitudinal Vitals Trend Row -->
+              <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:13px;">
+                <div style="border:1px solid #cbd5e1;border-radius:8px;padding:8px;text-align:center;">
+                  <div style="font-size:9px;font-weight:800;color:#dc2626;margin-bottom:3px;">BP SYSTOLIC TREND (mmHg)</div>
+                  ${buildTrendSparklineSVG(bpSeries, '#dc2626', '')}
+                </div>
+                <div style="border:1px solid #cbd5e1;border-radius:8px;padding:8px;text-align:center;">
+                  <div style="font-size:9px;font-weight:800;color:#d97706;margin-bottom:3px;">BLOOD SUGAR TREND (mg/dL)</div>
+                  ${buildTrendSparklineSVG(sgSeries, '#d97706', '')}
+                </div>
+                <div style="border:1px solid #cbd5e1;border-radius:8px;padding:8px;text-align:center;">
+                  <div style="font-size:9px;font-weight:800;color:#0284c7;margin-bottom:3px;">WEIGHT TREND (kg)</div>
+                  ${buildTrendSparklineSVG(wtSeries, '#0284c7', '')}
+                </div>
+              </div>
+
+              <!-- Chronological Visit-by-Visit Medical History -->
+              <div style="margin-top:14px;">
+                <div style="font-size:11px;font-weight:800;color:#1e3a5f;letter-spacing:0.05em;margin-bottom:7px;">CHRONOLOGICAL MULTI-CAMP MEDICAL LOG (${timeline.length} VISITS)</div>
+                ${timeline.slice().reverse().map((vItem, idx) => {
+                  const vt = vItem.vitals || {};
+                  const rxObj = vItem.prescription || {};
+                  const medsTxt = (rxObj.medicines || []).map(m => `${m.form}. ${m.brand} (${m.sig} × ${m.days}d)`).join(' · ');
+                  const testsTxt = (rxObj.advised_tests || []).map(t => t.test_name).join(', ');
+                  return `
+                    <div style="margin-bottom:9px;border:1.2px solid #cbd5e1;border-left:4px solid ${idx === 0 ? '#1e3a5f' : '#ea580c'};border-radius:7px;padding:9px 11px;font-size:10.3px;background:${idx === 0 ? '#f8fafc' : '#ffffff'};">
+                      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px dashed #cbd5e1;padding-bottom:4px;margin-bottom:5px;">
+                        <strong>${esc(formatDisplayDate(vItem.date))} · ${esc(vItem.visitTag)} · ${esc(vItem.campLabel)}</strong>
+                        <span style="font-weight:800;color:${vItem.triage === 'RED' ? '#dc2626' : vItem.triage === 'YELLOW' ? '#d97706' : '#15803d'};">${esc(vItem.triage)}</span>
+                      </div>
+                      <div style="color:#334155;">
+                        <strong>Vitals:</strong> BP ${vt.bp_sys || '-'}/${vt.bp_dia || '-'} mmHg · Sugar ${vt.sugar || '-'} mg/dL · SpO2 ${vt.spo2 || '-'}% · Temp ${vt.temp || '-'}°F · Wt ${vt.weight || '-'} kg
+                      </div>
+                      ${vItem.symptoms ? `<div style="margin-top:3px;"><strong>Complaints:</strong> ${esc(vItem.symptoms)}</div>` : ''}
+                      ${rxObj.diagnosis ? `<div style="margin-top:3px;"><strong>Diagnosis:</strong> <span style="font-weight:800;color:#1e3a5f;">${esc(rxObj.diagnosis)}</span> ${rxObj.doctor_short_name ? `(${esc(rxObj.doctor_short_name)})` : ''}</div>` : ''}
+                      ${medsTxt ? `<div style="margin-top:3px;line-height:1.42;"><strong>Medicines:</strong> ${esc(medsTxt)}</div>` : ''}
+                      ${testsTxt ? `<div style="margin-top:3px;color:#0369a1;"><strong>Advised Tests:</strong> ${esc(testsTxt)}</div>` : ''}
+                    </div>`;
+                }).join('')}
+              </div>
+            </div>
+
+            <!-- Footer with Seal-Side Logo-Only Sponsors -->
+            <div style="margin-top:14px;padding-top:11px;border-top:2px solid #1e3a5f;display:flex;align-items:center;justify-content:space-between;gap:12px;">
+              <div style="display:flex;align-items:center;gap:10px;">
+                ${qrUrl ? `<img src="${qrUrl}" alt="QR" style="width:64px;height:64px;border:1px solid #cbd5e1;padding:2px;border-radius:6px;" />` : ''}
+                <div style="font-size:9.6px;color:#334155;line-height:1.45;">
+                  <strong>Verified Longitudinal Camp Record</strong>
+                  <div>Show this file at BPHC / City Hospital OPD for complete medical history</div>
+                  <div style="font-family:${bnFont};font-size:10px;color:#1e3a5f;">সুস্থ গ্রাম, সুরক্ষিত পরিবার</div>
+                </div>
+              </div>
+              <div style="display:flex;align-items:center;gap:12px;">
+                ${getSealSideSponsorsHTML(camp, { logoH: 28, maxW: 76, headSize: 7, borderSide: 'right' })}
+                ${sealHTML}
+              </div>
+            </div>
+          </div>`;
+
+        await renderSandboxToA4PDF(html, `JibanSathi_HealthBooklet_${p.patient_id}.pdf`, 'portrait');
+        finishOrbitalSuccess('Health Booklet Ready!', `Saved JibanSathi_HealthBooklet_${p.patient_id}.pdf`);
+      } catch (err) {
+        console.error(err);
+        hideOrbital();
+        showToast('Could not generate Health Booklet.', 'error');
+      }
+    }
 
     /* =========================================================================
        23. APPLICATION BOOTSTRAP
@@ -13496,6 +14340,7 @@ async function handleSaveCampUser(e) {
       populateCategoryFilters();
       renderPublicDonorBoard();
       renderFrontPageShowcase();
+      renderBodyMapUI('reg-bodymap-host', state.regBodyZones, toggleRegBodyZone);
       initSupabaseRealtime();
       checkUrlAutoLookup();
 
