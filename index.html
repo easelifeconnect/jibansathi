@@ -3036,7 +3036,7 @@
                 <option value="all">All Patients</option>
               </select>
             </div>
-            <<input id="lab-search" class="form-control" type="text" placeholder="Search Patient ID, Name..." oninput="renderLabDeskQueue()" style="margin-bottom:10px;" />
+            <input id="lab-search" class="form-control" type="text" placeholder="Search Patient ID, Name..." oninput="renderLabDeskQueue()" style="margin-bottom:10px;" />
             <div id="v7-parked-lab" class="v7-parked-strip hidden"></div>
             <div id="c2-queue-list" class="queue-list"></div>
           </div>
@@ -3187,7 +3187,7 @@
                   <div id="doc-old-rx-box" style="padding:11px 13px;border-radius:12px;background:var(--surface-subtle);border:1px solid var(--glass-border);font-size:13px;display:flex;align-items:center;gap:12px;">
                     <span style="color:var(--text-muted);">No old prescription photo uploaded.</span>
                   </div>
-                  <div id="doc-bodymap-card" style="margin-top:12px;">
+                  <div id="doc-bodymap-card" class="span-full" style="margin-top:6px;">
                   <div style="font-size:11.5px;font-weight:800;color:#dc2626;margin-bottom:6px;display:flex;align-items:center;justify-content:space-between;">
                     <span>PATIENT PAIN / SYMPTOM BODY-MAP (Tap to update)</span>
                     <span id="doc-bodymap-count" class="badge badge-muted">0 Zones</span>
@@ -15161,7 +15161,7 @@ async function handleSaveCampUser(e) {
     function forceLogoutFromPinLock() {
       sessionStorage.removeItem(V7_KEYS.PIN);
       document.getElementById('v7-pin-overlay')?.classList.add('hidden');
-      iif (typeof logoutCurrentUser === 'function') logoutCurrentUser();
+      if (typeof logoutCurrentUser === 'function') logoutCurrentUser();
     }
 
     /* -------------------- 7. LAPTOP KEYBOARD-FIRST RAPID ENTRY MODE ---------- */
