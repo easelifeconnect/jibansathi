@@ -9923,10 +9923,10 @@ async function handleSaveCampUser(e) {
 
         const html = `
           <div class="print-a4-portrait" style="font-family:${enFont};color:#1c1917;background:#ffffff;">
-          <span style="display:inline-block;margin-left:6px;background:#fff7ed;color:#c2410c;border:1px solid #fdba74;border-radius:4px;padding:2px 7px 5px;font-size:8.8px;font-weight:700;line-height:1.15;vertical-align:middle;">CAMP ${esc(camp.camp_code)}</span>
             <div>
               <div style="height:4px;background:linear-gradient(90deg,#ea580c,#f59e0b,#16a34a);border-radius:4px;margin-bottom:12px;"></div>
               <div style="display:flex;align-items:center;justify-content:space-between;padding-bottom:12px;border-bottom:2px solid #ea580c;">
+              <span style="display:inline-block;background:#fff7ed;color:#c2410c;border:1px solid #fdba74;border-radius:5px;padding:3px 9px 6px;font-family:${monoFont};font-size:8.8px;font-weight:800;letter-spacing:0.06em;line-height:1.1;">CAMP ${esc(camp.camp_code)}</span>
                 <div style="dsplay:flex;align-items:center;gap:10px;">
                   ${getPrintLogoHTML(1, 48)}
                   ${getPrintLogoHTML(2, 48)}
