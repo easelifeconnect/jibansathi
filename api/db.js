@@ -10,7 +10,9 @@ const ALLOWED_TABLES = new Set([
   'camp_callbacks',
   'camp_blood_requests',
   'camp_medicines',
-  'camp_partners'
+  'camp_partners',
+  'camp_lab_tests'
+]);
 ]);
 
 const STAFF_ROLES = new Set(['admin', 'registrar', 'vitals', 'lab', 'doctor']);
@@ -489,7 +491,55 @@ module.exports = async function handler(req, res) {
         }
       }
 
-      return res.status(200).json({ data: patient, camp: campRow, campPartners });
+      let familyMembers = [];
+      let longitudinalRecords = [];
+      if (patient) {
+        try {
+          const famRes = await sbFetch(
+            `${SUPABASE_URL}/rest/v1/camp_patients?select=id,patient_id,name,age,gender,blood_group,blood_status,visit_count,camp_id,triage_level,vitals,prescription,visit_history,symptoms,medical_history,allergies,created_at,updated_at&mobile=eq.${encodeURIComponent(cleanMob)}&order=updated_at.desc&limit=30`,
+            { method: 'GET', headers: makeHeaders(SUPABASE_KEY), signal: controller.signal }
+          );
+          const famRows = Array.isArray(famRes.data) ? famRes.data : [];
+
+          // Deduplicate household switcher by Patient ID
+          const seenPid = new Set();
+          familyMembers = famRows
+            .filter(r => {
+              const key = String(r.patient_id || '').toUpperCase();
+              if (!key || seenPid.has(key)) return false;
+              seenPid.add(key);
+              return true;
+            })
+            .map(r => ({
+              id: r.id,
+              patient_id: r.patient_id,
+              name: r.name,
+              age: r.age,
+              gender: r.gender,
+              blood_group: r.blood_group,
+              visit_count: r.visit_count || 1,
+              camp_id: r.camp_id || 'camp_01'
+            }));
+
+          // Longitudinal records for THIS person across different camps (matching normalized name + mobile)
+          const normName = String(patient.name || '').trim().toLowerCase().replace(/\s+/g, ' ');
+          longitudinalRecords = famRows.filter(r =>
+            r.id === patient.id ||
+            String(r.name || '').trim().toLowerCase().replace(/\s+/g, ' ') === normName
+          );
+        } catch {
+          familyMembers = [];
+          longitudinalRecords = [];
+        }
+      }
+
+      return res.status(200).json({
+        data: patient,
+        camp: campRow,
+        campPartners,
+        familyMembers,
+        longitudinalRecords
+      });
     }
 
     /* -------------------- 3. PUBLIC FORMS (LOCKED STATUS) ------------------- */
@@ -756,6 +806,27 @@ module.exports = async function handler(req, res) {
 
       return res.status(200).json({ doctors });
     }
+    if (action === 'get_patient_longitudinal') {
+      if (!['doctor', 'admin', 'vitals', 'registrar'].includes(session.role)) {
+        return res.status(403).json({ error: 'Authorized staff only.' });
+      }
+      const cleanMob = String(payload.mobile || '').replace(/\D/g, '');
+      const normName = String(payload.name || '').trim().toLowerCase().replace(/\s+/g, ' ');
+      if (cleanMob.length !== 10 || !normName) {
+        return res.status(400).json({ error: 'Valid mobile and patient name required.' });
+      }
+      const [recRes, campsList] = await Promise.all([
+        sbFetch(
+          `${SUPABASE_URL}/rest/v1/camp_patients?select=*&mobile=eq.${encodeURIComponent(cleanMob)}&order=updated_at.desc&limit=30`,
+          { method: 'GET', headers: makeHeaders(SUPABASE_KEY), signal: controller.signal }
+        ),
+        fetchAllCampsSafe(SUPABASE_URL, SUPABASE_KEY, controller.signal)
+      ]);
+      const rows = (Array.isArray(recRes.data) ? recRes.data : []).filter(r =>
+        String(r.name || '').trim().toLowerCase().replace(/\s+/g, ' ') === normName
+      );
+      return res.status(200).json({ records: rows, camps: campsList });
+    }
 
     /* Doctor / Admin updates only their own signature PNG */
     if (action === 'update_my_signature') {
@@ -789,8 +860,8 @@ module.exports = async function handler(req, res) {
       if (table === 'camp_callbacks' && !isAdmin) return res.status(403).json({ error: 'Admin access required' });
       if (table === 'camp_blood_requests' && !isAdmin) return res.status(403).json({ error: 'Admin access required' });
       if (table === 'camp_partners' && !isAdmin) return res.status(403).json({ error: 'Admin access required' });
-      if (table === 'camp_medicines' && !isAdmin && !isDoctor) {
-        return res.status(403).json({ error: 'Medicine DB restricted to Doctor/Admin' });
+      if ((table === 'camp_medicines' || table === 'camp_lab_tests') && !isAdmin && !isDoctor) {
+        return res.status(403).json({ error: 'Clinical DB restricted to Doctor/Admin' });
       }
 
       if (table === 'camps' && !isAdmin) {
@@ -850,10 +921,10 @@ module.exports = async function handler(req, res) {
       if (['camp_settings', 'camp_users', 'camp_callbacks', 'camp_blood_requests', 'camp_partners', 'camps', 'camp_assignments'].includes(table) && !isAdmin) {
         return res.status(403).json({ error: 'Admin access required' });
       }
-      if (table === 'camp_medicines' && !isAdmin && !isDoctor) {
-        return res.status(403).json({ error: 'Medicine DB restricted to Doctor/Admin' });
+      if ((table === 'camp_medicines' || table === 'camp_lab_tests') && !isAdmin && !isDoctor) {
+        return res.status(403).json({ error: 'Clinical DB restricted to Doctor/Admin' });
       }
-
+      
       if (table === 'camps') {
         const cleanCamp = {
           ...record,
