@@ -9572,39 +9572,43 @@ async function handleSaveCampUser(e) {
                 <div style="flex:0.4;background:#15803d;"></div>
               </div>
 
-              <table style="width:100%;border-collapse:collapse;border-bottom:2.2px solid #1e3a5f;">
-                <tr>
-                  <td style="padding:0 12px 13px 0;vertical-align:middle;">
-                    <table style="border-collapse:collapse;">
-                      <tr>
-                        <td style="padding-right:6px;vertical-align:middle;">${getPrintLogoHTML(1, 46)}</td>
-                        <td style="padding-right:11px;vertical-align:middle;">${getPrintLogoHTML(2, 46)}</td>
-                        <td style="vertical-align:middle;">
-                          <div>
-                            <span style="font-size:19px;font-weight:800;color:#1e3a5f;vertical-align:middle;">${esc(camp.title)}</span>
-                            <span style="margin-left:7px;vertical-align:middle;">${pill(`CAMP ${esc(camp.camp_code)}`, '#fff7ed', '#c2410c', '1px solid #fdba74')}</span>
-                          </div>
-                          <div style="font-size:10.5px;font-weight:700;color:#ea580c;margin-top:4px;line-height:1.25;">${esc(camp.org_names)} · Community Rural Healthcare Mission</div>
-                          <div style="font-size:9.8px;color:#475569;margin-top:3px;line-height:1.25;">Venue: <strong>${esc(camp.venue)}</strong> &nbsp;|&nbsp; Helpline: ${esc(camp.coordinator_phone)}</div>
-                        </td>
-                      </tr>
-                    </table>
-                  </td>
-                  <td style="width:268px;padding:0 0 13px 13px;border-left:1.5px solid #cbd5e1;vertical-align:middle;text-align:right;">
-                    <table style="border-collapse:collapse;margin-left:auto;">
-                      <tr>
-                        <td style="padding-right:10px;text-align:right;vertical-align:middle;line-height:1.3;">
-                          <div style="font-family:Georgia,serif;font-size:15px;font-weight:700;color:#0f172a;">${esc(docShort)}</div>
-                          <div style="font-size:10px;font-weight:700;color:#334155;margin-top:2px;">${esc(docQual)}</div>
-                          <div style="font-size:9.8px;font-weight:700;color:#1e3a5f;margin-top:3px;font-family:${monoFont};">Reg. No: ${esc(docReg)}</div>
-                          ${docChamber ? `<div style="margin-top:4px;">${pill(esc(docChamber), '#f0fdf4', '#15803d', '1px solid #86efac', 'font-size:8.5px;')}</div>` : ''}
-                        </td>
-                        <td style="vertical-align:middle;">${getHeaderMedicalCrestSVG(42)}</td>
-                      </tr>
-                    </table>
-                  </td>
-                </tr>
-              </table>
+              <!-- Corner Camp Code + Clean Clinic / Camp Header -->
+              <div style="border-bottom:2.2px solid #1e3a5f;padding-bottom:13px;">
+                <div style="text-align:right;margin-top:-7px;margin-bottom:5px;line-height:1;">
+                  <span style="display:inline-block;background:#fff7ed;color:#c2410c;border:1px solid #fdba74;border-radius:5px;padding:3px 9px 6px;font-family:${monoFont};font-size:8.8px;font-weight:800;letter-spacing:0.06em;line-height:1.1;">CAMP ${esc(camp.camp_code)}</span>
+                </div>
+
+                <table style="width:100%;border-collapse:collapse;">
+                  <tr>
+                    <td style="padding:0 12px 0 0;vertical-align:middle;">
+                      <table style="border-collapse:collapse;">
+                        <tr>
+                          <td style="padding-right:6px;vertical-align:middle;">${getPrintLogoHTML(1, 46)}</td>
+                          <td style="padding-right:11px;vertical-align:middle;">${getPrintLogoHTML(2, 46)}</td>
+                          <td style="vertical-align:middle;">
+                            <div style="font-size:19px;font-weight:800;color:#1e3a5f;line-height:1.18;">${esc(camp.title)}</div>
+                            <div style="font-size:10.5px;font-weight:700;color:#ea580c;margin-top:4px;line-height:1.25;">${esc(camp.org_names)} · Community Rural Healthcare Mission</div>
+                            <div style="font-size:9.8px;color:#475569;margin-top:3px;line-height:1.25;">Venue: <strong>${esc(camp.venue)}</strong> &nbsp;|&nbsp; Helpline: ${esc(camp.coordinator_phone)}</div>
+                          </td>
+                        </tr>
+                      </table>
+                    </td>
+                    <td style="width:268px;padding:0 0 0 13px;border-left:1.5px solid #cbd5e1;vertical-align:middle;text-align:right;">
+                      <table style="border-collapse:collapse;margin-left:auto;">
+                        <tr>
+                          <td style="padding-right:10px;text-align:right;vertical-align:middle;line-height:1.3;">
+                            <div style="font-family:Georgia,serif;font-size:15px;font-weight:700;color:#0f172a;">${esc(docShort)}</div>
+                            <div style="font-size:10px;font-weight:700;color:#334155;margin-top:2px;">${esc(docQual)}</div>
+                            <div style="font-size:9.8px;font-weight:700;color:#1e3a5f;margin-top:3px;font-family:${monoFont};">Reg. No: ${esc(docReg)}</div>
+                            ${docChamber ? `<div style="margin-top:4px;">${pill(esc(docChamber), '#f0fdf4', '#15803d', '1px solid #86efac', 'font-size:8.5px;')}</div>` : ''}
+                          </td>
+                          <td style="vertical-align:middle;">${getHeaderMedicalCrestSVG(42)}</td>
+                        </tr>
+                      </table>
+                    </td>
+                  </tr>
+                </table>
+              </div>
 
               <div style="margin-top:11px;background:#f8fafc;border:1.2px solid #cbd5e1;border-top:2.5px solid #ea580c;border-radius:6px;overflow:hidden;">
                 <table style="width:100%;border-collapse:collapse;table-layout:fixed;font-size:10.5px;">
