@@ -1493,12 +1493,21 @@
       50% { box-shadow: 0 0 0 8px rgba(220, 38, 38, 0); }
     }
     .v7-red-flash-banner {
+      position: sticky; top: 74px; z-index: 68;
       margin: 8px auto 12px; max-width: 1280px;
-      padding: 11px 16px; border-radius: 14px;
-      background: linear-gradient(135deg, #991b1b, #dc2626);
-      color: #ffffff; border: 1.5px solid #fca5a5;
+      padding: 12px 16px; border-radius: 14px;
+      background: linear-gradient(135deg, #7f1d1d, #dc2626);
+      color: #ffffff; border: 2px solid #fca5a5;
       display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
       font-size: 13px; font-weight: 800; animation: redPulseBar 1.4s infinite;
+    }
+    .reg-emg-box {
+      padding: 14px; border-radius: 15px;
+      background: linear-gradient(135deg, rgba(254, 242, 242, 0.96), rgba(255, 247, 237, 0.96));
+      border: 1.8px solid #dc2626;
+    }
+    [data-theme="dark"] .reg-emg-box {
+      background: linear-gradient(135deg, rgba(69, 10, 10, 0.55), rgba(44, 20, 12, 0.65));
     }
 
     /* Smart Hold / Park Temporarily Away Strip */
@@ -1873,12 +1882,16 @@
         </div>
       </div>
 
-      <!-- v7.0 Melodic RED Triage Flash Banner -->
+      <!-- v7.0 Melodic RED Triage Flash Banner (Continuous Music Until Closed) -->
       <div id="v7-red-flash-banner" class="v7-red-flash-banner hidden">
-        <div id="v7-red-flash-text">RED TRIAGE PATIENT ENTERED QUEUE</div>
-        <div style="display:flex;gap:8px;">
-          <button type="button" class="btn btn-xs" style="background:#fff;color:#991b1b;font-weight:800;" onclick="openLatestRedAlertPatient()">Open Now</button>
-          <button type="button" class="btn btn-xs" style="background:rgba(255,255,255,0.2);color:#fff;" onclick="dismissRedFlashBanner()">Dismiss</button>
+        <div style="display:flex;align-items:center;gap:9px;flex-wrap:wrap;">
+          <span style="background:#fff;color:#b91c1c;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:800;">♪ RED ALERT</span>
+          <span id="v7-red-flash-text">RED TRIAGE PATIENT ENTERED QUEUE</span>
+        </div>
+        <div style="display:flex;gap:7px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-xs" style="background:#ffffff;color:#991b1b;font-weight:800;" onclick="openLatestRedAlertPatient()">Open in Doctor Panel →</button>
+          <button type="button" class="btn btn-xs" style="background:#fef08a;color:#713f12;font-weight:800;" onclick="openLatestRedBPHCPDF()">BPHC Referral PDF</button>
+          <button type="button" class="btn btn-xs" style="background:rgba(255,255,255,0.22);color:#ffffff;border:1px solid rgba(255,255,255,0.5);" onclick="dismissRedFlashBanner()">Close Alert &amp; Stop Music</button>
         </div>
       </div>
       <!-- Active Logged-In Role Ribbon (Shown Automatically After ID/Pass Login) -->
@@ -2719,6 +2732,67 @@
                 </div>
               </div>
 
+              <!-- Quick Emergency Vitals & Direct PHC / BPHC Transfer (Desk 01) -->
+              <div class="form-group span-full">
+                <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+                  <button type="button" id="btn-toggle-reg-emg" class="btn btn-sm btn-danger" onclick="toggleRegEmergencyBox()">
+                    <i data-lucide="ambulance" style="width:15px;height:15px;"></i>
+                    <span id="reg-emg-toggle-lbl">Critical Patient? Check Vitals &amp; Direct PHC Transfer</span>
+                  </button>
+                  <span style="font-size:11.5px;color:var(--text-muted);font-weight:600;">Urgent chest pain, breathlessness, fainting, or very high fever hole use korun</span>
+                </div>
+
+                <div id="reg-emg-box" class="reg-emg-box hidden" style="margin-top:10px;">
+                  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+                    <strong style="font-size:13px;color:#b91c1c;display:flex;align-items:center;gap:6px;">
+                      <i data-lucide="siren" style="width:16px;height:16px;"></i>
+                      DESK 01 EMERGENCY VITALS &amp; DIRECT PHC / BPHC TRANSFER
+                    </strong>
+                    <span id="reg-emg-live-badge" class="badge badge-red">DIRECT PHC MODE</span>
+                  </div>
+
+                  <div class="form-grid cols-3" style="margin-bottom:10px;">
+                    <div class="form-group">
+                      <label class="form-label" for="reg-emg-sys">BP Systolic (mmHg)</label>
+                      <input id="reg-emg-sys" class="form-control" type="number" min="50" max="280" placeholder="e.g., 190" oninput="previewRegEmergencyTriage()" />
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="reg-emg-dia">BP Diastolic (mmHg)</label>
+                      <input id="reg-emg-dia" class="form-control" type="number" min="30" max="180" placeholder="e.g., 112" oninput="previewRegEmergencyTriage()" />
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="reg-emg-spo2">SpO2 (%)</label>
+                      <input id="reg-emg-spo2" class="form-control" type="number" min="50" max="100" placeholder="e.g., 89" oninput="previewRegEmergencyTriage()" />
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="reg-emg-sugar">Blood Sugar (mg/dL)</label>
+                      <input id="reg-emg-sugar" class="form-control" type="number" min="30" max="700" placeholder="e.g., 64 or 340" oninput="previewRegEmergencyTriage()" />
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="reg-emg-pulse">Pulse (bpm)</label>
+                      <input id="reg-emg-pulse" class="form-control" type="number" min="30" max="220" placeholder="e.g., 118" oninput="previewRegEmergencyTriage()" />
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="reg-emg-temp">Temp (°F)</label>
+                      <input id="reg-emg-temp" class="form-control" type="number" step="0.1" min="90" max="110" placeholder="e.g., 103.2" oninput="previewRegEmergencyTriage()" />
+                    </div>
+                    <div class="form-group span-full">
+                      <label class="form-label" for="reg-emg-note">Emergency Observation / Transfer Reason</label>
+                      <input id="reg-emg-note" class="form-control" type="text" placeholder="e.g., Severe breathlessness & low SpO2 at Desk 01 — urgent BPHC transfer" />
+                    </div>
+                  </div>
+
+                  <div class="btn-row">
+                    <button type="button" class="btn btn-danger" style="flex:1;min-width:220px;height:44px;" onclick="handleDirectPHCTransferFromReg()">
+                      <i data-lucide="ambulance" style="width:17px;height:17px;"></i> Save as RED &amp; Direct PHC / BPHC Referral PDF
+                    </button>
+                    <a href="tel:108" class="btn btn-outline" style="height:44px;border-color:#dc2626;color:#b91c1c;">
+                      <i data-lucide="phone-call" style="width:15px;height:15px;"></i> Call 108 Ambulance
+                    </a>
+                  </div>
+                </div>
+              </div>
+
               <div class="form-group span-full">
                 <div class="btn-row">
                   <button type="submit" class="btn btn-primary" style="flex:1;min-width:220px;height:46px;">
@@ -2746,6 +2820,9 @@
                   </button>
                   <button type="button" class="btn btn-sm btn-outline" onclick="generatePocketIDCardPNG(state.lastRegisteredPatient)">
                     <i data-lucide="credit-card" style="width:15px;height:15px;"></i> Pocket ID Card
+                  </button>
+                  <button type="button" class="btn btn-sm btn-danger" onclick="generateBPHCReferralPDF(state.lastRegisteredPatient)">
+                    <i data-lucide="ambulance" style="width:15px;height:15px;"></i> PHC Referral PDF
                   </button>
                 </div>
               </div>
@@ -4711,7 +4788,8 @@
       </div>
       <div style="margin-top:14px;padding-top:11px;border-top:1px dashed var(--glass-border);display:flex;gap:8px;flex-wrap:wrap;">
         <button type="button" class="btn btn-xs btn-emerald" onclick="playMelodicQueueChime('normal')">Test Queue Melody</button>
-        <button type="button" class="btn btn-xs btn-danger" onclick="playMelodicQueueChime('red')">Test RED Triage Melody</button>
+        <button type="button" class="btn btn-xs btn-danger" onclick="startContinuousRedAlarm()">Test RED Loop Music</button>
+        <button type="button" class="btn btn-xs btn-outline" onclick="stopContinuousRedAlarm()">Stop Music</button>
         <button type="button" class="btn btn-xs btn-outline" onclick="closeModal('modal-shortcuts'); openPinSetupMode();">Change 4-Digit PIN</button>
       </div>
     </div>
@@ -5196,6 +5274,7 @@ const CLOUD_PROXY_ENDPOINT = '/api/db';
       if (v7Bar) { v7Bar.classList.add('hidden'); v7Bar.style.display = 'none'; }
       document.getElementById('v7-draft-banner')?.classList.add('hidden');
       document.getElementById('v7-red-flash-banner')?.classList.add('hidden');
+      if (typeof stopContinuousRedAlarm === 'function') stopContinuousRedAlarm();
       localStorage.removeItem(STORAGE_KEYS.ACTIVE_CAMP);
       localStorage.removeItem(STORAGE_KEYS.TOKEN);
       localStorage.removeItem(STORAGE_KEYS.SESSION);
@@ -6960,6 +7039,7 @@ const CLOUD_PROXY_ENDPOINT = '/api/db';
       document.querySelectorAll('#reg-symptom-chips .quick-chip').forEach(c => c.classList.remove('active'));
       state.regBodyZones = [];
       renderBodyMapUI('reg-bodymap-host', state.regBodyZones, toggleRegBodyZone);
+      if (typeof resetRegEmergencyBox === 'function') resetRegEmergencyBox();
       clearOldRxUpload();
     }
 
@@ -7276,6 +7356,9 @@ const CLOUD_PROXY_ENDPOINT = '/api/db';
       showOrbital('Saving Vitals & Routing...', routeNote);
       p._merge_scope = 'vitals';
       await enqueueAndSync('camp_patients', 'upsert', p);
+      if (p.triage_level === 'RED' && typeof notifyCrossTabRedAlert === 'function') {
+        notifyCrossTabRedAlert(p);
+      }
       clearLocalDraft('vitals');
       renderVolunteerAllQueues();
       renderC1DoctorAssignCards(p.assigned_doctor_id || '');
@@ -14623,76 +14706,155 @@ async function handleSaveCampUser(e) {
       lastFamily: null,
       knownPatientIds: new Set(),
       knownRedIds: new Set(),
+      ackedRedIds: new Set(),
       alertSeeded: false,
       latestRedId: null,
+      redAlarmTimer: null,
+      redAlarmActive: false,
       pinMode: 'unlock', // 'unlock' | 'setup' | 'confirm'
       pinBuffer: '',
       pinFirstEntry: '',
-      audioCtx: null
+      audioCtx: null,
+      masterBus: null
     };
 
-    /* -------------------- 1. MELODIC MUSIC CHIME ENGINE (WEB AUDIO) ---------- */
-    function getAudioCtx() {
+    /* -------------------- 1. STUDIO MELODIC AUDIO & CONTINUOUS RED ALARM ----- */
+    function getStudioAudioBus() {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return null;
-      if (!v7State.audioCtx) v7State.audioCtx = new AC();
-      if (v7State.audioCtx.state === 'suspended') v7State.audioCtx.resume().catch(() => {});
-      return v7State.audioCtx;
+      if (!v7State.audioCtx) {
+        const ctx = new AC();
+        // Warm studio bus: Compressor + Silky Low-Pass + Subtle Echo Delay
+        const comp = ctx.createDynamicsCompressor();
+        comp.threshold.setValueAtTime(-16, ctx.currentTime);
+        comp.ratio.setValueAtTime(4, ctx.currentTime);
+
+        const lp = ctx.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.setValueAtTime(3600, ctx.currentTime);
+
+        const delay = ctx.createDelay(1.0);
+        delay.delayTime.setValueAtTime(0.24, ctx.currentTime);
+        const fb = ctx.createGain();
+        fb.gain.setValueAtTime(0.28, ctx.currentTime);
+        const wet = ctx.createGain();
+        wet.gain.setValueAtTime(0.32, ctx.currentTime);
+
+        lp.connect(comp);
+        lp.connect(delay);
+        delay.connect(fb);
+        fb.connect(delay);
+        delay.connect(wet);
+        wet.connect(comp);
+        comp.connect(ctx.destination);
+
+        v7State.audioCtx = ctx;
+        v7State.masterBus = lp;
+      }
+      if (v7State.audioCtx.state === 'suspended') {
+        v7State.audioCtx.resume().catch(() => {});
+      }
+      return { ctx: v7State.audioCtx, bus: v7State.masterBus };
     }
 
-    // Plays warm kalimba / acoustic music-box chords (Zero harsh beeps)
+    // Unlock browser AudioContext automatically on first click or keypress
+    ['pointerdown', 'keydown'].forEach(evt => {
+      document.addEventListener(evt, () => {
+        if (v7State.audioCtx && v7State.audioCtx.state === 'suspended') {
+          v7State.audioCtx.resume().catch(() => {});
+        }
+      }, { passive: true });
+    });
+
+    function playWarmBellNote(ctx, bus, freq, startAt, dur, vol, isPad = false) {
+      const osc1 = ctx.createOscillator();
+      const osc2 = ctx.createOscillator();
+      const gain = ctx.createGain();
+
+      osc1.type = isPad ? 'triangle' : 'sine';
+      osc2.type = 'sine';
+      osc1.frequency.setValueAtTime(freq, startAt);
+      // Warm octave shimmer on bells; subtle detune on pad chord
+      osc2.frequency.setValueAtTime(isPad ? freq * 1.004 : freq * 2.0, startAt);
+
+      const g2 = ctx.createGain();
+      g2.gain.setValueAtTime(isPad ? 0.35 : 0.22, startAt);
+
+      gain.gain.setValueAtTime(0.0001, startAt);
+      gain.gain.linearRampToValueAtTime(vol, startAt + (isPad ? 0.14 : 0.018));
+      gain.gain.exponentialRampToValueAtTime(0.0001, startAt + dur);
+
+      osc1.connect(gain);
+      osc2.connect(g2);
+      g2.connect(gain);
+      gain.connect(bus);
+
+      osc1.start(startAt);
+      osc2.start(startAt);
+      osc1.stop(startAt + dur + 0.05);
+      osc2.stop(startAt + dur + 0.05);
+    }
+
     function playMelodicQueueChime(type = 'normal') {
       if (!v7State.musicOn) return;
-      const ctx = getAudioCtx();
-      if (!ctx) return;
-      const now = ctx.currentTime + 0.02;
+      const audio = getStudioAudioBus();
+      if (!audio) return;
+      const { ctx, bus } = audio;
+      const now = ctx.currentTime + 0.03;
 
-      // Soft Cmaj9 pentatonic arpeggio for normal queue; warm dual Dmaj7 bell motif for RED triage
-      const notes = type === 'red'
-        ? [
-            { f: 587.33, t: 0.00, d: 0.42, v: 0.13 }, // D5
-            { f: 739.99, t: 0.11, d: 0.42, v: 0.12 }, // F#5
-            { f: 880.00, t: 0.22, d: 0.48, v: 0.13 }, // A5
-            { f: 1174.66, t: 0.34, d: 0.62, v: 0.14 }, // D6
-            { f: 880.00, t: 0.62, d: 0.40, v: 0.11 }, // A5 (soft repeat)
-            { f: 1174.66, t: 0.74, d: 0.72, v: 0.14 } // D6
-          ]
-        : [
-            { f: 523.25, t: 0.00, d: 0.45, v: 0.10 }, // C5
-            { f: 659.25, t: 0.10, d: 0.45, v: 0.10 }, // E5
-            { f: 783.99, t: 0.20, d: 0.50, v: 0.11 }, // G5
-            { f: 1046.50, t: 0.31, d: 0.75, v: 0.11 } // C6
-          ];
+      if (type === 'red') {
+        // Lush, refined warm harmonic pad + shimmering crystal-bell phrase (urgent yet musical)
+        playWarmBellNote(ctx, bus, 293.66, now, 2.4, 0.08, true); // D4 soft pad
+        playWarmBellNote(ctx, bus, 440.00, now, 2.4, 0.06, true); // A4 soft pad
 
-      notes.forEach(n => {
-        const osc = ctx.createOscillator();
-        const over = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sine';
-        over.type = 'triangle';
-        osc.frequency.setValueAtTime(n.f, now + n.t);
-        over.frequency.setValueAtTime(n.f * 2, now + n.t);
+        const redPhrase = [
+          { f: 587.33,  t: 0.00, d: 0.65, v: 0.16 }, // D5
+          { f: 739.99,  t: 0.16, d: 0.65, v: 0.15 }, // F#5
+          { f: 880.00,  t: 0.32, d: 0.72, v: 0.16 }, // A5
+          { f: 1174.66, t: 0.48, d: 0.95, v: 0.17 }, // D6
+          { f: 880.00,  t: 1.05, d: 0.55, v: 0.14 }, // A5
+          { f: 1318.51, t: 1.21, d: 0.65, v: 0.16 }, // E6
+          { f: 1174.66, t: 1.38, d: 1.15, v: 0.17 }  // D6 resolve
+        ];
+        redPhrase.forEach(n => playWarmBellNote(ctx, bus, n.f, now + n.t, n.d, n.v, false));
+        if (navigator.vibrate) navigator.vibrate([120, 70, 120, 70, 180]);
+      } else {
+        // Soft acoustic Cmaj9 harp arpeggio for new regular queue patient
+        const normPhrase = [
+          { f: 523.25,  t: 0.00, d: 0.55, v: 0.12 }, // C5
+          { f: 659.25,  t: 0.11, d: 0.55, v: 0.12 }, // E5
+          { f: 783.99,  t: 0.22, d: 0.62, v: 0.13 }, // G5
+          { f: 987.77,  t: 0.33, d: 0.70, v: 0.12 }, // B5
+          { f: 1174.66, t: 0.45, d: 0.95, v: 0.13 }  // D6
+        ];
+        normPhrase.forEach(n => playWarmBellNote(ctx, bus, n.f, now + n.t, n.d, n.v, false));
+        if (navigator.vibrate) navigator.vibrate(55);
+      }
+    }
 
-        const overGain = ctx.createGain();
-        overGain.gain.setValueAtTime(0.18, now + n.t);
+    // Keeps RED alert melody playing continuously until Doctor closes or opens the alert!
+    function startContinuousRedAlarm() {
+      stopContinuousRedAlarm();
+      v7State.redAlarmActive = true;
+      if (v7State.musicOn) playMelodicQueueChime('red');
+      v7State.redAlarmTimer = setInterval(() => {
+        const bar = document.getElementById('v7-red-flash-banner');
+        const bannerHidden = bar && bar.classList.contains('hidden');
+        // Allow manual test from Shortcuts modal even if banner is hidden
+        const inShortcutsTest = document.getElementById('modal-shortcuts')?.classList.contains('open');
+        if (!v7State.redAlarmActive || (bannerHidden && !inShortcutsTest)) {
+          stopContinuousRedAlarm();
+          return;
+        }
+        if (v7State.musicOn) playMelodicQueueChime('red');
+      }, 3600);
+    }
 
-        gain.gain.setValueAtTime(0.0001, now + n.t);
-        gain.gain.linearRampToValueAtTime(n.v, now + n.t + 0.025);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + n.t + n.d);
-
-        osc.connect(gain);
-        over.connect(overGain);
-        overGain.connect(gain);
-        gain.connect(ctx.destination);
-
-        osc.start(now + n.t);
-        over.start(now + n.t);
-        osc.stop(now + n.t + n.d + 0.04);
-        over.stop(now + n.t + n.d + 0.04);
-      });
-
-      if (navigator.vibrate) {
-        navigator.vibrate(type === 'red' ? [120, 70, 140] : 55);
+    function stopContinuousRedAlarm() {
+      v7State.redAlarmActive = false;
+      if (v7State.redAlarmTimer) {
+        clearInterval(v7State.redAlarmTimer);
+        v7State.redAlarmTimer = null;
       }
     }
 
@@ -14701,16 +14863,61 @@ async function handleSaveCampUser(e) {
       localStorage.setItem(V7_KEYS.MUSIC, v7State.musicOn ? '1' : '0');
       updateV7ToolbarUI();
       if (v7State.musicOn) {
-        playMelodicQueueChime('normal');
-        showToast('Melodic queue music ON!', 'success');
+        const barOpen = !document.getElementById('v7-red-flash-banner')?.classList.contains('hidden');
+        if (barOpen) startContinuousRedAlarm();
+        else playMelodicQueueChime('normal');
+        showToast('Melodic studio audio ON!', 'success');
       } else {
-        showToast('Queue alerts muted.', 'info');
+        stopContinuousRedAlarm();
+        showToast('Queue music muted.', 'info');
       }
+    }
+
+    // Cross-tab instant RED ping (so Vitals Tab -> Doctor Tab fires in <1s on same device too)
+    function notifyCrossTabRedAlert(pt) {
+      if (!pt || !pt.id) return;
+      try {
+        localStorage.setItem('js_v7_red_ping', JSON.stringify({
+          id: pt.id,
+          campId: pt.camp_id || state.activeCampId,
+          docId: pt.assigned_doctor_id || '',
+          ts: Date.now()
+        }));
+      } catch {}
+    }
+
+    window.addEventListener('storage', (ev) => {
+      if (ev.key === 'js_v7_red_ping' && ev.newValue && state.currentUser && ['doctor', 'admin'].includes(state.currentUser.role)) {
+        pullAllCloudTables(false);
+      }
+    });
+
+    function showRedAlertBannerForPatient(p) {
+      if (!p) return;
+      v7State.latestRedId = p.id;
+      const bar = document.getElementById('v7-red-flash-banner');
+      const txt = document.getElementById('v7-red-flash-text');
+      const v = p.vitals || {};
+      const stats = [
+        v.bp_sys && v.bp_dia ? `BP ${v.bp_sys}/${v.bp_dia}` : '',
+        v.spo2 ? `SpO2 ${v.spo2}%` : '',
+        v.sugar ? `Sugar ${v.sugar}` : '',
+        p.assigned_chamber ? p.assigned_chamber : ''
+      ].filter(Boolean).join(' · ');
+
+      if (bar && txt) {
+        txt.textContent = `${p.name} (${p.patient_id})${stats ? ' · ' + stats : ''} — Immediate Doctor Review Needed`;
+        bar.classList.remove('hidden');
+      }
+      startContinuousRedAlarm();
     }
 
     function checkNewQueueMelodicAlerts() {
       if (!state.currentUser || !Array.isArray(state.patients)) return;
+      const role = state.currentUser.role;
+      const myUid = state.currentUser.id;
       const pts = state.patients;
+
       if (!v7State.alertSeeded) {
         pts.forEach(p => {
           v7State.knownPatientIds.add(p.id);
@@ -14720,12 +14927,19 @@ async function handleSaveCampUser(e) {
         return;
       }
 
-      let newRed = null;
+      let newRedForDoctor = null;
       let newNormal = null;
+
       pts.forEach(p => {
-        if (p.triage_level === 'RED' && !v7State.knownRedIds.has(p.id)) {
+        const hasRx = Boolean(p.prescription && Array.isArray(p.prescription.medicines) && p.prescription.medicines.length > 0);
+        const assignedToMeOrOpen = role === 'admin' || !p.assigned_doctor_id || p.assigned_doctor_id === myUid;
+
+        // RED alert triggers ONLY for Doctor & Admin when a patient becomes RED without Rx
+        if (p.triage_level === 'RED' && !hasRx && !v7State.knownRedIds.has(p.id) && !v7State.ackedRedIds.has(p.id)) {
           v7State.knownRedIds.add(p.id);
-          newRed = p;
+          if (['doctor', 'admin'].includes(role) && assignedToMeOrOpen) {
+            newRedForDoctor = p;
+          }
         }
         if (!v7State.knownPatientIds.has(p.id)) {
           v7State.knownPatientIds.add(p.id);
@@ -14733,29 +14947,195 @@ async function handleSaveCampUser(e) {
         }
       });
 
-      if (newRed && ['doctor', 'vitals', 'admin'].includes(state.currentUser.role)) {
-        v7State.latestRedId = newRed.id;
-        playMelodicQueueChime('red');
-        const bar = document.getElementById('v7-red-flash-banner');
-        const txt = document.getElementById('v7-red-flash-text');
-        if (bar && txt) {
-          txt.textContent = `RED TRIAGE ALERT: ${newRed.name} (${newRed.patient_id}) · Priority attention needed`;
-          bar.classList.remove('hidden');
-        }
-      } else if (newNormal && ['vitals', 'lab', 'doctor'].includes(state.currentUser.role)) {
+      if (newRedForDoctor) {
+        showRedAlertBannerForPatient(newRedForDoctor);
+      } else if (newNormal && ['vitals', 'lab', 'doctor'].includes(role)) {
         playMelodicQueueChime('normal');
       }
     }
 
     function openLatestRedAlertPatient() {
+      const targetId = v7State.latestRedId;
+      dismissRedFlashBanner(); // Stops continuous music + hides banner
+      if (!targetId) return;
+
+      const pt = getPatientById(targetId);
+      if (['doctor', 'admin'].includes(state.currentUser?.role)) {
+        if (state.activeView !== 'doctor') switchView('doctor');
+        if (pt) {
+          const isMine = pt.assigned_doctor_id === state.currentUser.id;
+          state.docFilter = (state.currentUser.role === 'doctor' && isMine) ? 'mine' : 'RED';
+          if (typeof syncDoctorFilterChipsUI === 'function') syncDoctorFilterChipsUI();
+          if (typeof renderDoctorQueue === 'function') renderDoctorQueue();
+          if (typeof selectDoctorPatient === 'function') selectDoctorPatient(targetId);
+          setTimeout(() => {
+            document.getElementById('doc-editor-panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }, 120);
+        } else {
+          showToast('Syncing RED patient into Doctor Panel...', 'info');
+          pullAllCloudTables(false).then(() => {
+            if (getPatientById(targetId)) selectDoctorPatient(targetId);
+          });
+        }
+      }
+    }
+
+    function openLatestRedBPHCPDF() {
+      const targetId = v7State.latestRedId;
       dismissRedFlashBanner();
-      if (!v7State.latestRedId) return;
-      if (state.currentUser?.role === 'doctor' && typeof selectDoctorPatient === 'function') selectDoctorPatient(v7State.latestRedId);
-      else if (state.currentUser?.role === 'vitals' && typeof selectCounter1Patient === 'function') selectCounter1Patient(v7State.latestRedId);
+      const pt = targetId ? getPatientById(targetId) : null;
+      if (pt && typeof generateBPHCReferralPDF === 'function') {
+        generateBPHCReferralPDF(pt);
+      } else {
+        showToast('Patient record not found yet.', 'warn');
+      }
     }
 
     function dismissRedFlashBanner() {
+      if (v7State.latestRedId) v7State.ackedRedIds.add(v7State.latestRedId);
+      stopContinuousRedAlarm();
       document.getElementById('v7-red-flash-banner')?.classList.add('hidden');
+    }
+
+    /* -------------------- 1B. DESK 01 EMERGENCY VITALS & DIRECT PHC TRANSFER - */
+    function toggleRegEmergencyBox() {
+      const box = document.getElementById('reg-emg-box');
+      const lbl = document.getElementById('reg-emg-toggle-lbl');
+      if (!box) return;
+      const opening = box.classList.contains('hidden');
+      box.classList.toggle('hidden', !opening);
+      if (lbl) {
+        lbl.textContent = opening
+          ? 'Hide Emergency Vitals / PHC Transfer Box'
+          : 'Critical Patient? Check Vitals & Direct PHC Transfer';
+      }
+      if (opening) document.getElementById('reg-emg-sys')?.focus();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function resetRegEmergencyBox() {
+      ['reg-emg-sys', 'reg-emg-dia', 'reg-emg-spo2', 'reg-emg-sugar', 'reg-emg-pulse', 'reg-emg-temp', 'reg-emg-note'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      document.getElementById('reg-emg-box')?.classList.add('hidden');
+      setElText('reg-emg-toggle-lbl', 'Critical Patient? Check Vitals & Direct PHC Transfer');
+      setElText('reg-emg-live-badge', 'DIRECT PHC MODE');
+    }
+
+    function readRegEmergencyVitals() {
+      const nInt = (id) => { const v = document.getElementById(id)?.value; return v ? parseInt(v, 10) : null; };
+      const nFlt = (id) => { const v = document.getElementById(id)?.value; return v ? parseFloat(v) : null; };
+      return {
+        bp_sys: nInt('reg-emg-sys'),
+        bp_dia: nInt('reg-emg-dia'),
+        spo2: nInt('reg-emg-spo2'),
+        sugar_type: 'Random',
+        sugar: nInt('reg-emg-sugar'),
+        pulse: nInt('reg-emg-pulse'),
+        temp: nFlt('reg-emg-temp'),
+        weight: null,
+        height: null
+      };
+    }
+
+    function previewRegEmergencyTriage() {
+      const v = readRegEmergencyVitals();
+      const ai = evaluateTriageAndAI(v, 'Emergency Desk 01', '');
+      setElText('reg-emg-live-badge', `TRIAGE: ${ai.level} · DIRECT PHC READY`);
+    }
+
+    async function handleDirectPHCTransferFromReg() {
+      if (!state.activeCampId) {
+        showToast('No active camp selected. Ask Admin to assign a camp.', 'error');
+        return;
+      }
+      const name = (document.getElementById('reg-name')?.value || '').trim();
+      const age = (document.getElementById('reg-age')?.value || '').trim();
+      const village = (document.getElementById('reg-village')?.value || '').trim();
+      if (!name || !age || !village) {
+        showToast('Age Name, Age, Mobile ar Village fill korun, tarpor Direct PHC Transfer chapun.', 'error');
+        return;
+      }
+      if (!validateRegistrationSanity()) return;
+
+      const v = readRegEmergencyVitals();
+      if (v.bp_sys !== null && (v.bp_sys < 50 || v.bp_sys > 280)) return flagSanityError('reg-emg-sys', 'Systolic BP realistic range-e nei (50–280).');
+      if (v.bp_dia !== null && (v.bp_dia < 30 || v.bp_dia > 180)) return flagSanityError('reg-emg-dia', 'Diastolic BP realistic range-e nei (30–180).');
+      if (v.bp_sys !== null && v.bp_dia !== null && v.bp_sys <= v.bp_dia) return flagSanityError('reg-emg-sys', 'Systolic BP Diastolic-er cheye beshi hote hobe.');
+      if (v.spo2 !== null && (v.spo2 < 50 || v.spo2 > 100)) return flagSanityError('reg-emg-spo2', 'SpO2 50–100% allow.');
+      if (v.sugar !== null && (v.sugar < 30 || v.sugar > 700)) return flagSanityError('reg-emg-sugar', 'Sugar 30–700 mg/dL allow.');
+      if (v.temp !== null && (v.temp < 90 || v.temp > 110)) return flagSanityError('reg-emg-temp', 'Temp 90–110°F allow.');
+
+      const chipSymptoms = [...document.querySelectorAll('#reg-symptom-chips .quick-chip.active')].map(b => b.textContent.trim());
+      const extraSym = (document.getElementById('reg-symptoms-text')?.value || '').trim();
+      const emgNote = (document.getElementById('reg-emg-note')?.value || '').trim();
+      const combinedSymptoms = [
+        '[DIRECT PHC TRANSFER]',
+        ...chipSymptoms,
+        ...(extraSym ? [extraSym] : []),
+        ...(emgNote ? [emgNote] : [])
+      ].join(', ');
+
+      const ai = evaluateTriageAndAI(v, combinedSymptoms, (document.getElementById('reg-history')?.value || '').trim());
+      ai.level = 'RED';
+      ai.summary = `DIRECT DESK-01 PHC/BPHC TRANSFER (RED TRIAGE): ${emgNote || ai.summary}`;
+
+      const bgSelected = document.getElementById('reg-blood-known').value;
+      const nowIso = new Date().toISOString();
+      const newPid = generateNextPatientId();
+
+      const record = {
+        id: uid('pt'),
+        camp_id: state.activeCampId,
+        patient_id: newPid,
+        assigned_doctor_id: '',
+        assigned_doctor_name: '',
+        assigned_chamber: 'DIRECT PHC TRANSFER',
+        assigned_at: nowIso,
+        name,
+        age: parseInt(age, 10) || 0,
+        gender: document.getElementById('reg-gender').value,
+        mobile: document.getElementById('reg-mobile').value.trim(),
+        village,
+        priority_tag: document.getElementById('reg-priority').value,
+        visit_count: 1,
+        blood_group: bgSelected,
+        blood_status: bgSelected === 'Unknown' ? 'Pending' : 'Self-Reported',
+        donor_consent: document.getElementById('reg-donor-consent').value === 'yes',
+        last_donation_date: document.getElementById('reg-last-donation').value || '',
+        symptoms: combinedSymptoms,
+        body_map_areas: [...state.regBodyZones],
+        allergies: document.getElementById('reg-allergies').value.trim(),
+        medical_history: document.getElementById('reg-history').value.trim(),
+        old_rx_photo: document.getElementById('reg-old-rx-data').value || '',
+        vitals: v,
+        triage_level: 'RED',
+        ai_report: ai,
+        prescription: {},
+        dispensed: false,
+        dispensed_at: null,
+        visit_history: [],
+        created_at: nowIso,
+        updated_at: nowIso,
+        _merge_scope: 'registrar'
+      };
+
+      state.patients.unshift(record);
+      showOrbital('Saving Direct PHC Transfer...', `${record.name} (${record.patient_id}) → Generating BPHC Referral PDF`);
+      await enqueueAndSync('camp_patients', 'upsert', record);
+      notifyCrossTabRedAlert(record);
+      rememberLastSavedFamily(record);
+      clearLocalDraft('registrar');
+      state.lastRegisteredPatient = record;
+
+      document.getElementById('reg-last-saved-bar')?.classList.remove('hidden');
+      setElText('reg-saved-summary', `🚨 DIRECT PHC TRANSFER: ${record.name} · ${record.patient_id}`);
+      setElText('reg-saved-routing', 'Flagged RED on Doctor & Admin Panels · Generating BPHC Referral PDF now');
+
+      resetRegistrationForm();
+      renderVolunteerAllQueues();
+      await generateBPHCReferralPDF(record);
     }
 
     /* -------------------- 2. TYPO & IMPOSSIBLE-VALUE SANITY GUARD ------------ */
