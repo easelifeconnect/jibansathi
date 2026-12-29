@@ -1446,6 +1446,103 @@
       color: #ffffff; border-color: transparent;
       box-shadow: 0 5px 14px -4px rgba(234, 88, 12, 0.45);
     }
+    /* =========================================================================
+       14. v7.0: RAPID ENTRY, TYPO SHAKE, DRAFT RECOVERY, HOLD QUEUE,
+                 MELODIC RED FLASH & 4-DIGIT PIN SCREEN-LOCK
+       ========================================================================= */
+    .v7-tool-pill {
+      height: 36px; padding: 0 10px; border-radius: 10px;
+      border: 1.4px solid var(--glass-border); background: var(--surface-subtle);
+      color: var(--text-primary); font-size: 11.5px; font-weight: 800;
+      display: inline-flex; align-items: center; gap: 5px; cursor: pointer;
+      transition: all 160ms ease;
+    }
+    .v7-tool-pill:hover { border-color: #ea580c; color: #c2410c; }
+    .v7-tool-pill.active {
+      background: linear-gradient(135deg, #0A1931, #1e3a5f);
+      color: #fde68a; border-color: #D4AF37;
+    }
+    .v7-tool-pill.muted { opacity: 0.65; }
+
+    /* Typo Sanity Guard Shake Animation */
+    @keyframes typoShake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+    .typo-shake {
+      border-color: #dc2626 !important;
+      background: #fef2f2 !important;
+      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.28) !important;
+      animation: typoShake 360ms ease;
+    }
+
+    /* Local Draft Recovery Banner */
+    .v7-draft-banner {
+      margin: 10px auto 14px; max-width: 1280px;
+      padding: 11px 16px; border-radius: 14px;
+      background: linear-gradient(135deg, #fffbeb, #fef3c7);
+      border: 1.5px solid #d97706; color: #78350f;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+      font-size: 13px; font-weight: 700; box-shadow: 0 10px 24px -12px rgba(180, 83, 9, 0.35);
+    }
+
+    /* RED Triage Melodic Flash Alert Banner */
+    @keyframes redPulseBar {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.55); }
+      50% { box-shadow: 0 0 0 8px rgba(220, 38, 38, 0); }
+    }
+    .v7-red-flash-banner {
+      margin: 8px auto 12px; max-width: 1280px;
+      padding: 11px 16px; border-radius: 14px;
+      background: linear-gradient(135deg, #991b1b, #dc2626);
+      color: #ffffff; border: 1.5px solid #fca5a5;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+      font-size: 13px; font-weight: 800; animation: redPulseBar 1.4s infinite;
+    }
+
+    /* Smart Hold / Park Temporarily Away Strip */
+    .v7-parked-strip {
+      margin-bottom: 10px; padding: 9px 11px; border-radius: 12px;
+      background: rgba(245, 158, 11, 0.10); border: 1.3px dashed #d97706;
+    }
+    .v7-parked-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 9px; border-radius: 999px; background: var(--glass-strong);
+      border: 1px solid #f59e0b; font-size: 11.5px; font-weight: 700;
+    }
+
+    /* 4-Digit Quick PIN Screen-Lock Overlay (Navy + Antique Gold Glass) */
+    .v7-pin-overlay {
+      position: fixed; inset: 0; z-index: 99990;
+      background: rgba(10, 25, 49, 0.88);
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      display: flex; align-items: center; justify-content: center; padding: 18px;
+    }
+    .v7-pin-card {
+      width: 100%; max-width: 350px; padding: 26px 22px; border-radius: 22px;
+      background: linear-gradient(160deg, rgba(15, 34, 66, 0.96), rgba(10, 25, 49, 0.98));
+      border: 1.8px solid #D4AF37; color: #F5F7FA; text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+    .v7-pin-dots {
+      display: flex; justify-content: center; gap: 14px; margin: 16px 0 18px;
+    }
+    .v7-pin-dot {
+      width: 15px; height: 15px; border-radius: 50%;
+      border: 2px solid #D4AF37; background: transparent; transition: all 140ms ease;
+    }
+    .v7-pin-dot.filled { background: #D4AF37; transform: scale(1.12); }
+    .v7-pin-pad {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px;
+    }
+    .v7-pin-key {
+      height: 50px; border-radius: 13px; border: 1px solid rgba(212, 175, 55, 0.35);
+      background: rgba(255, 255, 255, 0.08); color: #F5F7FA;
+      font-size: 19px; font-weight: 800; cursor: pointer; transition: all 140ms ease;
+    }
+    .v7-pin-key:hover { background: rgba(212, 175, 55, 0.25); border-color: #D4AF37; }
+    .v7-pin-key:active { transform: scale(0.95); }
   </style>
 </head>
 <body>
@@ -1725,6 +1822,22 @@
             <span id="fp-lang-label">বাংলা</span>
           </button>
 
+          <div id="v7-staff-toolbar" class="hidden" style="display:inline-flex;align-items:center;gap:6px;">
+            <button type="button" id="v7-kb-btn" class="v7-tool-pill" onclick="toggleRapidKeyboardMode()" title="Laptop Rapid Entry: Enter = Next Box, Last Enter = Save">
+              <i data-lucide="keyboard" style="width:14px;height:14px;"></i>
+              <span id="v7-kb-lbl">KB: ON</span>
+            </button>
+            <button type="button" id="v7-music-btn" class="v7-tool-pill" onclick="toggleQueueMusicAlert()" title="Toggle Melodic Queue & RED Triage Music">
+              <i data-lucide="music-2" style="width:14px;height:14px;"></i>
+              <span id="v7-music-lbl">Chime</span>
+            </button>
+            <button type="button" class="v7-tool-pill" onclick="triggerQuickPinLock()" title="Lock Screen with 4-Digit PIN & Save Active Draft (Alt+L)">
+              <i data-lucide="lock" style="width:14px;height:14px;"></i>
+              <span>PIN Lock</span>
+            </button>
+            <button type="button" class="v7-tool-pill" onclick="openModal('modal-shortcuts')" title="Keyboard Shortcuts Cheat-Sheet (?)">?</button>
+          </div>
+
           <button type="button" id="theme-toggle-btn" class="icon-btn" onclick="toggleTheme()" title="Switch Light / Dark Mode">
             <i data-lucide="moon" style="width:18px;height:18px;"></i>
           </button>
@@ -1751,6 +1864,23 @@
          MAIN WORKSPACE CONTAINER
          ======================================================================= -->
     <main class="main-container">
+      <!-- v7.0 Crash Recovery Draft Banner -->
+      <div id="v7-draft-banner" class="v7-draft-banner hidden">
+        <div id="v7-draft-banner-text">Unsaved form draft recovered from your last session.</div>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn btn-xs btn-primary" onclick="restoreSavedLocalDraft()">Restore Draft</button>
+          <button type="button" class="btn btn-xs btn-outline" onclick="discardSavedLocalDraft()">Discard</button>
+        </div>
+      </div>
+
+      <!-- v7.0 Melodic RED Triage Flash Banner -->
+      <div id="v7-red-flash-banner" class="v7-red-flash-banner hidden">
+        <div id="v7-red-flash-text">RED TRIAGE PATIENT ENTERED QUEUE</div>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn btn-xs" style="background:#fff;color:#991b1b;font-weight:800;" onclick="openLatestRedAlertPatient()">Open Now</button>
+          <button type="button" class="btn btn-xs" style="background:rgba(255,255,255,0.2);color:#fff;" onclick="dismissRedFlashBanner()">Dismiss</button>
+        </div>
+      </div>
       <!-- Active Logged-In Role Ribbon (Shown Automatically After ID/Pass Login) -->
       <div id="active-role-banner" class="active-role-banner hidden">
         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
@@ -2467,6 +2597,7 @@
               <button type="button" class="btn btn-xs btn-outline" onclick="resetRegistrationForm()">Cancel Return</button>
             </div>
 
+
             <form id="registration-form" class="form-grid cols-3" onsubmit="handleSaveRegistration(event)">
               <input type="hidden" id="reg-existing-id" value="" />
               <input type="hidden" id="reg-old-rx-data" value="" />
@@ -2593,6 +2724,9 @@
                   <button type="submit" class="btn btn-primary" style="flex:1;min-width:220px;height:46px;">
                     <i data-lucide="check-circle-2" style="width:18px;height:18px;"></i> Save Patient &amp; Generate Token
                   </button>
+                  <button type="button" id="btn-same-family" class="btn btn-outline hidden" onclick="carryForwardSameFamily()" title="Shortcut: Alt + F">
+                <i data-lucide="users" style="width:15px;height:15px;"></i> + Same Family (Alt+F)
+              </button>
                   <button type="button" class="btn btn-outline" style="height:46px;" onclick="resetRegistrationForm()">
                     <i data-lucide="rotate-ccw" style="width:16px;height:16px;"></i> Clear
                   </button>
@@ -2675,6 +2809,7 @@
               </select>
             </div>
             <input id="c1-search" class="form-control" type="text" placeholder="Search name, ID, village..." oninput="renderCounter1Queue()" style="margin-bottom:10px;" />
+            <div id="v7-parked-vitals" class="v7-parked-strip hidden"></div>
             <div id="c1-queue-list" class="queue-list"></div>
           </div>
 
@@ -2798,6 +2933,9 @@
                 <button type="submit" class="btn btn-primary" style="flex:1;min-width:200px;height:46px;">
                   <i data-lucide="save" style="width:17px;height:17px;"></i> Save Vitals &amp; Route to Doctor
                 </button>
+                <button type="button" class="btn btn-xs btn-amber" onclick="parkCurrentDeskPatient('vitals')" title="Park absent patient & open next (Alt+H)">
+              <i data-lucide="pause-circle" style="width:14px;height:14px;"></i> Hold / Park (Alt+H)
+            </button>
                 <button type="button" class="btn btn-danger" style="height:46px;" onclick="generateBPHCReferralPDF(getPatientById(state.c1SelectedId))">
                   <i data-lucide="ambulance" style="width:17px;height:17px;"></i> Emergency BPHC Referral PDF
                 </button>
@@ -2898,7 +3036,8 @@
                 <option value="all">All Patients</option>
               </select>
             </div>
-            <input id="lab-search" class="form-control" type="text" placeholder="Search Patient ID, Name..." oninput="renderLabDeskQueue()" style="margin-bottom:10px;" />
+            <<input id="lab-search" class="form-control" type="text" placeholder="Search Patient ID, Name..." oninput="renderLabDeskQueue()" style="margin-bottom:10px;" />
+            <div id="v7-parked-lab" class="v7-parked-strip hidden"></div>
             <div id="c2-queue-list" class="queue-list"></div>
           </div>
 
@@ -2919,7 +3058,12 @@
             <div id="c2-lab-panel" class="hidden">
               <div id="c2-patient-banner" style="padding:12px 14px;border-radius:12px;background:var(--surface-subtle);border:1px solid var(--glass-border);margin-bottom:16px;"></div>
 
-              <div style="font-size:13px;font-weight:800;margin-bottom:10px;">Tap Confirmed Blood Group (Tags as Lab-Verified on Supabase):</div>
+              <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+                <div style="font-size:13px;font-weight:800;">Tap Confirmed Blood Group (Tags as Lab-Verified on Supabase):</div>
+                <button type="button" class="btn btn-xs btn-amber" onclick="parkCurrentDeskPatient('lab')" title="Park absent patient & open next (Alt+H)">
+                  <i data-lucide="pause-circle" style="width:14px;height:14px;"></i> Hold / Park (Alt+H)
+                </button>
+              </div>
               <div class="blood-pad" style="margin-bottom:18px;">
                 <button type="button" class="blood-btn" onclick="verifyBloodGroup('A+')">A+</button>
                 <button type="button" class="blood-btn" onclick="verifyBloodGroup('A-')">A-</button>
@@ -2988,6 +3132,7 @@
               <button type="button" class="quick-chip" data-doc-filter="done" onclick="setDoctorFilter('done', this)">Rx Done</button>
               <button type="button" class="quick-chip" data-doc-filter="all" onclick="setDoctorFilter('all', this)">All Camp</button>
             </div>
+            <div id="v7-parked-doctor" class="v7-parked-strip hidden"></div>
             <div id="doc-queue-list" class="queue-list"></div>
           </div>
 
@@ -3022,6 +3167,9 @@
                     </button>
                     <button type="button" class="btn btn-xs btn-outline" onclick="generateDiagnosticPDF(getPatientById(state.docSelectedId))">
                       <i data-lucide="file-text" style="width:14px;height:14px;"></i> Diag PDF
+                    </button>
+                    <button type="button" class="btn btn-xs btn-amber" onclick="parkCurrentDeskPatient('doctor')" title="Park absent patient & open next (Alt+H)">
+                      <i data-lucide="pause-circle" style="width:14px;height:14px;"></i> Hold (Alt+H)
                     </button>
                     <button type="button" class="btn btn-xs btn-primary" style="background:linear-gradient(135deg,#1e3a5f,#0f172a);" onclick="generateCompleteHealthBookletPDF(getPatientById(state.docSelectedId))">
                       <i data-lucide="book-open-check" style="width:14px;height:14px;"></i> Health Booklet
@@ -4511,6 +4659,63 @@
       <button type="button" class="btn btn-outline" style="width:100%;" onclick="closePublicQRScanner()">Close Camera</button>
     </div>
   </div>
+  <!-- v7.0 OVERLAY: 4-DIGIT QUICK PIN SCREEN LOCK -->
+  <div id="v7-pin-overlay" class="v7-pin-overlay hidden">
+    <div class="v7-pin-card">
+      <div style="display:inline-flex;align-items:center;justify-content:center;width:50px;height:50px;border-radius:15px;background:rgba(212,175,55,0.16);border:1.5px solid #D4AF37;color:#D4AF37;margin-bottom:10px;">
+        <i data-lucide="shield-check" style="width:25px;height:25px;"></i>
+      </div>
+      <h3 id="v7-pin-title" style="margin:0;font-size:18px;font-weight:800;color:#F5F7FA;">Desk Screen Locked</h3>
+      <div id="v7-pin-sub" style="font-size:12px;color:#cbd5e1;margin-top:4px;">Your unsaved draft is safely backed up. Enter 4-digit PIN to resume.</div>
+      <div id="v7-pin-dots" class="v7-pin-dots">
+        <span class="v7-pin-dot"></span><span class="v7-pin-dot"></span><span class="v7-pin-dot"></span><span class="v7-pin-dot"></span>
+      </div>
+      <div id="v7-pin-error" style="min-height:18px;font-size:12px;font-weight:700;color:#fca5a5;margin-bottom:10px;"></div>
+      <div class="v7-pin-pad">
+        <button type="button" class="v7-pin-key" onclick="pinPadPress('1')">1</button>
+        <button type="button" class="v7-pin-key" onclick="pinPadPress('2')">2</button>
+        <button type="button" class="v7-pin-key" onclick="pinPadPress('3')">3</button>
+        <button type="button" class="v7-pin-key" onclick="pinPadPress('4')">4</button>
+        <button type="button" class="v7-pin-key" onclick="pinPadPress('5')">5</button>
+        <button type="button" class="v7-pin-key" onclick="pinPadPress('6')">6</button>
+        <button type="button" class="v7-pin-key" onclick="pinPadPress('7')">7</button>
+        <button type="button" class="v7-pin-key" onclick="pinPadPress('8')">8</button>
+        <button type="button" class="v7-pin-key" onclick="pinPadPress('9')">9</button>
+        <button type="button" class="v7-pin-key" style="font-size:12px;" onclick="pinPadClear()">CLR</button>
+        <button type="button" class="v7-pin-key" onclick="pinPadPress('0')">0</button>
+        <button type="button" class="v7-pin-key" style="font-size:14px;" onclick="pinPadBackspace()">⌫</button>
+      </div>
+      <div style="margin-top:14px;display:flex;justify-content:center;gap:12px;">
+        <button type="button" id="v7-pin-cancel-setup" class="btn btn-xs btn-outline hidden" style="color:#F5F7FA;border-color:rgba(255,255,255,0.3);" onclick="closePinOverlayCancel()">Cancel</button>
+        <button type="button" class="btn btn-xs" style="background:rgba(220,38,38,0.25);color:#fecaca;border:1px solid rgba(252,165,165,0.4);" onclick="forceLogoutFromPinLock()">Forgot PIN? Logout</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- v7.0 MODAL: KEYBOARD SHORTCUTS & MUSIC TEST CHEAT-SHEET -->
+  <div id="modal-shortcuts" class="modal-backdrop" onclick="if(event.target===this) closeModal('modal-shortcuts')">
+    <div class="modal-box" style="max-width:470px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+        <h3 style="margin:0;font-size:16.5px;font-weight:800;">Rapid Entry Shortcuts &amp; Audio</h3>
+        <button type="button" class="icon-btn" onclick="closeModal('modal-shortcuts')"><i data-lucide="x" style="width:18px;height:18px;"></i></button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:7px;font-size:12.5px;">
+        <div style="display:flex;justify-content:space-between;padding:6px 10px;border-radius:8px;background:var(--surface-subtle);"><span>Jump to next box (Last box = Save)</span><strong>Enter</strong></div>
+        <div style="display:flex;justify-content:space-between;padding:6px 10px;border-radius:8px;background:var(--surface-subtle);"><span>New line inside textarea</span><strong>Shift + Enter</strong></div>
+        <div style="display:flex;justify-content:space-between;padding:6px 10px;border-radius:8px;background:var(--surface-subtle);"><span>Direct Save active form from anywhere</span><strong>Ctrl + Enter</strong></div>
+        <div style="display:flex;justify-content:space-between;padding:6px 10px;border-radius:8px;background:var(--surface-subtle);"><span>+ Same Family Member (Mobile &amp; Village)</span><strong>Alt + F</strong></div>
+        <div style="display:flex;justify-content:space-between;padding:6px 10px;border-radius:8px;background:var(--surface-subtle);"><span>Hold / Park absent patient &amp; open next</span><strong>Alt + H</strong></div>
+        <div style="display:flex;justify-content:space-between;padding:6px 10px;border-radius:8px;background:var(--surface-subtle);"><span>Gender: Male / Female / Other</span><strong>Alt + 1 / 2 / 3</strong></div>
+        <div style="display:flex;justify-content:space-between;padding:6px 10px;border-radius:8px;background:var(--surface-subtle);"><span>Quick 4-Digit PIN Lock (Saves Draft)</span><strong>Alt + L</strong></div>
+        <div style="display:flex;justify-content:space-between;padding:6px 10px;border-radius:8px;background:var(--surface-subtle);"><span>Focus Search / Close Popup</span><strong>/ &nbsp;·&nbsp; Esc</strong></div>
+      </div>
+      <div style="margin-top:14px;padding-top:11px;border-top:1px dashed var(--glass-border);display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-xs btn-emerald" onclick="playMelodicQueueChime('normal')">Test Queue Melody</button>
+        <button type="button" class="btn btn-xs btn-danger" onclick="playMelodicQueueChime('red')">Test RED Triage Melody</button>
+        <button type="button" class="btn btn-xs btn-outline" onclick="closeModal('modal-shortcuts'); openPinSetupMode();">Change 4-Digit PIN</button>
+      </div>
+    </div>
+  </div>
   
   <script>
     /* =========================================================================
@@ -4985,8 +5190,12 @@ const CLOUD_PROXY_ENDPOINT = '/api/db';
       state.assignedCamps = [];
       state.activeCampId = '';
       state.rosterCampId = '';
-      state.labTests = []; 
+      state.labTests = [];
       state.rxAdvisedTests = [];
+      const v7Bar = document.getElementById('v7-staff-toolbar');
+      if (v7Bar) { v7Bar.classList.add('hidden'); v7Bar.style.display = 'none'; }
+      document.getElementById('v7-draft-banner')?.classList.add('hidden');
+      document.getElementById('v7-red-flash-banner')?.classList.add('hidden');
       localStorage.removeItem(STORAGE_KEYS.ACTIVE_CAMP);
       localStorage.removeItem(STORAGE_KEYS.TOKEN);
       localStorage.removeItem(STORAGE_KEYS.SESSION);
@@ -5289,6 +5498,8 @@ const CLOUD_PROXY_ENDPOINT = '/api/db';
         state.isCloudConnected = true;
         persistLocalState();
         refreshAllUI();
+        if (typeof checkNewQueueMelodicAlerts === 'function') checkNewQueueMelodicAlerts();
+        if (typeof renderAllParkedStrips === 'function') renderAllParkedStrips();
 
         if (includeMedicines && isDocOrAdmin) {
           loadMedicinesIfAllowed(false);
@@ -5507,14 +5718,18 @@ const CLOUD_PROXY_ENDPOINT = '/api/db';
       const banner = document.getElementById('active-role-banner');
       const dockLbl = document.getElementById('dock-portal-label');
 
+      const v7Bar = document.getElementById('v7-staff-toolbar');
       if (!u) {
         portalBtn?.classList.remove('logged-in');
         if (portalLbl) portalLbl.textContent = 'Portal Access';
         if (dockLbl) dockLbl.textContent = 'Portal Login';
         logoutBtn?.classList.add('hidden');
         banner?.classList.add('hidden');
+        if (v7Bar) { v7Bar.classList.add('hidden'); v7Bar.style.display = 'none'; }
         return;
       }
+      if (v7Bar) { v7Bar.classList.remove('hidden'); v7Bar.style.display = 'inline-flex'; }
+      if (typeof checkAndShowDraftRecoveryBanner === 'function') checkAndShowDraftRecoveryBanner();
 
       const meta = getRoleMeta(u.role);
       portalBtn?.classList.add('logged-in');
@@ -6750,6 +6965,7 @@ const CLOUD_PROXY_ENDPOINT = '/api/db';
 
     async function handleSaveRegistration(e) {
       e.preventDefault();
+      if (!validateRegistrationSanity()) return;
       if (!state.activeCampId) {
    showToast('No active camp selected or assigned. Ask Admin to assign you to a camp.', 'error');
    return;
@@ -6850,7 +7066,10 @@ const CLOUD_PROXY_ENDPOINT = '/api/db';
       }
 
       showOrbital('Registering Patient...', `Syncing ${record.patient_id} to Supabase`);
+      record._merge_scope = 'registrar';
       await enqueueAndSync('camp_patients', 'upsert', record);
+      rememberLastSavedFamily(record);
+      clearLocalDraft('registrar');
       state.lastRegisteredPatient = record;
 
       const skipC2 = record.blood_status !== 'Pending';
@@ -7022,6 +7241,7 @@ const CLOUD_PROXY_ENDPOINT = '/api/db';
 
     async function handleSaveVitals(e) {
       e.preventDefault();
+      if (!validateVitalsSanity()) return;
       const p = getPatientById(state.c1SelectedId);
       if (!p) return;
 
@@ -7054,7 +7274,9 @@ const CLOUD_PROXY_ENDPOINT = '/api/db';
         : `Assigned ${ai.level} Triage`;
 
       showOrbital('Saving Vitals & Routing...', routeNote);
+      p._merge_scope = 'vitals';
       await enqueueAndSync('camp_patients', 'upsert', p);
+      clearLocalDraft('vitals');
       renderVolunteerAllQueues();
       renderC1DoctorAssignCards(p.assigned_doctor_id || '');
       finishOrbitalSuccess('Vitals Synced!', routeNote);
@@ -7521,7 +7743,9 @@ const CLOUD_PROXY_ENDPOINT = '/api/db';
       p.updated_at = new Date().toISOString();
 
       showOrbital('Verifying Blood Group...', `${p.name} → ${bg} (Lab-Verified on Supabase)`);
+      p._merge_scope = 'lab';
       await enqueueAndSync('camp_patients', 'upsert', p);
+      clearLocalDraft('lab');
       renderLabDeskQueue();
       selectLabPatient(p.id);
       finishOrbitalSuccess('Blood Group Verified!', `${bg} saved as Lab-Verified`);
@@ -7542,7 +7766,9 @@ const CLOUD_PROXY_ENDPOINT = '/api/db';
       p.updated_at = new Date().toISOString();
 
       showOrbital('Saving Blood Sugar...', `${val} mg/dL (${p.vitals.sugar_type})`);
+      p._merge_scope = 'vitals';
       await enqueueAndSync('camp_patients', 'upsert', p);
+      clearLocalDraft('lab');
       renderLabDeskQueue();
       finishOrbitalSuccess('Glucometer Synced!', `${val} mg/dL · Triage: ${ai.level}`);
     }
@@ -7976,7 +8202,9 @@ const CLOUD_PROXY_ENDPOINT = '/api/db';
       }
 
       showOrbital('Verifying & Syncing Prescription...', `${p.name} (${p.patient_id})`);
+      p._merge_scope = 'doctor';
       await enqueueAndSync('camp_patients', 'upsert', p);
+      clearLocalDraft('doctor');
       renderDoctorQueue();
       updateVolunteerBadges();
       finishOrbitalSuccess('Prescription Verified!', 'Live on Public Portal & Counter 4');
@@ -14376,6 +14604,693 @@ async function handleSaveCampUser(e) {
         showToast('Could not generate Health Booklet.', 'error');
       }
     }
+    /* =========================================================================
+       22H. v7.0 SUITE: RAPID KEYBOARD ENTRY, ALT+F SAME FAMILY, TYPO SANITY,
+            LOCAL DRAFT CRASH RECOVERY, HOLD/PARK QUEUE, MELODIC MUSIC ALERTS
+            & 4-DIGIT QUICK PIN SCREEN-LOCK
+       ========================================================================= */
+    const V7_KEYS = {
+      KB: 'js_v7_kb_mode',
+      MUSIC: 'js_v7_music_on',
+      DRAFT: 'js_v7_unsaved_draft',
+      PARKED: 'js_v7_parked_map',
+      PIN: 'js_v7_shift_pin'
+    };
+
+    const v7State = {
+      kbMode: localStorage.getItem(V7_KEYS.KB) !== '0',
+      musicOn: localStorage.getItem(V7_KEYS.MUSIC) !== '0',
+      lastFamily: null,
+      knownPatientIds: new Set(),
+      knownRedIds: new Set(),
+      alertSeeded: false,
+      latestRedId: null,
+      pinMode: 'unlock', // 'unlock' | 'setup' | 'confirm'
+      pinBuffer: '',
+      pinFirstEntry: '',
+      audioCtx: null
+    };
+
+    /* -------------------- 1. MELODIC MUSIC CHIME ENGINE (WEB AUDIO) ---------- */
+    function getAudioCtx() {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      if (!v7State.audioCtx) v7State.audioCtx = new AC();
+      if (v7State.audioCtx.state === 'suspended') v7State.audioCtx.resume().catch(() => {});
+      return v7State.audioCtx;
+    }
+
+    // Plays warm kalimba / acoustic music-box chords (Zero harsh beeps)
+    function playMelodicQueueChime(type = 'normal') {
+      if (!v7State.musicOn) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime + 0.02;
+
+      // Soft Cmaj9 pentatonic arpeggio for normal queue; warm dual Dmaj7 bell motif for RED triage
+      const notes = type === 'red'
+        ? [
+            { f: 587.33, t: 0.00, d: 0.42, v: 0.13 }, // D5
+            { f: 739.99, t: 0.11, d: 0.42, v: 0.12 }, // F#5
+            { f: 880.00, t: 0.22, d: 0.48, v: 0.13 }, // A5
+            { f: 1174.66, t: 0.34, d: 0.62, v: 0.14 }, // D6
+            { f: 880.00, t: 0.62, d: 0.40, v: 0.11 }, // A5 (soft repeat)
+            { f: 1174.66, t: 0.74, d: 0.72, v: 0.14 } // D6
+          ]
+        : [
+            { f: 523.25, t: 0.00, d: 0.45, v: 0.10 }, // C5
+            { f: 659.25, t: 0.10, d: 0.45, v: 0.10 }, // E5
+            { f: 783.99, t: 0.20, d: 0.50, v: 0.11 }, // G5
+            { f: 1046.50, t: 0.31, d: 0.75, v: 0.11 } // C6
+          ];
+
+      notes.forEach(n => {
+        const osc = ctx.createOscillator();
+        const over = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        over.type = 'triangle';
+        osc.frequency.setValueAtTime(n.f, now + n.t);
+        over.frequency.setValueAtTime(n.f * 2, now + n.t);
+
+        const overGain = ctx.createGain();
+        overGain.gain.setValueAtTime(0.18, now + n.t);
+
+        gain.gain.setValueAtTime(0.0001, now + n.t);
+        gain.gain.linearRampToValueAtTime(n.v, now + n.t + 0.025);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + n.t + n.d);
+
+        osc.connect(gain);
+        over.connect(overGain);
+        overGain.connect(gain);
+        gain.connect(ctx.destination);
+
+        osc.start(now + n.t);
+        over.start(now + n.t);
+        osc.stop(now + n.t + n.d + 0.04);
+        over.stop(now + n.t + n.d + 0.04);
+      });
+
+      if (navigator.vibrate) {
+        navigator.vibrate(type === 'red' ? [120, 70, 140] : 55);
+      }
+    }
+
+    function toggleQueueMusicAlert() {
+      v7State.musicOn = !v7State.musicOn;
+      localStorage.setItem(V7_KEYS.MUSIC, v7State.musicOn ? '1' : '0');
+      updateV7ToolbarUI();
+      if (v7State.musicOn) {
+        playMelodicQueueChime('normal');
+        showToast('Melodic queue music ON!', 'success');
+      } else {
+        showToast('Queue alerts muted.', 'info');
+      }
+    }
+
+    function checkNewQueueMelodicAlerts() {
+      if (!state.currentUser || !Array.isArray(state.patients)) return;
+      const pts = state.patients;
+      if (!v7State.alertSeeded) {
+        pts.forEach(p => {
+          v7State.knownPatientIds.add(p.id);
+          if (p.triage_level === 'RED') v7State.knownRedIds.add(p.id);
+        });
+        v7State.alertSeeded = true;
+        return;
+      }
+
+      let newRed = null;
+      let newNormal = null;
+      pts.forEach(p => {
+        if (p.triage_level === 'RED' && !v7State.knownRedIds.has(p.id)) {
+          v7State.knownRedIds.add(p.id);
+          newRed = p;
+        }
+        if (!v7State.knownPatientIds.has(p.id)) {
+          v7State.knownPatientIds.add(p.id);
+          newNormal = p;
+        }
+      });
+
+      if (newRed && ['doctor', 'vitals', 'admin'].includes(state.currentUser.role)) {
+        v7State.latestRedId = newRed.id;
+        playMelodicQueueChime('red');
+        const bar = document.getElementById('v7-red-flash-banner');
+        const txt = document.getElementById('v7-red-flash-text');
+        if (bar && txt) {
+          txt.textContent = `RED TRIAGE ALERT: ${newRed.name} (${newRed.patient_id}) · Priority attention needed`;
+          bar.classList.remove('hidden');
+        }
+      } else if (newNormal && ['vitals', 'lab', 'doctor'].includes(state.currentUser.role)) {
+        playMelodicQueueChime('normal');
+      }
+    }
+
+    function openLatestRedAlertPatient() {
+      dismissRedFlashBanner();
+      if (!v7State.latestRedId) return;
+      if (state.currentUser?.role === 'doctor' && typeof selectDoctorPatient === 'function') selectDoctorPatient(v7State.latestRedId);
+      else if (state.currentUser?.role === 'vitals' && typeof selectCounter1Patient === 'function') selectCounter1Patient(v7State.latestRedId);
+    }
+
+    function dismissRedFlashBanner() {
+      document.getElementById('v7-red-flash-banner')?.classList.add('hidden');
+    }
+
+    /* -------------------- 2. TYPO & IMPOSSIBLE-VALUE SANITY GUARD ------------ */
+    function flagSanityError(elId, msg) {
+      const el = document.getElementById(elId);
+      if (el) {
+        el.classList.remove('typo-shake');
+        void el.offsetWidth;
+        el.classList.add('typo-shake');
+        el.focus();
+        el.select?.();
+        setTimeout(() => el.classList.remove('typo-shake'), 1800);
+      }
+      showToast(msg, 'error');
+      return false;
+    }
+
+    function validateRegistrationSanity() {
+      const ageEl = document.getElementById('reg-age');
+      const mobEl = document.getElementById('reg-mobile');
+      if (ageEl && ageEl.value !== '') {
+        const age = parseFloat(ageEl.value);
+        if (isNaN(age) || age < 0 || age > 125) {
+          return flagSanityError('reg-age', `Age "${ageEl.value}" unrealistic (0–125 yrs allow). Check kore abar Enter din.`);
+        }
+      }
+      if (mobEl) {
+        const cleanMob = String(mobEl.value || '').replace(/\D/g, '');
+        if (cleanMob.length !== 10 || /^[0-5]/.test(cleanMob)) {
+          return flagSanityError('reg-mobile', 'Valid 10-digit Indian mobile number din (starts with 6–9).');
+        }
+      }
+      return true;
+    }
+
+    function validateVitalsSanity() {
+   const num = (id) => {
+     const el = document.getElementById(id);
+     if (!el || String(el.value).trim() === '') return null;
+     const v = parseFloat(el.value);
+     return isNaN(v) ? NaN : v;
+   };
+   const sys = num('v-bp-sys');
+   const dia = num('v-bp-dia');
+   const sugar = num('v-sugar');
+   const spo2 = num('v-spo2');
+   const pulse = num('v-pulse');
+   const temp = num('v-temp');
+   const wt = num('v-weight');
+   const ht = num('v-height');
+
+   if (sys !== null && (isNaN(sys) || sys < 50 || sys > 280)) {
+     return flagSanityError('v-bp-sys', `Systolic BP "${sys}" impossible lagche (50–280 mmHg). Extra zero poreche kina dekhun!`);
+   }
+   if (dia !== null && (isNaN(dia) || dia < 30 || dia > 180)) {
+     return flagSanityError('v-bp-dia', `Diastolic BP "${dia}" impossible lagche (30–180 mmHg).`);
+   }
+   if (sys !== null && dia !== null && sys <= dia) {
+     return flagSanityError('v-bp-sys', `Systolic BP (${sys}) Diastolic (${dia})-er cheye beshi hote hobe!`);
+   }
+   if (sugar !== null && (isNaN(sugar) || sugar < 30 || sugar > 700)) {
+     return flagSanityError('v-sugar', `Blood Sugar "${sugar}" realistic range-e nei (30–700 mg/dL).`);
+   }
+   if (spo2 !== null && (isNaN(spo2) || spo2 < 50 || spo2 > 100)) {
+     return flagSanityError('v-spo2', `SpO2 "${spo2}%" valid noy (50–100%).`);
+   }
+   if (pulse !== null && (isNaN(pulse) || pulse < 30 || pulse > 220)) {
+     return flagSanityError('v-pulse', `Pulse "${pulse} bpm" realistic range-e nei (30–220 bpm).`);
+   }
+   if (temp !== null && (isNaN(temp) || temp < 90 || temp > 110)) {
+     return flagSanityError('v-temp', `Temperature "${temp}°F" valid noy (90–110°F).`);
+   }
+   if (wt !== null && (isNaN(wt) || wt < 2 || wt > 250)) {
+     return flagSanityError('v-weight', `Weight "${wt} kg" realistic noy (2–250 kg).`);
+   }
+   if (ht !== null && (isNaN(ht) || ht < 40 || ht > 250)) {
+     return flagSanityError('v-height', `Height "${ht} cm" realistic noy (40–250 cm).`);
+   }
+   return true;
+ }
+
+    /* -------------------- 3. + SAME FAMILY MEMBER CARRY-FORWARD (ALT+F) ------ */
+    function rememberLastSavedFamily(rec) {
+      if (!rec || !rec.mobile) return;
+      v7State.lastFamily = {
+        mobile: rec.mobile,
+        village: rec.village || '',
+        camp_id: rec.camp_id || state.activeCampId
+      };
+      document.getElementById('btn-same-family')?.classList.remove('hidden');
+    }
+
+    function carryForwardSameFamily() {
+      if (!v7State.lastFamily) {
+        showToast('Save 1 family member first, then press Alt+F for next member.', 'info');
+        return;
+      }
+      if (typeof resetRegistrationForm === 'function') resetRegistrationForm();
+      const mobEl = document.getElementById('reg-mobile');
+      const vilEl = document.getElementById('reg-village');
+      if (mobEl) mobEl.value = v7State.lastFamily.mobile;
+      if (vilEl) vilEl.value = v7State.lastFamily.village;
+      const nameEl = document.getElementById('reg-name');
+      if (nameEl) { nameEl.focus(); nameEl.select?.(); }
+      showToast(`Family Carry-Forward ON (${v7State.lastFamily.mobile} · ${v7State.lastFamily.village}) — enter next member's Name!`, 'success');
+    }
+
+    /* -------------------- 4. SMART HOLD / PARK QUEUE (ALT+H) ----------------- */
+    function loadParkedMap() {
+      try { return JSON.parse(localStorage.getItem(V7_KEYS.PARKED) || '{}') || {}; }
+      catch { return {}; }
+    }
+
+    function saveParkedMap(map) {
+      localStorage.setItem(V7_KEYS.PARKED, JSON.stringify(map));
+    }
+
+    function getParkedList(desk) {
+      const key = `${state.activeCampId || 'camp_01'}:${desk}`;
+      const map = loadParkedMap();
+      return Array.isArray(map[key]) ? map[key] : [];
+    }
+
+    function parkCurrentDeskPatient(desk) {
+      const ptId = desk === 'vitals' ? state.c1SelectedId : (desk === 'lab' ? state.c2SelectedId : state.docSelectedId);
+      if (!ptId) { showToast('Select a patient first to hold/park.', 'warn'); return; }
+      const pt = getPatientById(ptId);
+      if (!pt) return;
+
+      const key = `${state.activeCampId || 'camp_01'}:${desk}`;
+      const map = loadParkedMap();
+      const list = Array.isArray(map[key]) ? map[key] : [];
+      if (!list.some(x => x.id === pt.id)) {
+        list.push({ id: pt.id, pid: pt.patient_id, name: pt.name, at: new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) });
+        map[key] = list;
+        saveParkedMap(map);
+      }
+
+      renderAllParkedStrips();
+      showToast(`${pt.name} parked in "Temporarily Away" — advancing to next patient!`, 'info');
+
+      // Auto-advance to next unparked waiting patient
+      const parkedIds = new Set(list.map(x => x.id));
+      const next = (state.patients || []).find(p => {
+        if (p.id === pt.id || parkedIds.has(p.id)) return false;
+        if (desk === 'vitals') return !(p.vitals && (p.vitals.bp_sys || p.vitals.sugar || p.vitals.weight));
+        if (desk === 'lab') return p.blood_status === 'Pending' || p.blood_group === 'Unknown';
+        if (desk === 'doctor') return !(p.prescription && p.prescription.medicines?.length);
+        return false;
+      });
+      if (next) {
+        if (desk === 'vitals' && typeof selectCounter1Patient === 'function') selectCounter1Patient(next.id);
+        else if (desk === 'lab' && typeof selectLabPatient === 'function') selectLabPatient(next.id);
+        else if (desk === 'doctor' && typeof selectDoctorPatient === 'function') selectDoctorPatient(next.id);
+      }
+    }
+
+    function unparkDeskPatient(desk, ptId) {
+      const key = `${state.activeCampId || 'camp_01'}:${desk}`;
+      const map = loadParkedMap();
+      map[key] = (map[key] || []).filter(x => x.id !== ptId);
+      saveParkedMap(map);
+      renderAllParkedStrips();
+      if (desk === 'vitals' && typeof selectCounter1Patient === 'function') selectCounter1Patient(ptId);
+      else if (desk === 'lab' && typeof selectLabPatient === 'function') selectLabPatient(ptId);
+      else if (desk === 'doctor' && typeof selectDoctorPatient === 'function') selectDoctorPatient(ptId);
+      showToast('Patient brought back to desk!', 'success');
+    }
+
+    function renderAllParkedStrips() {
+      ['vitals', 'lab', 'doctor'].forEach(desk => {
+        const host = document.getElementById(`v7-parked-${desk}`);
+        if (!host) return;
+        const list = getParkedList(desk);
+        host.classList.toggle('hidden', list.length === 0);
+        if (!list.length) return;
+        host.innerHTML = `
+          <div style="font-size:11px;font-weight:800;color:#b45309;margin-bottom:6px;">⏸ TEMPORARILY AWAY / PARKED (${list.length})</div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;">
+            ${list.map(it => `
+              <span class="v7-parked-chip">
+                <span>${esc(it.name)} (${esc(it.pid)}) · ${esc(it.at)}</span>
+                <button type="button" class="btn btn-xs btn-primary" style="padding:2px 7px;font-size:10.5px;" onclick="unparkDeskPatient('${desk}','${esc(it.id)}')">Back</button>
+              </span>`).join('')}
+          </div>`;
+      });
+    }
+
+    /* -------------------- 5. LOCAL DRAFT AUTO-SAVE & CRASH RECOVERY ---------- */
+    let draftSaveTimer = null;
+
+    function detectActiveDeskForm() {
+      const isVis = (id) => {
+        const el = document.getElementById(id);
+        return Boolean(el && !el.classList.contains('hidden') && el.offsetParent !== null);
+      };
+      if (isVis('view-registrar')) return { desk: 'registrar', root: 'registration-form' };
+      if (isVis('view-vitals')) return { desk: 'vitals', root: 'view-vitals' };
+      if (isVis('view-lab')) return { desk: 'lab', root: 'view-lab' };
+      if (isVis('view-doctor')) return { desk: 'doctor', root: 'view-doctor' };
+      return null;
+    }
+
+    function saveCurrentDeskDraftNow() {
+      if (!state.currentUser) return;
+      const active = detectActiveDeskForm();
+      if (!active) return;
+      const root = document.getElementById(active.root);
+      if (!root) return;
+
+      const fields = {};
+      let nonEmpty = 0;
+      root.querySelectorAll('input[id], select[id], textarea[id]').forEach(el => {
+        if (el.type === 'file' || el.type === 'password') return;
+        const val = el.type === 'checkbox' ? el.checked : el.value;
+        fields[el.id] = val;
+        if (typeof val === 'string' && val.trim().length > 0 && !el.id.includes('search') && !el.id.includes('filter')) nonEmpty++;
+      });
+
+      const payload = {
+        desk: active.desk,
+        userId: state.currentUser.id,
+        campId: state.activeCampId,
+        savedAt: new Date().toISOString(),
+        selectedId: active.desk === 'vitals' ? state.c1SelectedId : (active.desk === 'lab' ? state.c2SelectedId : (active.desk === 'doctor' ? state.docSelectedId : null)),
+        fields,
+        rxDraftItems: active.desk === 'doctor' ? (state.rxDraftItems || []) : [],
+        rxAdvisedTests: active.desk === 'doctor' ? (state.rxAdvisedTests || []) : [],
+        regBodyZones: active.desk === 'registrar' ? (state.regBodyZones || []) : []
+      };
+
+      if (nonEmpty >= 2 || payload.rxDraftItems.length > 0 || payload.rxAdvisedTests.length > 0) {
+        localStorage.setItem(V7_KEYS.DRAFT, JSON.stringify(payload));
+      }
+    }
+
+    function scheduleLocalDraftSave() {
+      clearTimeout(draftSaveTimer);
+      draftSaveTimer = setTimeout(saveCurrentDeskDraftNow, 450);
+    }
+
+    function clearLocalDraft(desk) {
+      try {
+        const raw = JSON.parse(localStorage.getItem(V7_KEYS.DRAFT) || 'null');
+        if (!raw || !desk || raw.desk === desk) localStorage.removeItem(V7_KEYS.DRAFT);
+      } catch {
+        localStorage.removeItem(V7_KEYS.DRAFT);
+      }
+      document.getElementById('v7-draft-banner')?.classList.add('hidden');
+    }
+
+    function checkAndShowDraftRecoveryBanner() {
+      const bar = document.getElementById('v7-draft-banner');
+      const txt = document.getElementById('v7-draft-banner-text');
+      if (!bar || !state.currentUser) return;
+      try {
+        const raw = JSON.parse(localStorage.getItem(V7_KEYS.DRAFT) || 'null');
+        if (!raw || raw.userId !== state.currentUser.id) {
+          bar.classList.add('hidden');
+          return;
+        }
+        const mins = Math.max(0, Math.round((Date.now() - new Date(raw.savedAt).getTime()) / 60000));
+        txt.textContent = `Unsaved ${String(raw.desk).toUpperCase()} draft found (${mins} min ago) — restore exact inputs?`;
+        bar.classList.remove('hidden');
+      } catch {
+        bar.classList.add('hidden');
+      }
+    }
+
+    function restoreSavedLocalDraft() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(V7_KEYS.DRAFT) || 'null');
+        if (!raw) return;
+        if (raw.selectedId) {
+          if (raw.desk === 'vitals' && typeof selectCounter1Patient === 'function') selectCounter1Patient(raw.selectedId);
+          else if (raw.desk === 'lab' && typeof selectLabPatient === 'function') selectLabPatient(raw.selectedId);
+          else if (raw.desk === 'doctor' && typeof selectDoctorPatient === 'function') selectDoctorPatient(raw.selectedId);
+        }
+        setTimeout(() => {
+          Object.entries(raw.fields || {}).forEach(([id, val]) => {
+            const el = document.getElementById(id);
+            if (!el) return;
+            if (el.type === 'checkbox') el.checked = Boolean(val);
+            else el.value = val;
+          });
+          if (raw.desk === 'doctor') {
+            if (Array.isArray(raw.rxDraftItems)) { state.rxDraftItems = raw.rxDraftItems; if (typeof renderDocRxQueue === 'function') renderDocRxQueue(); }
+            if (Array.isArray(raw.rxAdvisedTests)) { state.rxAdvisedTests = raw.rxAdvisedTests; if (typeof renderSelectedLabTestsBar === 'function') renderSelectedLabTestsBar(); }
+          }
+          if (raw.desk === 'registrar' && Array.isArray(raw.regBodyZones)) {
+            state.regBodyZones = raw.regBodyZones;
+            if (typeof renderBodyMapUI === 'function') renderBodyMapUI('reg-bodymap-host', state.regBodyZones, toggleRegBodyZone);
+          }
+          document.getElementById('v7-draft-banner')?.classList.add('hidden');
+          showToast('Unsaved draft restored!', 'success');
+        }, 120);
+      } catch {
+        showToast('Could not restore draft.', 'warn');
+      }
+    }
+
+    function discardSavedLocalDraft() {
+      clearLocalDraft();
+      showToast('Saved local draft cleared.', 'info');
+    }
+
+    /* -------------------- 6. 4-DIGIT QUICK PIN SCREEN-LOCK ------------------- */
+    function getSavedShiftPin() {
+      return sessionStorage.getItem(V7_KEYS.PIN) || '';
+    }
+
+    function openPinSetupMode() {
+      v7State.pinMode = 'setup';
+      v7State.pinBuffer = '';
+      v7State.pinFirstEntry = '';
+      document.getElementById('v7-pin-title').textContent = 'Set 4-Digit Shift PIN';
+      document.getElementById('v7-pin-sub').textContent = 'Lock screen anytime without losing your active draft.';
+      document.getElementById('v7-pin-cancel-setup')?.classList.remove('hidden');
+      document.getElementById('v7-pin-error').textContent = '';
+      updatePinDotsUI();
+      document.getElementById('v7-pin-overlay')?.classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function triggerQuickPinLock() {
+      if (!state.currentUser) return;
+      saveCurrentDeskDraftNow(); // Always protect active draft before locking!
+      if (!getSavedShiftPin()) {
+        openPinSetupMode();
+        return;
+      }
+      v7State.pinMode = 'unlock';
+      v7State.pinBuffer = '';
+      document.getElementById('v7-pin-title').textContent = `Desk Locked · ${state.currentUser.full_name}`;
+      document.getElementById('v7-pin-sub').textContent = 'Active form draft auto-saved locally. Enter 4-digit PIN to resume.';
+      document.getElementById('v7-pin-cancel-setup')?.classList.add('hidden');
+      document.getElementById('v7-pin-error').textContent = '';
+      updatePinDotsUI();
+      document.getElementById('v7-pin-overlay')?.classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closePinOverlayCancel() {
+      document.getElementById('v7-pin-overlay')?.classList.add('hidden');
+      v7State.pinBuffer = '';
+    }
+
+    function updatePinDotsUI() {
+      const dots = document.querySelectorAll('#v7-pin-dots .v7-pin-dot');
+      dots.forEach((d, i) => d.classList.toggle('filled', i < v7State.pinBuffer.length));
+    }
+
+    function pinPadClear() { v7State.pinBuffer = ''; updatePinDotsUI(); }
+    function pinPadBackspace() { v7State.pinBuffer = v7State.pinBuffer.slice(0, -1); updatePinDotsUI(); }
+
+    function pinPadPress(digit) {
+      if (v7State.pinBuffer.length >= 4) return;
+      v7State.pinBuffer += digit;
+      updatePinDotsUI();
+      if (v7State.pinBuffer.length < 4) return;
+
+      const errEl = document.getElementById('v7-pin-error');
+      if (v7State.pinMode === 'setup') {
+        v7State.pinFirstEntry = v7State.pinBuffer;
+        v7State.pinBuffer = '';
+        v7State.pinMode = 'confirm';
+        document.getElementById('v7-pin-title').textContent = 'Confirm 4-Digit PIN';
+        document.getElementById('v7-pin-sub').textContent = 'Re-enter the same 4 digits to lock screen now.';
+        errEl.textContent = '';
+        setTimeout(updatePinDotsUI, 120);
+        return;
+      }
+
+      if (v7State.pinMode === 'confirm') {
+        if (v7State.pinBuffer !== v7State.pinFirstEntry) {
+          errEl.textContent = 'PIN mismatch! Try setting again.';
+          v7State.pinMode = 'setup';
+          v7State.pinBuffer = '';
+          v7State.pinFirstEntry = '';
+          document.getElementById('v7-pin-title').textContent = 'Set 4-Digit Shift PIN';
+          setTimeout(updatePinDotsUI, 150);
+          return;
+        }
+        sessionStorage.setItem(V7_KEYS.PIN, v7State.pinBuffer);
+        v7State.pinBuffer = '';
+        showToast('Shift PIN saved & screen locked!', 'success');
+        triggerQuickPinLock();
+        return;
+      }
+
+      // Unlock Mode
+      if (v7State.pinBuffer === getSavedShiftPin()) {
+        document.getElementById('v7-pin-overlay')?.classList.add('hidden');
+        v7State.pinBuffer = '';
+        showToast('Unlocked! Back to your exact draft.', 'success');
+      } else {
+        errEl.textContent = 'Wrong PIN — please try again.';
+        v7State.pinBuffer = '';
+        setTimeout(updatePinDotsUI, 160);
+      }
+    }
+
+    function forceLogoutFromPinLock() {
+      sessionStorage.removeItem(V7_KEYS.PIN);
+      document.getElementById('v7-pin-overlay')?.classList.add('hidden');
+      iif (typeof logoutCurrentUser === 'function') logoutCurrentUser();
+    }
+
+    /* -------------------- 7. LAPTOP KEYBOARD-FIRST RAPID ENTRY MODE ---------- */
+    function toggleRapidKeyboardMode() {
+      v7State.kbMode = !v7State.kbMode;
+      localStorage.setItem(V7_KEYS.KB, v7State.kbMode ? '1' : '0');
+      updateV7ToolbarUI();
+      showToast(v7State.kbMode ? 'Rapid Keyboard Mode ON (Enter = Next, Last Enter = Save)' : 'Keyboard Rapid Mode OFF', 'info');
+    }
+
+    function updateV7ToolbarUI() {
+      const kbBtn = document.getElementById('v7-kb-btn');
+      const kbLbl = document.getElementById('v7-kb-lbl');
+      if (kbBtn && kbLbl) {
+        kbBtn.classList.toggle('active', v7State.kbMode);
+        kbLbl.textContent = v7State.kbMode ? 'KB: ON' : 'KB: OFF';
+      }
+      const mBtn = document.getElementById('v7-music-btn');
+      const mLbl = document.getElementById('v7-music-lbl');
+      if (mBtn && mLbl) {
+        mBtn.classList.toggle('active', v7State.musicOn);
+        mBtn.classList.toggle('muted', !v7State.musicOn);
+        mLbl.textContent = v7State.musicOn ? 'Chime' : 'Muted';
+      }
+    }
+
+    function getFocusableDeskInputs(container) {
+      return [...container.querySelectorAll('input, select, textarea')].filter(el => {
+        if (el.disabled || el.readOnly) return false;
+        if (['hidden', 'file', 'checkbox', 'radio', 'button', 'submit'].includes(el.type)) return false;
+        if (el.id && (el.id.includes('search') || el.id.includes('filter'))) return false;
+        return el.offsetParent !== null;
+      });
+    }
+
+    function submitActiveDeskForm(formEl) {
+      if (formEl && typeof formEl.requestSubmit === 'function') {
+        formEl.requestSubmit();
+        return;
+      }
+      const active = detectActiveDeskForm();
+      if (!active) return;
+      if (active.desk === 'registrar') document.getElementById('registration-form')?.requestSubmit();
+      else if (active.desk === 'vitals') document.querySelector('#view-vitals form')?.requestSubmit();
+            else if (active.desk === 'lab' && typeof saveLabQuickSugar === 'function') saveLabQuickSugar();
+      else if (active.desk === 'doctor' && typeof saveDoctorPrescription === 'function') saveDoctorPrescription();
+    }
+
+    function initV7RapidDeskListeners() {
+      updateV7ToolbarUI();
+
+      // Auto-save local draft on any staff desk input
+      document.addEventListener('input', (e) => {
+        if (state.currentUser && e.target.closest('#view-registrar, #view-vitals, #view-lab, #view-doctor')) {
+          scheduleLocalDraftSave();
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        // Handle keyboard digits directly when PIN overlay is open
+        const pinOv = document.getElementById('v7-pin-overlay');
+        if (pinOv && !pinOv.classList.contains('hidden')) {
+          if (/^[0-9]$/.test(e.key)) { e.preventDefault(); pinPadPress(e.key); }
+          else if (e.key === 'Backspace') { e.preventDefault(); pinPadBackspace(); }
+          return;
+        }
+
+        if (!state.currentUser) return;
+
+        // Global Staff Hotkeys
+        if (e.altKey && e.key.toLowerCase() === 'l') { e.preventDefault(); triggerQuickPinLock(); return; }
+        if (e.altKey && e.key.toLowerCase() === 'f') { e.preventDefault(); carryForwardSameFamily(); return; }
+        if (e.altKey && e.key.toLowerCase() === 'h') {
+          const active = detectActiveDeskForm();
+          if (active && ['vitals', 'lab', 'doctor'].includes(active.desk)) {
+            e.preventDefault();
+            parkCurrentDeskPatient(active.desk);
+          }
+          return;
+        }
+        if (e.altKey && ['1', '2', '3'].includes(e.key)) {
+          const gEl = document.getElementById('reg-gender');
+          if (gEl && gEl.offsetParent !== null) {
+            e.preventDefault();
+            gEl.value = e.key === '1' ? 'Male' : (e.key === '2' ? 'Female' : 'Other');
+            showToast(`Gender: ${gEl.value}`, 'info');
+          }
+          return;
+        }
+        if (e.ctrlKey && e.key === 'Enter') {
+          e.preventDefault();
+          submitActiveDeskForm(e.target.closest('form'));
+          return;
+        }
+        if (e.key === 'Escape') {
+          document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open'));
+          return;
+        }
+
+        const inEditable = ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName);
+        if (!inEditable && e.key === '/') {
+          e.preventDefault();
+          const visSearch = [...document.querySelectorAll('input[id*="search"]')].find(el => el.offsetParent !== null);
+          visSearch?.focus();
+          return;
+        }
+        if (!inEditable && e.key === '?') {
+          e.preventDefault();
+          openModal('modal-shortcuts');
+          return;
+        }
+
+        // Rapid Entry: Enter -> Next Input Box; Last Input Box -> Save!
+        if (!v7State.kbMode || e.key !== 'Enter' || e.shiftKey) return;
+        const deskRoot = e.target.closest('#registration-form, #view-vitals, #view-lab, #view-doctor');
+        if (!deskRoot || !inEditable) return;
+        if (e.target.id && (e.target.id.includes('search') || e.target.id.includes('filter'))) return;
+
+        e.preventDefault();
+        const inputs = getFocusableDeskInputs(deskRoot);
+        const idx = inputs.indexOf(e.target);
+        if (idx >= 0 && idx < inputs.length - 1) {
+          inputs[idx + 1].focus();
+          inputs[idx + 1].select?.();
+        } else {
+          submitActiveDeskForm(e.target.closest('form'));
+        }
+      });
+    }
 
     /* =========================================================================
        23. APPLICATION BOOTSTRAP
@@ -14392,6 +15307,7 @@ async function handleSaveCampUser(e) {
       renderPublicDonorBoard();
       renderFrontPageShowcase();
       renderBodyMapUI('reg-bodymap-host', state.regBodyZones, toggleRegBodyZone);
+      initV7RapidDeskListeners();
       initSupabaseRealtime();
       checkUrlAutoLookup();
 
