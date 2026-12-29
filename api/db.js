@@ -974,18 +974,93 @@ module.exports = async function handler(req, res) {
 
       if (table === 'camp_patients') {
         const cleanPt = { ...record };
+        const mergeScope = String(cleanPt._merge_scope || payload.merge_scope || 'auto').toLowerCase();
+        delete cleanPt._merge_scope;
+
         const campId = sanitizeCampId(cleanPt.camp_id);
         if (!campId) return res.status(400).json({ error: 'camp_id is required on patient records.' });
         cleanPt.camp_id = campId;
         if (!cleanPt.assigned_at) cleanPt.assigned_at = null;
+
         if (!isAdmin) {
           const ok = await isUserAssignedToCamp(SUPABASE_URL, SUPABASE_KEY, session.uid, campId, controller.signal);
           if (!ok) return res.status(403).json({ error: 'You are not assigned to this camp.' });
         }
+
+        // Column-Level Smart Sync Merge: fetch latest server row before writing so parallel desks never overwrite each other
+        let finalPt = cleanPt;
+        if (cleanPt.id) {
+          try {
+            const curRes = await sbFetch(
+              `${SUPABASE_URL}/rest/v1/camp_patients?select=*&id=eq.${encodeURIComponent(String(cleanPt.id))}&limit=1`,
+              { method: 'GET', headers: makeHeaders(SUPABASE_KEY), signal: controller.signal }
+            );
+            const srv = Array.isArray(curRes.data) && curRes.data[0] ? curRes.data[0] : null;
+
+            if (srv) {
+              const hasRxMeds = (obj) => Boolean(obj && obj.prescription && Array.isArray(obj.prescription.medicines) && obj.prescription.medicines.length > 0);
+              const srvVitals = (srv.vitals && typeof srv.vitals === 'object') ? srv.vitals : {};
+              const incVitals = (cleanPt.vitals && typeof cleanPt.vitals === 'object') ? cleanPt.vitals : {};
+              const mergedVitals = { ...srvVitals };
+              Object.entries(incVitals).forEach(([k, val]) => {
+                if (val !== undefined && val !== null && val !== '') mergedVitals[k] = val;
+              });
+
+              if (mergeScope === 'vitals') {
+                finalPt = {
+                  ...srv,
+                  vitals: mergedVitals,
+                  triage_level: cleanPt.triage_level || srv.triage_level,
+                  ai_report: (cleanPt.ai_report && Object.keys(cleanPt.ai_report).length) ? cleanPt.ai_report : srv.ai_report,
+                  assigned_doctor_id: cleanPt.assigned_doctor_id !== undefined ? cleanPt.assigned_doctor_id : srv.assigned_doctor_id,
+                  assigned_doctor_name: cleanPt.assigned_doctor_name !== undefined ? cleanPt.assigned_doctor_name : srv.assigned_doctor_name,
+                  assigned_chamber: cleanPt.assigned_chamber !== undefined ? cleanPt.assigned_chamber : srv.assigned_chamber,
+                  assigned_at: cleanPt.assigned_at || srv.assigned_at,
+                  updated_at: new Date().toISOString()
+                };
+              } else if (mergeScope === 'lab') {
+                finalPt = {
+                  ...srv,
+                  blood_group: cleanPt.blood_group || srv.blood_group,
+                  blood_status: cleanPt.blood_status || srv.blood_status,
+                  donor_consent: cleanPt.donor_consent !== undefined ? cleanPt.donor_consent : srv.donor_consent,
+                  last_donation_date: cleanPt.last_donation_date !== undefined ? cleanPt.last_donation_date : srv.last_donation_date,
+                  updated_at: new Date().toISOString()
+                };
+              } else if (mergeScope === 'doctor') {
+                finalPt = {
+                  ...srv,
+                  prescription: cleanPt.prescription || srv.prescription,
+                  body_map_areas: Array.isArray(cleanPt.body_map_areas) ? cleanPt.body_map_areas : srv.body_map_areas,
+                  triage_level: cleanPt.triage_level || srv.triage_level,
+                  updated_at: new Date().toISOString()
+                };
+              } else {
+                // Smart non-destructive auto-merge
+                finalPt = {
+                  ...srv,
+                  ...cleanPt,
+                  vitals: mergedVitals,
+                  blood_group: (srv.blood_status === 'Lab-Verified' && cleanPt.blood_status !== 'Lab-Verified')
+                    ? srv.blood_group : (cleanPt.blood_group || srv.blood_group),
+                  blood_status: (srv.blood_status === 'Lab-Verified' && cleanPt.blood_status !== 'Lab-Verified')
+                    ? srv.blood_status : (cleanPt.blood_status || srv.blood_status),
+                  prescription: (hasRxMeds(srv) && !hasRxMeds(cleanPt)) ? srv.prescription : (cleanPt.prescription || srv.prescription),
+                  visit_history: (Array.isArray(srv.visit_history) && srv.visit_history.length > (Array.isArray(cleanPt.visit_history) ? cleanPt.visit_history.length : 0))
+                    ? srv.visit_history : (cleanPt.visit_history || srv.visit_history || []),
+                  updated_at: new Date().toISOString()
+                };
+              }
+            }
+          } catch {
+            finalPt = cleanPt;
+          }
+        }
+
         const r = await sbFetch(`${SUPABASE_URL}/rest/v1/camp_patients?on_conflict=id`, {
           method: 'POST',
           headers: makeHeaders(SUPABASE_KEY, { Prefer: 'resolution=merge-duplicates,return=representation' }),
-          body: JSON.stringify(cleanPt),
+          body: JSON.stringify(finalPt),
           signal: controller.signal
         });
         return res.status(200).json({ data: r.data, count: parseContentRangeTotal(r.rangeHeader) });
