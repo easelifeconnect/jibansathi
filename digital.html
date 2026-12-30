@@ -1,0 +1,1459 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#ea580c" />
+  <title>JibanSathi Care Drive — Permission Studio, Website Features PDF &amp; Manual</title>
+
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='2' y='2' width='60' height='60' rx='16' fill='%23ea580c' stroke='%23fbbf24' stroke-width='2.5'/%3E%3Crect x='28' y='16' width='8' height='32' rx='2' fill='%23fff'/%3E%3Crect x='16' y='28' width='32' height='8' rx='2' fill='%23fff'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Noto+Serif+Bengali:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Core Libraries (Same as index.html) -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <style>
+    /* =========================================================================
+       1. EXACT index.html WB CIVIC SAFFRON & PORCELAIN DESIGN TOKENS
+       ========================================================================= */
+    :root {
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+      --font-en: 'Times New Roman', Times, Georgia, serif;
+      --font-bn: 'Noto Serif Bengali', serif;
+
+      --teal-500: #f97316;
+      --teal-600: #ea580c;
+      --teal-700: #c2410c;
+      --navy-800: #1e3a5f;
+      --emerald-600: #15803d;
+      --crimson-600: #dc2626;
+      --gold-600: #b45309;
+
+      --bg-base: #fffbf6;
+      --glass-bg: rgba(255, 255, 255, 0.92);
+      --glass-strong: rgba(255, 255, 255, 0.97);
+      --glass-border: rgba(234, 88, 12, 0.16);
+      --glass-shadow: 0 8px 28px -8px rgba(154, 52, 18, 0.10), 0 2px 6px rgba(154, 52, 18, 0.04);
+      --glass-shadow-hover: 0 18px 40px -12px rgba(194, 65, 12, 0.18);
+      --input-bg: #ffffff;
+      --input-border: rgba(194, 65, 12, 0.24);
+      --surface-subtle: #fff6ec;
+
+      --text-primary: #1c1917;
+      --text-secondary: #44403c;
+      --text-muted: #78716c;
+      --ecg-stroke: rgba(234, 88, 12, 0.20);
+      --alpona-stroke: rgba(234, 88, 12, 0.11);
+      --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    [data-theme="dark"] {
+      --bg-base: #110c09;
+      --glass-bg: rgba(26, 19, 14, 0.90);
+      --glass-strong: rgba(32, 23, 17, 0.96);
+      --glass-border: rgba(251, 146, 60, 0.24);
+      --glass-shadow: 0 14px 36px -10px rgba(0, 0, 0, 0.62);
+      --input-bg: rgba(19, 13, 9, 0.94);
+      --input-border: rgba(251, 146, 60, 0.30);
+      --surface-subtle: rgba(44, 30, 21, 0.72);
+      --text-primary: #fafaf9;
+      --text-secondary: #e7e5e4;
+      --text-muted: #a8a29e;
+      --ecg-stroke: rgba(251, 146, 60, 0.22);
+      --alpona-stroke: rgba(251, 146, 60, 0.13);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; max-width: 100vw; overflow-x: hidden;
+      font-family: var(--font-sans); background-color: var(--bg-base); color: var(--text-primary);
+      line-height: 1.55; -webkit-font-smoothing: antialiased;
+    }
+    .hidden { display: none !important; }
+    .doc-font-en { font-family: var(--font-en) !important; }
+    .doc-font-bn { font-family: var(--font-bn) !important; }
+
+    /* =========================================================================
+       2. BACKGROUND CANVAS (IDENTICAL TO index.html)
+       ========================================================================= */
+    .medical-bg-layer { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+    .bg-horizon-glow {
+      position: absolute; top: -160px; left: 50%; transform: translateX(-50%);
+      width: 1200px; height: 460px; border-radius: 50%;
+      background: radial-gradient(ellipse at center, rgba(249, 115, 22, 0.20) 0%, rgba(251, 191, 36, 0.11) 42%, transparent 72%);
+      filter: blur(48px);
+    }
+    .bg-jaali-grid {
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(234, 88, 12, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(234, 88, 12, 0.05) 1px, transparent 1px),
+        radial-gradient(rgba(234, 88, 12, 0.10) 1.2px, transparent 1.2px);
+      background-size: 46px 46px, 46px 46px, 23px 23px;
+    }
+    .bg-alpona { position: absolute; color: var(--alpona-stroke); animation: slowSpin 115s linear infinite; }
+    .bg-alpona.tr { width: 450px; height: 450px; top: -150px; right: -140px; }
+    .bg-alpona.bl { width: 410px; height: 410px; bottom: -140px; left: -135px; animation-direction: reverse; }
+    @keyframes slowSpin { to { transform: rotate(360deg); } }
+    .ecg-wave-track { position: absolute; left: 0; bottom: 10%; width: 200%; height: 90px; animation: ecgScroll 19s linear infinite; }
+    @keyframes ecgScroll { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+    .bg-saffron-waves { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 190px; }
+
+    /* =========================================================================
+       3. TOP-0 PORCELAIN MASTHEAD HEADER (EXACT index.html STYLE)
+       ========================================================================= */
+    .app-shell { position: relative; z-index: 2; min-height: 100vh; display: flex; flex-direction: column; }
+    .app-header {
+      position: sticky; top: 0; z-index: 70;
+      background: var(--glass-strong); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
+      box-shadow: 0 8px 30px -12px rgba(154, 52, 18, 0.14);
+      padding: 11px 16px;
+    }
+    .app-header::after {
+      content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px;
+      background: linear-gradient(90deg, #ea580c 0%, #f97316 35%, #f59e0b 65%, #16a34a 100%);
+    }
+    .header-inner {
+      max-width: 1400px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+    }
+    .brand-cluster { display: flex; align-items: center; gap: 11px; }
+    .dual-logo-wrap { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+    .org-logo-slot {
+      width: 42px; height: 42px; border-radius: 12px;
+      background: linear-gradient(145deg, #f97316, #c2410c); color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 12.5px; overflow: hidden;
+      border: 2px solid #fed7aa; box-shadow: 0 5px 14px -4px rgba(234, 88, 12, 0.35);
+    }
+    .org-logo-slot img { width: 100%; height: 100%; object-fit: contain; background: #fff; padding: 2px; }
+    .brand-titles h1 { margin: 0; font-size: 17px; font-weight: 800; letter-spacing: -0.02em; }
+    .brand-titles p { margin: 1px 0 0; font-size: 11px; color: var(--teal-700); font-weight: 700; }
+    [data-theme="dark"] .brand-titles p { color: #fdba74; }
+
+    .nav-pill-group {
+      display: flex; align-items: center; gap: 4px; flex-wrap: wrap;
+      background: var(--surface-subtle); padding: 4px; border-radius: 13px;
+      border: 1px solid rgba(234, 88, 12, 0.20);
+    }
+    .nav-tab {
+      display: inline-flex; align-items: center; gap: 6px; padding: 7.5px 14px;
+      border-radius: 9px; border: none; background: transparent;
+      color: var(--text-secondary); font-weight: 700; font-size: 13px; cursor: pointer;
+      transition: all 180ms var(--ease-spring); white-space: nowrap;
+    }
+    .nav-tab:hover { color: var(--teal-600); }
+    .nav-tab.active {
+      background: linear-gradient(135deg, #f97316, #ea580c); color: #fff;
+      box-shadow: 0 5px 14px -4px rgba(234, 88, 12, 0.45);
+    }
+
+    .header-controls { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .lang-pill-wrap {
+      display: inline-flex; background: var(--surface-subtle);
+      border: 1.4px solid rgba(234, 88, 12, 0.28); border-radius: 11px; padding: 3px; gap: 3px;
+    }
+    .lang-opt {
+      padding: 5.5px 10px; border-radius: 8px; border: none; background: transparent;
+      color: var(--teal-700); font-weight: 800; font-size: 11.5px; cursor: pointer;
+    }
+    [data-theme="dark"] .lang-opt { color: #fdba74; }
+    .lang-opt.active { background: #1e3a5f; color: #fde68a; }
+
+    /* =========================================================================
+       4. GLASS CARDS, SHIMMER BUTTONS & FORMS (EXACT index.html STYLE)
+       ========================================================================= */
+    .main-container { flex: 1; width: 100%; max-width: 1400px; margin: 0 auto; padding: 20px 14px 36px; }
+    .glass-card {
+      background: var(--glass-bg); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--glass-border); border-radius: 20px;
+      box-shadow: var(--glass-shadow); padding: 18px 20px; margin-bottom: 18px;
+    }
+    .card-header {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+      margin-bottom: 14px; padding-bottom: 11px; border-bottom: 1px solid var(--glass-border);
+    }
+    .card-title { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 16px; font-weight: 800; }
+    .title-icon {
+      width: 36px; height: 36px; border-radius: 11px;
+      background: linear-gradient(145deg, #fff7ed, #ffedd5); border: 1px solid rgba(234, 88, 12, 0.24);
+      color: #ea580c; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    [data-theme="dark"] .title-icon { background: rgba(234, 88, 12, 0.20); color: #fb923c; }
+
+    .btn {
+      position: relative; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 9px 14px; border-radius: 11px; border: 1px solid transparent;
+      font-weight: 700; font-size: 13px; cursor: pointer; white-space: nowrap; text-decoration: none;
+      transition: all 180ms var(--ease-spring);
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-sm { padding: 7px 12px; font-size: 12px; border-radius: 10px; }
+    .btn-xs { padding: 4.5px 9px; font-size: 11px; border-radius: 8px; }
+    .btn-primary { background: linear-gradient(135deg, #f97316, #ea580c); color: #fff; box-shadow: 0 7px 18px -5px rgba(234, 88, 12, 0.52); }
+    .btn-primary:hover { transform: translateY(-1px); }
+    .btn-navy { background: linear-gradient(135deg, #0A1931, #1e3a5f); color: #fff; }
+    .btn-emerald { background: linear-gradient(135deg, #16a34a, #15803d); color: #fff; }
+    .btn-danger { background: linear-gradient(135deg, #ef4444, #dc2626); color: #fff; }
+    .btn-outline { background: var(--glass-strong); border-color: var(--input-border); color: var(--text-primary); }
+    .btn-outline:hover { border-color: #ea580c; color: #ea580c; background: var(--surface-subtle); }
+    .icon-btn {
+      width: 39px; height: 39px; border-radius: 11px; border: 1px solid var(--glass-border);
+      background: var(--glass-bg); color: var(--text-secondary);
+      display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+
+    .form-grid { display: grid; grid-template-columns: 1fr; gap: 11px; }
+    .form-grid.cols-2 { grid-template-columns: 1fr 1fr; }
+    .form-grid.cols-3 { grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); }
+    .span-full { grid-column: 1 / -1; }
+    .form-label { display: inline-flex; align-items: center; gap: 5px; font-size: 11.8px; font-weight: 700; color: var(--text-secondary); margin-bottom: 4px; }
+    .form-control {
+      width: 100%; padding: 8.5px 11px; border-radius: 10px;
+      border: 1.5px solid var(--input-border); background: var(--input-bg); color: var(--text-primary);
+      font-family: inherit; font-size: 13px; outline: none;
+    }
+    .form-control:focus { border-color: #ea580c; box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.20); }
+    textarea.form-control { min-height: 110px; resize: vertical; line-height: 1.55; }
+
+    /* Sponsor Manager Strip */
+    .sponsor-bar {
+      background: linear-gradient(135deg, #fffbeb 0%, #ffffff 55%, #fff7ed 100%);
+      border: 1.6px solid #f59e0b; border-radius: 18px; padding: 14px 18px; margin-bottom: 18px;
+      box-shadow: var(--glass-shadow);
+    }
+    [data-theme="dark"] .sponsor-bar { background: linear-gradient(135deg, #271a0d, #1c130d); border-color: #d97706; }
+    .sp-chip {
+      display: inline-flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 11px;
+      background: var(--glass-strong); border: 1.3px solid rgba(217, 119, 6, 0.45); font-size: 12px; font-weight: 700;
+    }
+    .sp-chip img { height: 26px; max-width: 60px; object-fit: contain; background: #fff; border-radius: 5px; border: 1px solid #e2e8f0; padding: 1px 2px; }
+
+    /* Split Workspace for Permission Studio */
+    .perm-split { display: grid; grid-template-columns: 1fr; gap: 18px; align-items: start; }
+    @media (min-width: 1100px) { .perm-split { grid-template-columns: 450px minmax(0, 1fr); } }
+    .preset-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; margin-bottom: 13px; }
+    .preset-btn {
+      display: flex; align-items: center; gap: 6px; padding: 8px 10px; border-radius: 11px;
+      border: 1.3px solid var(--glass-border); background: var(--input-bg); color: var(--text-primary);
+      font-size: 12px; font-weight: 700; cursor: pointer; text-align: left;
+    }
+    .preset-btn.active { background: linear-gradient(135deg, #f97316, #ea580c); color: #fff; border-color: transparent; }
+
+    /* =========================================================================
+       5. LOCKED PURE-WHITE A4 PRINT DOCUMENTS (TIMES NEW ROMAN & NOTO BENGALI)
+       ========================================================================= */
+    .a4-stage {
+      background: rgba(120, 113, 108, 0.22); border-radius: 20px; padding: 18px;
+      overflow-x: auto; display: flex; justify-content: center;
+    }
+    .a4-paper {
+      width: 794px; min-height: 1123px; background: #ffffff !important; color: #0f172a !important;
+      padding: 30px 40px 26px; box-shadow: 0 18px 44px rgba(0, 0, 0, 0.22);
+      display: flex; flex-direction: column; justify-content: space-between; flex-shrink: 0;
+    }
+    .doc-paper {
+      max-width: 920px; margin: 0 auto; background: #ffffff !important; color: #0f172a !important;
+      border: 1.5px solid var(--glass-border); border-radius: 20px; padding: 30px 36px;
+      box-shadow: var(--glass-shadow);
+    }
+    @media (max-width: 640px) { .doc-paper { padding: 18px 14px; } }
+
+    .a4-stripe { display: flex; height: 5px; border-radius: 3px; overflow: hidden; margin-bottom: 13px; }
+    .a4-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 11px; border-bottom: 2.2px solid #ea580c; }
+    .a4-logo {
+      width: 52px; height: 52px; border-radius: 10px; border: 1.6px solid #fed7aa;
+      background: linear-gradient(135deg, #f97316, #c2410c); color: #fff;
+      display: flex; align-items: center; justify-content: center; font-family: var(--font-sans);
+      font-weight: 800; font-size: 13.5px; overflow: hidden; flex-shrink: 0;
+    }
+    .a4-logo img { width: 100%; height: 100%; object-fit: contain; background: #fff; padding: 2px; }
+
+    .a4-table { width: 100%; border-collapse: collapse; margin: 10px 0 12px; font-size: 12.6px; }
+    .a4-table td, .a4-table th { border: 1px solid #cbd5e1; padding: 6px 9px; vertical-align: top; line-height: 1.44; }
+    .a4-table td.k { width: 31%; background: #fff7ed; font-weight: 700; color: #9a3412; }
+    .a4-table th { background: #1e3a5f; color: #fff; text-align: left; }
+
+    .a4-subject { margin: 11px 0; padding: 8px 12px; background: #fff7ed; border-left: 4px solid #ea580c; font-weight: 700; font-size: 13.8px; line-height: 1.48; }
+    .a4-body { font-size: 13.6px; line-height: 1.66; text-align: justify; white-space: pre-line; margin: 8px 0 12px; color: #111827; }
+
+    /* Features Brochure & Manual Cards */
+    .doc-banner {
+      background: linear-gradient(135deg, #ea580c 0%, #c2410c 52%, #1e3a5f 100%);
+      color: #fff; border-radius: 16px; padding: 22px 24px; margin-bottom: 18px;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px;
+    }
+    .sec-bar {
+      display: flex; align-items: center; gap: 9px; margin: 20px 0 11px; padding-bottom: 6px;
+      border-bottom: 2px solid #ea580c; color: #1e3a5f; font-size: 17.5px; font-weight: 800;
+    }
+    .feat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(265px, 1fr)); gap: 11px; }
+    .feat-card {
+      border: 1.3px solid #fed7aa; border-top: 3.5px solid #ea580c; border-radius: 13px;
+      padding: 12px 13px; background: #fffaf5; display: flex; gap: 10px; align-items: flex-start; break-inside: avoid;
+    }
+    .feat-card.navy { border-color: #cbd5e1; border-top-color: #1e3a5f; background: #f8fafc; }
+    .feat-card.green { border-color: #bbf7d0; border-top-color: #15803d; background: #f0fdf4; }
+    .feat-ico {
+      width: 32px; height: 32px; border-radius: 9px; background: #1e3a5f; color: #fde68a;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .sop-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 12px; }
+    @media (max-width: 520px) { .sop-grid { grid-template-columns: 1fr; } }
+    .sop-card { border: 1.3px solid #cbd5e1; border-left: 4.5px solid #ea580c; border-radius: 13px; padding: 13px 15px; background: #fff; break-inside: avoid; }
+    .sop-card h4 { margin: 0 0 7px; font-size: 15px; color: #1e3a5f; display: flex; align-items: center; gap: 7px; }
+    .sop-card ol { margin: 0; padding-left: 18px; font-size: 13.2px; line-height: 1.6; color: #1e293b; }
+
+    .kbd-pill {
+      display: inline-block; padding: 2px 7px; border-radius: 6px;
+      background: #1e3a5f; color: #fde68a; font-family: var(--font-mono); font-size: 11px; font-weight: 800;
+    }
+
+    /* Toast */
+    .toast-stack { position: fixed; top: 76px; right: 16px; z-index: 350; display: flex; flex-direction: column; gap: 8px; }
+    .toast-item {
+      background: #1c1917; color: #fff7ed; padding: 10px 14px; border-radius: 12px;
+      font-size: 12.5px; font-weight: 700; border-left: 4px solid #f97316;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.30);
+    }
+
+    /* Crisp Vector A4 Print */
+    @media print {
+      @page { size: A4 portrait; margin: 10mm; }
+      body { background: #fff !important; }
+      .medical-bg-layer, .app-header, .no-print, .toast-stack { display: none !important; }
+      .main-container { padding: 0 !important; max-width: none !important; }
+      .perm-split { display: block !important; }
+      .a4-stage { background: #fff !important; padding: 0 !important; display: block !important; }
+      .a4-paper, .doc-paper { width: 100% !important; max-width: none !important; min-height: auto !important; padding: 0 !important; box-shadow: none !important; border: none !important; }
+      .doc-banner, .a4-table td.k, .a4-table th, .a4-subject, .feat-ico, .a4-logo, .a4-stripe div, .kbd-pill {
+        -webkit-print-color-adjust: exact; print-color-adjust: exact;
+      }
+      .feat-grid { grid-template-columns: 1fr 1fr !important; }
+      .sop-grid { grid-template-columns: 1fr 1fr !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Background Canvas (Matching index.html) -->
+  <div class="medical-bg-layer no-print" aria-hidden="true">
+    <div class="bg-horizon-glow"></div>
+    <div class="bg-jaali-grid"></div>
+    <svg class="bg-alpona tr" viewBox="0 0 220 220" fill="none" stroke="currentColor" stroke-width="1">
+      <circle cx="110" cy="110" r="96" stroke-dasharray="3 5"/><circle cx="110" cy="110" r="72"/>
+      <ellipse cx="110" cy="44" rx="14" ry="30"/><ellipse cx="110" cy="176" rx="14" ry="30"/>
+      <ellipse cx="44" cy="110" rx="30" ry="14"/><ellipse cx="176" cy="110" rx="30" ry="14"/>
+      <ellipse cx="110" cy="44" rx="14" ry="30" transform="rotate(45 110 110)"/>
+      <ellipse cx="110" cy="176" rx="14" ry="30" transform="rotate(45 110 110)"/>
+    </svg>
+    <svg class="bg-alpona bl" viewBox="0 0 220 220" fill="none" stroke="currentColor" stroke-width="1">
+      <circle cx="110" cy="110" r="92" stroke-dasharray="4 4"/>
+      <path d="M110 18 L127 93 L202 110 L127 127 L110 202 L93 127 L18 110 L93 93 Z"/>
+    </svg>
+    <svg class="ecg-wave-track" viewBox="0 0 1200 90" preserveAspectRatio="none">
+      <path d="M0,50 L160,50 L175,20 L188,78 L202,10 L216,66 L230,50 L540,50 L555,20 L568,78 L582,10 L596,66 L610,50 L920,50 L935,20 L948,78 L962,10 L976,66 L990,50 L1200,50"
+            fill="none" stroke="var(--ecg-stroke)" stroke-width="2.1" stroke-linecap="round"/>
+    </svg>
+    <svg class="bg-saffron-waves" viewBox="0 0 1440 190" preserveAspectRatio="none">
+      <path fill="rgba(249,115,22,0.07)" d="M0,118 C310,68 640,162 990,108 C1210,76 1345,120 1440,104 L1440,190 L0,190 Z"/>
+      <path fill="rgba(234,88,12,0.06)" d="M0,148 C360,114 720,178 1100,140 C1270,122 1370,142 1440,132 L1440,190 L0,190 Z"/>
+    </svg>
+  </div>
+
+  <div id="toast-stack" class="toast-stack no-print" aria-live="polite"></div>
+
+  <div class="app-shell">
+    <!-- Top Masthead Header -->
+    <header class="app-header no-print">
+      <div class="header-inner">
+        <div class="brand-cluster">
+          <div class="dual-logo-wrap">
+            <div id="hdr-logo-1" class="org-logo-slot">ELC</div>
+            <span style="font-weight:800;color:#ea580c;font-size:12px;">×</span>
+            <div id="hdr-logo-2" class="org-logo-slot">IW</div>
+          </div>
+          <div class="brand-titles">
+            <h1>JibanSathi Digital Document Studio</h1>
+            <p>EaseLifeConnect × Indian Workers · Application, Website Features PDF &amp; Manual</p>
+          </div>
+        </div>
+
+        <nav class="nav-pill-group" aria-label="Document Tabs">
+          <button type="button" id="tab-btn-permission" class="nav-tab active" onclick="switchTab('permission')">
+            <i data-lucide="file-signature" style="width:15px;height:15px;"></i> Permission Letter
+          </button>
+          <button type="button" id="tab-btn-features" class="nav-tab" onclick="switchTab('features')">
+            <i data-lucide="sparkles" style="width:15px;height:15px;"></i> Website Features PDF
+          </button>
+          <button type="button" id="tab-btn-manual" class="nav-tab" onclick="switchTab('manual')">
+            <i data-lucide="book-open-check" style="width:15px;height:15px;"></i> User Manual
+          </button>
+        </nav>
+
+        <div class="header-controls">
+          <div class="lang-pill-wrap">
+            <button type="button" id="lang-en" class="lang-opt active" onclick="setDocLang('en')">English (Times)</button>
+            <button type="button" id="lang-bn" class="lang-opt" onclick="setDocLang('bn')">বাংলা (Noto Serif)</button>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" onclick="downloadActivePDF()">
+            <i data-lucide="file-down" style="width:14px;height:14px;"></i> Download PDF
+          </button>
+          <button type="button" class="btn btn-navy btn-sm" onclick="window.print()">
+            <i data-lucide="printer" style="width:14px;height:14px;"></i> Vector Print
+          </button>
+          <button type="button" id="theme-btn" class="icon-btn" onclick="toggleTheme()" title="Light / Dark Mode">
+            <i data-lucide="moon" style="width:17px;height:17px;"></i>
+          </button>
+          <a href="index.html" class="btn btn-outline btn-sm"><i data-lucide="arrow-left" style="width:14px;height:14px;"></i> Portal</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-container">
+
+      <!-- =====================================================================
+           GLOBAL SPONSOR DETAILS & LOGO MANAGER (SYNCS TO TABLE + FOOTER SEAL)
+           ===================================================================== -->
+      <div class="sponsor-bar no-print">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span class="title-icon" style="color:#b45309;border-color:#f59e0b;"><i data-lucide="crown" style="width:18px;height:18px;"></i></span>
+            <div>
+              <strong style="font-size:14.5px;">Sponsor Details &amp; Logo Manager</strong>
+              <div style="font-size:11.5px;color:var(--text-muted);font-weight:600;">Application Details Table-e Sponsor-er naam + support ar Footer-e Seal-er pashe Sponsor Logo auto-update hobe</div>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <label style="display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;cursor:pointer;">
+              <input id="chk-sp-table" type="checkbox" checked onchange="renderAllDocs()" /> Show in Details Table
+            </label>
+            <label style="display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;cursor:pointer;">
+              <input id="chk-sp-footer" type="checkbox" checked onchange="renderAllDocs()" /> Show Logo in Footer
+            </label>
+            <button type="button" class="btn btn-primary btn-xs" onclick="toggleSponsorForm()">
+              <i data-lucide="plus-circle" style="width:13px;height:13px;"></i> <span id="sp-form-toggle-lbl">Add / Update Sponsor</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="sponsor-chips-host" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;"></div>
+
+        <div id="sponsor-form-wrap" class="hidden" style="margin-top:12px;padding-top:12px;border-top:1.5px dashed rgba(234,88,12,0.28);">
+          <div class="form-grid cols-3" style="align-items:end;">
+            <div>
+              <label class="form-label" for="sp-heading">Sponsor Heading / Type</label>
+              <select id="sp-heading" class="form-control">
+                <option value="TITLE SPONSOR / POWERED BY">Title Sponsor / Powered By</option>
+                <option value="SPONSORED BY">Sponsored By (Company / Business)</option>
+                <option value="HOSPITAL PARTNER">Hospital Partner</option>
+                <option value="LAB PARTNER">Diagnostic Lab Partner</option>
+                <option value="PHARMA PARTNER">Pharmacy / Equipment Partner</option>
+                <option value="COMMUNITY PARTNER">Community / Club Partner</option>
+              </select>
+            </div>
+            <div>
+              <label class="form-label" for="sp-name">Sponsor / Organization Name *</label>
+              <input id="sp-name" class="form-control" type="text" placeholder="e.g., Medinipur Care Foundation" />
+            </div>
+            <div>
+              <label class="form-label" for="sp-support">Support Note (Shown in Application Table)</label>
+              <input id="sp-support" class="form-control" type="text" placeholder="e.g., Tent, diagnostic kits & drinking water" />
+            </div>
+            <div>
+              <label class="form-label" for="sp-logo-input">Sponsor Logo PNG / JPG</label>
+              <input id="sp-logo-input" class="form-control" type="file" accept="image/*" style="padding:5px;" onchange="handleSponsorLogoUpload(event)" />
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <img id="sp-logo-prev" src="" alt="" class="hidden" style="height:36px;max-width:84px;object-fit:contain;background:#fff;border:1px solid var(--glass-border);border-radius:7px;padding:2px;" />
+              <button type="button" class="btn btn-emerald btn-sm" style="flex:1;" onclick="saveSponsorEntry()">
+                <i data-lucide="save" style="width:14px;height:14px;"></i> <span id="sp-save-lbl">Save Sponsor</span>
+              </button>
+              <button type="button" class="btn btn-outline btn-xs" onclick="resetSponsorForm()">Reset</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- =====================================================================
+           TAB 1: PERMISSION REQUEST APPLICATION STUDIO
+           ===================================================================== -->
+      <section id="pane-permission">
+        <div class="perm-split">
+          <!-- Left Controls -->
+          <div class="glass-card no-print">
+            <div class="card-header">
+              <h2 class="card-title"><span class="title-icon"><i data-lucide="file-signature" style="width:17px;height:17px;"></i></span> Permission Letter Studio</h2>
+            </div>
+
+            <div class="preset-grid">
+              <button type="button" class="preset-btn active" data-preset="gp" onclick="applyPreset('gp')"><i data-lucide="landmark" style="width:14px;height:14px;"></i> Gram Panchayat</button>
+              <button type="button" class="preset-btn" data-preset="bmoh" onclick="applyPreset('bmoh')"><i data-lucide="hospital" style="width:14px;height:14px;"></i> BMOH / BPHC</button>
+              <button type="button" class="preset-btn" data-preset="bdo" onclick="applyPreset('bdo')"><i data-lucide="building-2" style="width:14px;height:14px;"></i> BDO Office</button>
+              <button type="button" class="preset-btn" data-preset="police" onclick="applyPreset('police')"><i data-lucide="shield" style="width:14px;height:14px;"></i> Local Police (OC)</button>
+              <button type="button" class="preset-btn" data-preset="venue" onclick="applyPreset('venue')"><i data-lucide="school" style="width:14px;height:14px;"></i> School / Club</button>
+              <button type="button" class="preset-btn" data-preset="custom" onclick="applyPreset('custom')"><i data-lucide="pen-line" style="width:14px;height:14px;"></i> Custom Letter</button>
+            </div>
+
+            <div class="form-grid cols-2">
+              <div><label class="form-label" for="f-ref">Ref No.</label><input id="f-ref" class="form-control" type="text" value="JSCD/WB/2026/01" oninput="renderLetter()" /></div>
+              <div><label class="form-label" for="f-date">Letter Date</label><input id="f-date" class="form-control" type="date" oninput="renderLetter()" /></div>
+              <div class="span-full"><label class="form-label" for="f-to-title">To (Designation)</label><input id="f-to-title" class="form-control" type="text" oninput="renderLetter()" /></div>
+              <div class="span-full"><label class="form-label" for="f-to-addr">Office / Address</label><input id="f-to-addr" class="form-control" type="text" oninput="renderLetter()" /></div>
+              <div class="span-full"><label class="form-label" for="f-camp">Camp Title</label><input id="f-camp" class="form-control" type="text" value="JibanSathi Care Drive" oninput="renderAllDocs()" /></div>
+              <div class="span-full"><label class="form-label" for="f-orgs">Co-Organizers</label><input id="f-orgs" class="form-control" type="text" value="EaseLifeConnect × Indian Workers" oninput="renderAllDocs()" /></div>
+              <div><label class="form-label" for="f-cdate">Camp Date</label><input id="f-cdate" class="form-control" type="date" oninput="renderAllDocs()" /></div>
+              <div><label class="form-label" for="f-ctime">Camp Timing</label><input id="f-ctime" class="form-control" type="text" value="9:00 AM – 4:00 PM" oninput="renderLetter()" /></div>
+              <div class="span-full"><label class="form-label" for="f-venue">Camp Venue</label><input id="f-venue" class="form-control" type="text" value="Garhbeta Primary School Ground, Paschim Medinipur, WB" oninput="renderAllDocs()" /></div>
+              <div><label class="form-label" for="f-count">Expected Villagers</label><input id="f-count" class="form-control" type="text" value="150 – 250 Villagers" oninput="renderLetter()" /></div>
+              <div><label class="form-label" for="f-phone">Coordinator Mobile</label><input id="f-phone" class="form-control" type="tel" value="9876543210" oninput="renderAllDocs()" /></div>
+              <div class="span-full"><label class="form-label" for="f-docs">Participating Doctors &amp; Reg. No.</label><input id="f-docs" class="form-control" type="text" value="Dr. Arindam Chatterjee (WBMC-81204), Dr. Sohini Sen (WBMC-84910)" oninput="renderLetter()" /></div>
+              <div class="span-full"><label class="form-label" for="f-sub">Subject (Editable)</label><input id="f-sub" class="form-control" type="text" oninput="renderLetter()" /></div>
+              <div class="span-full"><label class="form-label" for="f-sal">Salutation</label><input id="f-sal" class="form-control" type="text" oninput="renderLetter()" /></div>
+              <div class="span-full">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;">
+                  <label class="form-label" for="f-body" style="margin:0;">Application Body (Editable)</label>
+                  <button type="button" class="btn btn-xs btn-outline" onclick="applyPreset(app.preset)">Reset</button>
+                </div>
+                <textarea id="f-body" class="form-control" oninput="renderLetter()"></textarea>
+              </div>
+              <div class="span-full">
+                <label class="form-label">Enclosures</label>
+                <div id="enc-host" style="display:flex;flex-direction:column;gap:5px;"></div>
+                <input id="f-enc-custom" class="form-control" type="text" placeholder="Extra custom enclosure (optional)..." style="margin-top:6px;" oninput="renderLetter()" />
+              </div>
+              <div><label class="form-label" for="f-sig1">Signatory 1</label><input id="f-sig1" class="form-control" type="text" value="Coordinator, EaseLifeConnect" oninput="renderLetter()" /></div>
+              <div><label class="form-label" for="f-sig2">Signatory 2</label><input id="f-sig2" class="form-control" type="text" value="Lead Coordinator, Indian Workers" oninput="renderLetter()" /></div>
+              <div><label class="form-label" for="f-logo1">Org Logo 1</label><input id="f-logo1" class="form-control" type="file" accept="image/*" style="padding:5px;" onchange="handleOrgUpload(event,'logo1')" /></div>
+              <div><label class="form-label" for="f-logo2">Org Logo 2</label><input id="f-logo2" class="form-control" type="file" accept="image/*" style="padding:5px;" onchange="handleOrgUpload(event,'logo2')" /></div>
+              <div class="span-full">
+                <label class="form-label" for="f-stamp">Official Camp Stamp PNG (Optional)</label>
+                <div style="display:flex;gap:8px;">
+                  <input id="f-stamp" class="form-control" type="file" accept="image/*" style="padding:5px;" onchange="handleOrgUpload(event,'stamp')" />
+                  <button type="button" class="btn btn-outline btn-xs" onclick="clearOrgAssets()">Clear</button>
+                </div>
+              </div>
+              <div class="span-full" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;">
+                <button type="button" class="btn btn-primary" style="flex:1;" onclick="downloadActivePDF()"><i data-lucide="file-down" style="width:15px;height:15px;"></i> Download Letter PDF</button>
+                <button type="button" class="btn btn-outline" onclick="copyLetterText()" title="Copy Plain Text"><i data-lucide="copy" style="width:15px;height:15px;"></i> Copy</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Live A4 Preview -->
+          <div class="a4-stage">
+            <article id="a4-letter-paper" class="a4-paper doc-font-en"></article>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           TAB 2: WEBSITE FEATURES & CAPABILITIES PDF (NOT A USER MANUAL!)
+           ===================================================================== -->
+      <section id="pane-features" class="hidden">
+        <div class="glass-card no-print" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span class="title-icon"><i data-lucide="sparkles" style="width:18px;height:18px;"></i></span>
+            <div>
+              <strong style="font-size:15px;">Website Features &amp; Capabilities Showcase PDF (Not a User Manual)</strong>
+              <div style="font-size:12px;color:var(--text-muted);">GP, BMOH, BDO, Police, Doctors &amp; Sponsors-der dekhanor jonno website-e ki ki features ache tar executive PDF</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary btn-sm" onclick="downloadActivePDF()"><i data-lucide="file-down" style="width:15px;height:15px;"></i> Download Features PDF</button>
+            <button type="button" class="btn btn-navy btn-sm" onclick="window.print()"><i data-lucide="printer" style="width:15px;height:15px;"></i> Vector Print</button>
+          </div>
+        </div>
+        <article id="features-paper" class="doc-paper doc-font-en"></article>
+      </section>
+
+      <!-- =====================================================================
+           TAB 3: STAFF USER MANUAL (DESK-BY-DESK SOP & SHORTCUTS)
+           ===================================================================== -->
+      <section id="pane-manual" class="hidden">
+        <div class="glass-card no-print" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span class="title-icon"><i data-lucide="book-open-check" style="width:18px;height:18px;"></i></span>
+            <div>
+              <strong style="font-size:15px;">Staff User Manual &amp; Desk SOP Guide</strong>
+              <div style="font-size:12px;color:var(--text-muted);">Volunteer, Vitals, Lab, Doctor &amp; Admin step-by-step training guide + keyboard shortcuts</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary btn-sm" onclick="downloadActivePDF()"><i data-lucide="file-down" style="width:15px;height:15px;"></i> Download Manual PDF</button>
+            <button type="button" class="btn btn-navy btn-sm" onclick="window.print()"><i data-lucide="printer" style="width:15px;height:15px;"></i> Vector Print</button>
+          </div>
+        </div>
+        <article id="manual-paper" class="doc-paper doc-font-en"></article>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. STATE, THEME & UTILITIES
+       ========================================================================= */
+    const SAMPLE_SPONSOR_SVG = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="150" height="50" viewBox="0 0 150 50">
+        <rect x="2" y="2" width="146" height="46" rx="9" fill="#0A1931" stroke="#D4AF37" stroke-width="2.2"/>
+        <circle cx="24" cy="25" r="12" fill="#D4AF37"/>
+        <rect x="22" y="18" width="4" height="14" rx="1" fill="#0A1931"/>
+        <rect x="17" y="23" width="14" height="4" rx="1" fill="#0A1931"/>
+        <text x="43" y="23" font-family="Arial" font-size="10.5" font-weight="800" fill="#ffffff">COMMUNITY</text>
+        <text x="43" y="36" font-family="Arial" font-size="8.5" font-weight="700" fill="#fde68a">SPONSOR</text>
+      </svg>`
+    );
+
+    const app = {
+      tab: 'permission',
+      lang: 'en',
+      preset: 'gp',
+      assets: { logo1: '', logo2: '', stamp: '' },
+      sponsors: [
+        {
+          id: 'sp_def_1',
+          heading: 'TITLE SPONSOR / POWERED BY',
+          name: 'Medinipur Care Foundation',
+          support: 'Camp tent, glucometer strips & drinking water support',
+          logo: SAMPLE_SPONSOR_SVG
+        }
+      ],
+      editSpId: '',
+      tempSpLogo: ''
+    };
+
+    const ENCLOSURES = [
+      { en: 'JibanSathi Website Features & Capabilities Overview PDF', bn: 'জীবনসাথী ওয়েবসাইটের বৈশিষ্ট্য ও কার্যাবলি বিবরণী (PDF)', on: true },
+      { en: 'Participating Doctors’ WBMC / NMC Registration Certificates', bn: 'অংশগ্রহণকারী চিকিৎসকদের WBMC / NMC রেজিস্ট্রেশন প্রতিলিপি', on: true },
+      { en: 'Biomedical Waste Safe Disposal & Sterile Lancet Undertaking', bn: 'বায়ো-মেডিকেল বর্জ্য নিরাপদ নিষ্কাশন ও জীবাণুমুক্তকরণ অঙ্গীকারপত্র', on: true },
+      { en: 'Volunteer Roster & Emergency 108 BPHC Escalation Plan', bn: 'স্বেচ্ছাসেবক তালিকা ও জরুরি ১০৮ বিপিএইচসি রেফারেল পরিকল্পনা', on: false }
+    ];
+
+    function esc(s) {
+      return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+    }
+
+    function showToast(msg) {
+      const host = document.getElementById('toast-stack');
+      if (!host) return;
+      const el = document.createElement('div');
+      el.className = 'toast-item';
+      el.textContent = msg;
+      host.appendChild(el);
+      setTimeout(() => el.remove(), 3200);
+    }
+
+    function toBn(s) {
+      const d = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
+      return String(s ?? '').replace(/\d/g, m => d[+m]);
+    }
+
+    function fmtDate(iso, lang) {
+      if (!iso) return lang === 'bn' ? 'নির্ধারিত তারিখ' : 'TBA';
+      const dt = new Date(iso);
+      if (isNaN(dt.getTime())) return iso;
+      if (lang === 'bn') {
+        const m = ['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
+        return `${toBn(dt.getDate())} ${m[dt.getMonth()]}, ${toBn(dt.getFullYear())}`;
+      }
+      return dt.toLocaleDateString('en-IN', { day: '2-digit', month: 'long', year: 'numeric' });
+    }
+
+    function toggleTheme() {
+      const cur = document.documentElement.getAttribute('data-theme') || 'light';
+      const nxt = cur === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', nxt);
+      localStorage.setItem('jibansathi_v30_theme', nxt);
+      const b = document.getElementById('theme-btn');
+      if (b) { b.innerHTML = `<i data-lucide="${nxt === 'dark' ? 'sun' : 'moon'}" style="width:17px;height:17px;"></i>`; if (window.lucide) lucide.createIcons(); }
+    }
+
+    function getSealSVG(size = 74) {
+      return `<svg width="${size}" height="${size}" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" style="display:block;flex-shrink:0;">
+        <defs><path id="stT" d="M 18,60 A 42,42 0 1,1 102,60"/><path id="stB" d="M 102,60 A 42,42 0 1,1 18,60"/></defs>
+        <circle cx="60" cy="60" r="55" fill="rgba(234,88,12,0.05)" stroke="#ea580c" stroke-width="2.6"/>
+        <circle cx="60" cy="60" r="48" fill="none" stroke="#b45309" stroke-width="1.3" stroke-dasharray="3 2"/>
+        <circle cx="60" cy="60" r="30" fill="none" stroke="#ea580c" stroke-width="1.3"/>
+        <text font-size="8" font-weight="800" fill="#c2410c" letter-spacing="1.1"><textPath href="#stT" startOffset="50%" text-anchor="middle">JIBANSATHI CARE DRIVE</textPath></text>
+        <text font-size="7" font-weight="700" fill="#b45309" letter-spacing="0.8"><textPath href="#stB" startOffset="50%" text-anchor="middle">EASELIFECONNECT × INDIAN WORKERS</textPath></text>
+        <rect x="55.5" y="42" width="9" height="22" rx="2" fill="#ea580c"/><rect x="49" y="48.5" width="22" height="9" rx="2" fill="#ea580c"/>
+        <text x="60" y="79" text-anchor="middle" font-size="8" font-weight="800" fill="#15803d">VERIFIED</text>
+      </svg>`;
+    }
+
+    function getStampHTML(sz = 72) {
+      return app.assets.stamp
+        ? `<img src="${app.assets.stamp}" alt="Stamp" style="width:${sz}px;height:${sz}px;object-fit:contain;display:block;flex-shrink:0;" />`
+        : getSealSVG(sz);
+    }
+
+    function getFooterSponsorLogosHTML(logoH = 28) {
+      if (!document.getElementById('chk-sp-footer')?.checked || !app.sponsors.length) return '';
+      return `
+        <div style="display:inline-flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:9px;padding-right:10px;border-right:1.2px dashed #cbd5e1;">
+          ${app.sponsors.map((sp, i) => `
+            <div style="display:flex;flex-direction:column;align-items:center;text-align:center;${i > 0 ? 'padding-left:9px;border-left:1px solid #e2e8f0;' : ''}">
+              <div style="font-family:Arial,sans-serif;font-size:6.8px;font-weight:800;color:${sp.heading.includes('TITLE') ? '#b45309' : '#475569'};text-transform:uppercase;line-height:1.15;margin-bottom:3px;white-space:nowrap;">${esc(sp.heading)}</div>
+              ${sp.logo
+                ? `<img src="${sp.logo}" alt="${esc(sp.name)}" style="height:${logoH}px;max-width:84px;width:auto;object-fit:contain;display:block;margin:0 auto;" />`
+                : `<span style="padding:2px 6px;border:1px solid #d97706;border-radius:4px;font-family:Arial,sans-serif;font-size:8px;font-weight:800;color:#0f172a;">${esc(sp.name)}</span>`}
+            </div>`).join('')}
+        </div>`;
+    }
+
+    /* =========================================================================
+       2. SPONSOR MANAGER
+       ========================================================================= */
+    function toggleSponsorForm() {
+      const w = document.getElementById('sponsor-form-wrap');
+      const open = w.classList.contains('hidden');
+      w.classList.toggle('hidden', !open);
+      document.getElementById('sp-form-toggle-lbl').textContent = open ? 'Close Form' : 'Add / Update Sponsor';
+    }
+
+    function handleSponsorLogoUpload(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const r = new FileReader();
+      r.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const ratio = Math.min(240 / img.width, 110 / img.height, 1);
+          const c = document.createElement('canvas');
+          c.width = Math.max(1, Math.round(img.width * ratio));
+          c.height = Math.max(1, Math.round(img.height * ratio));
+          const ctx = c.getContext('2d');
+          ctx.clearRect(0, 0, c.width, c.height);
+          ctx.drawImage(img, 0, 0, c.width, c.height);
+          app.tempSpLogo = c.toDataURL('image/png');
+          const p = document.getElementById('sp-logo-prev');
+          if (p) { p.src = app.tempSpLogo; p.classList.remove('hidden'); }
+        };
+        img.src = ev.target.result;
+      };
+      r.readAsDataURL(file);
+    }
+
+    function saveSponsorEntry() {
+      const heading = document.getElementById('sp-heading').value;
+      const name = document.getElementById('sp-name').value.trim();
+      const support = document.getElementById('sp-support').value.trim();
+      if (!name) { showToast('Enter Sponsor Name first.'); return; }
+      if (app.editSpId) {
+        const i = app.sponsors.findIndex(x => x.id === app.editSpId);
+        if (i >= 0) app.sponsors[i] = { ...app.sponsors[i], heading, name, support, logo: app.tempSpLogo || app.sponsors[i].logo };
+        showToast(`Updated sponsor: ${name}`);
+      } else {
+        app.sponsors.push({ id: 'sp_' + Date.now().toString(36), heading, name, support, logo: app.tempSpLogo || '' });
+        showToast(`Added sponsor: ${name}`);
+      }
+      resetSponsorForm();
+      renderSponsorChips();
+      renderAllDocs();
+    }
+
+    function editSponsor(id) {
+      const sp = app.sponsors.find(x => x.id === id);
+      if (!sp) return;
+      app.editSpId = sp.id;
+      app.tempSpLogo = sp.logo || '';
+      document.getElementById('sponsor-form-wrap').classList.remove('hidden');
+      document.getElementById('sp-form-toggle-lbl').textContent = 'Close Form';
+      document.getElementById('sp-heading').value = sp.heading;
+      document.getElementById('sp-name').value = sp.name;
+      document.getElementById('sp-support').value = sp.support || '';
+      const p = document.getElementById('sp-logo-prev');
+      if (p) { p.src = sp.logo || ''; p.classList.toggle('hidden', !sp.logo); }
+      document.getElementById('sp-save-lbl').textContent = 'Update Sponsor';
+    }
+
+    function delSponsor(id) {
+      app.sponsors = app.sponsors.filter(x => x.id !== id);
+      if (app.editSpId === id) resetSponsorForm();
+      renderSponsorChips();
+      renderAllDocs();
+    }
+
+    function resetSponsorForm() {
+      app.editSpId = ''; app.tempSpLogo = '';
+      document.getElementById('sp-name').value = '';
+      document.getElementById('sp-support').value = '';
+      document.getElementById('sp-logo-input').value = '';
+      const p = document.getElementById('sp-logo-prev');
+      if (p) { p.src = ''; p.classList.add('hidden'); }
+      document.getElementById('sp-save-lbl').textContent = 'Save Sponsor';
+    }
+
+    function renderSponsorChips() {
+      const host = document.getElementById('sponsor-chips-host');
+      if (!host) return;
+      host.innerHTML = app.sponsors.length ? app.sponsors.map(sp => `
+        <div class="sp-chip">
+          ${sp.logo ? `<img src="${sp.logo}" alt="${esc(sp.name)}"/>` : ''}
+          <div>
+            <div style="font-size:9.5px;color:#b45309;font-weight:800;">${esc(sp.heading)}</div>
+            <div>${esc(sp.name)}${sp.support ? ` <span style="font-weight:500;color:var(--text-muted);">(${esc(sp.support)})</span>` : ''}</div>
+          </div>
+          <button type="button" class="btn btn-outline btn-xs" onclick="editSponsor('${esc(sp.id)}')">Edit</button>
+          <button type="button" class="btn btn-danger btn-xs" onclick="delSponsor('${esc(sp.id)}')">×</button>
+        </div>`).join('')
+        : `<span style="font-size:12px;color:var(--text-muted);">No sponsor added yet — click "Add / Update Sponsor" above.</span>`;
+    }
+
+    /* =========================================================================
+       3. PERMISSION PRESETS (GP, BMOH, BDO, POLICE, VENUE, CUSTOM)
+       ========================================================================= */
+    const PRESETS = {
+      gp: {
+        en: {
+          to: 'The Hon’ble Pradhan', addr: 'Garhbeta Gram Panchayat, Paschim Medinipur, West Bengal',
+          sub: 'Request for Permission & Local Cooperation for Free Village Health Checkup & Blood Group Camp',
+          sal: 'Respected Sir / Madam,',
+          body: `With due respect, we on behalf of EaseLifeConnect × Indian Workers (an independent, non-government community initiative) seek your kind permission to organize a 100% Free Community Health Checkup & Blood Group Identification Camp ("JibanSathi Care Drive").\n\nRegistered Medical Officers and trained assistants will provide free BP, Sugar, SpO2, BMI screening, Lab-Verified Blood Grouping, digital prescriptions with Bengali audio read-aloud for elderly villagers, and urgent BPHC referral slips.\n\nComplete cleanliness, priority queues for Senior Citizens (60+), Pregnant Women & Differently-Abled residents, sterile single-use lancets, and biomedical waste segregation will be strictly maintained.\n\nWe earnestly request your kind approval and Gram Panchayat support for this humanitarian camp.`
+        },
+        bn: {
+          to: 'মাননীয়/মাননীয়া প্রধান মহাশয়/মহাশয়া', addr: 'গড়বেতা গ্রাম পঞ্চায়েত, পশ্চিম মেদিনীপুর, পশ্চিমবঙ্গ',
+          sub: 'বিনামূল্যে গ্রামীণ স্বাস্থ্য পরীক্ষা ও রক্তের গ্রুপ নির্ণয় শিবির আয়োজনের অনুমতি ও সহযোগিতার আবেদন',
+          sal: 'মহাশয় / মহাশয়া,',
+          body: `সবিনয় নিবেদন এই যে, EaseLifeConnect × Indian Workers (একটি স্বাধীন, অরাজনৈতিক ও বেসরকারি জনকল্যাণমূলক উদ্যোগ)-এর পক্ষ থেকে স্থানীয় গ্রামবাসীদের জন্য সম্পূর্ণ বিনামূল্যে একটি স্বাস্থ্য পরীক্ষা ও রক্তের গ্রুপ নির্ণয় শিবির ("জীবনসাথী কেয়ার ড্রাইভ") আয়োজনের অনুমতি প্রার্থনা করছি।\n\nঅভিজ্ঞ রেজিস্টার্ড চিকিৎসক ও প্রশিক্ষিত স্বাস্থ্যকর্মীদের মাধ্যমে বিনামূল্যে ব্লাড প্রেসার, ব্লাড সুগার, অক্সিজেন (SpO2), ওজন/বিএমআই পরীক্ষা, ল্যাব-যাচাইকৃত রক্তের গ্রুপ নির্ণয়, সহজ বাংলায় অডিওসহ ডিজিটাল প্রেসক্রিপশন এবং প্রয়োজনে জরুরি বিপিএইচসি রেফারেল পরিষেবা প্রদান করা হবে।\n\nশিবির চলাকালীন পরিচ্ছন্নতা, ৬০+ প্রবীণ ও গর্ভবতী মায়েদের অগ্রাধিকার লাইন, একবার ব্যবহারযোগ্য জীবাণুমুক্ত নিডল এবং সরকারি বিধি মেনে বায়ো-মেডিকেল বর্জ্য নিষ্কাশন সুনিশ্চিত করা হবে।\n\nঅতএব, মানবিক এই শিবিরটি সুষ্ঠুভাবে পরিচালনার জন্য আপনার সদয় অনুমতি ও সহযোগিতা প্রার্থনা করছি।`
+        }
+      },
+      bmoh: {
+        en: {
+          to: 'The Block Medical Officer of Health (BMOH)', addr: 'Garhbeta Block Primary Health Centre (BPHC), Paschim Medinipur, WB',
+          sub: 'Prior Intimation & Permission Request for Free Rural Health Camp and BPHC Referral Linkage',
+          sal: 'Respected Sir / Madam,',
+          body: `With due respect, EaseLifeConnect × Indian Workers humbly requests your permission and clinical guidance to host a 100% Free Village Health Checkup & Blood Group Identification Camp ("JibanSathi Care Drive").\n\nServices include non-invasive vitals screening (BP, SpO2, Pulse, Temp, BMI), glucometer blood sugar, sterile single-use ABO/Rh grouping, and NMC-aligned digital prescriptions. Any RED triage critical patient will receive an immediate Emergency BPHC Referral Slip for transfer via 108 ambulance.\n\nAll biomedical waste will be segregated in colour-coded bins for safe disposal. Kindly accord your approval.`
+        },
+        bn: {
+          to: 'মাননীয় ব্লক স্বাস্থ্য আধিকারিক (BMOH)', addr: 'গড়বেতা ব্লক প্রাথমিক স্বাস্থ্যকেন্দ্র (BPHC), পশ্চিম মেদিনীপুর, পশ্চিমবঙ্গ',
+          sub: 'বিনামূল্যে গ্রামীণ স্বাস্থ্য পরীক্ষা শিবির আয়োজনের অনুমতি ও জরুরি বিপিএইচসি রেফারেল সংযোগের আবেদন',
+          sal: 'মাননীয় মহাশয় / মহাশয়া,',
+          body: `সবিনয় নিবেদন এই যে, EaseLifeConnect × Indian Workers-এর উদ্যোগে আপনার ব্লকের গ্রামবাসীদের জন্য সম্পূর্ণ বিনামূল্যে একটি প্রাথমিক স্বাস্থ্য পরীক্ষা ও রক্তের গ্রুপ নির্ণয় শিবির ("জীবনসাথী কেয়ার ড্রাইভ") আয়োজনের সদয় অনুমতি প্রার্থনা করছি।\n\nরেজিস্টার্ড চিকিৎসক ও ল্যাব কর্মীদের তত্ত্বাবধানে বিপি, গ্লুকোমিটার সুগার, SpO2, তাপমাত্রা, জীবাণুমুক্ত নিডল ব্যবহার করে রক্তের গ্রুপ নির্ণয় ও ডিজিটাল প্রেসক্রিপশন দেওয়া হবে। লাল (RED) ঝুঁকিপূর্ণ রোগী ধরা পড়লে তাৎক্ষণিক বিপিএইচসি রেফারেল স্লিপসহ ১০৮ অ্যাম্বুলেন্সে আপনার স্বাস্থ্যকেন্দ্রে পাঠানোর ব্যবস্থা থাকবে।\n\nবায়ো-মেডিকেল বর্জ্য নির্দিষ্ট রঙের বিনে নিরাপদে নিষ্কাশন করা হবে। জনস্বার্থে শিবিরটি আয়োজনের অনুমোদন প্রার্থনা করছি।`
+        }
+      },
+      bdo: {
+        en: {
+          to: 'The Block Development Officer (BDO)', addr: 'Garhbeta-I Development Block, Paschim Medinipur, West Bengal',
+          sub: 'Administrative Permission Request for Free Community Health Checkup Camp ("JibanSathi Care Drive")',
+          sal: 'Respected Sir / Madam,',
+          body: `With due respect, we submit this application on behalf of EaseLifeConnect × Indian Workers to seek your administrative approval to organize a 100% Free Village Health Checkup & Blood Group Identification Camp.\n\nThe programme is strictly non-political, non-commercial, and aimed at preventive healthcare awareness and digital health records for rural families in coordination with the Gram Panchayat, BMOH, and Police Station.\n\nWe kindly request your administrative permission for smooth conduct of the camp.`
+        },
+        bn: {
+          to: 'মাননীয় সমষ্টি উন্নয়ন আধিকারিক (BDO)', addr: 'গড়বেতা-১ সমষ্টি উন্নয়ন আধিকারিকের কার্যালয়, পশ্চিম মেদিনীপুর, পশ্চিমবঙ্গ',
+          sub: 'বিনামূল্যে গ্রামীণ স্বাস্থ্য পরীক্ষা শিবির ("জীবনসাথী কেয়ার ড্রাইভ") আয়োজনের প্রশাসনিক অনুমতির আবেদন',
+          sal: 'মাননীয় মহাশয় / মহাশয়া,',
+          body: `সবিনয় নিবেদন এই যে, EaseLifeConnect × Indian Workers-এর পক্ষ থেকে গ্রামীণ মানুষের প্রাথমিক স্বাস্থ্য সুরক্ষা ও রক্তের গ্রুপ নির্ণয়ের জন্য সম্পূর্ণ বিনামূল্যে "জীবনসাথী কেয়ার ড্রাইভ" শিবির আয়োজনের প্রশাসনিক অনুমতি প্রার্থনা করছি।\n\nশিবিরটি সম্পূর্ণ অরাজনৈতিক, অবাণিজ্যিক এবং স্থানীয় গ্রাম পঞ্চায়েত, BMOH ও থানার সমন্বয়ে শান্তিপূর্ণভাবে পরিচালিত হবে। জনকল্যাণমূলক এই উদ্যোগের সদয় অনুমোদন প্রার্থনা করছি।`
+        }
+      },
+      police: {
+        en: {
+          to: 'The Officer-in-Charge (OC)', addr: 'Garhbeta Police Station, Paschim Medinipur, West Bengal',
+          sub: 'Prior Intimation & Crowd Management Cooperation for Free Community Health Camp',
+          sal: 'Respected Sir / Madam,',
+          body: `With due respect, we formally intimate your office on behalf of EaseLifeConnect × Indian Workers regarding a 100% Free Rural Health Checkup & Blood Group Identification Camp ("JibanSathi Care Drive").\n\nThe camp is purely humanitarian and non-political. Badge-wearing volunteers will ensure orderly priority queues and smooth road traffic without any public inconvenience. Kindly take this intimation on record.`
+        },
+        bn: {
+          to: 'মাননীয় ভারপ্রাপ্ত আধিকারিক (Officer-in-Charge)', addr: 'গড়বেতা থানা, পশ্চিম মেদিনীপুর, পশ্চিমবঙ্গ',
+          sub: 'বিনামূল্যে গ্রামীণ স্বাস্থ্য পরীক্ষা শিবির আয়োজন সংক্রান্ত পূর্ব অবগতি ও সহযোগিতার আবেদন',
+          sal: 'মাননীয় মহাশয় / মহাশয়া,',
+          body: `সবিনয় নিবেদন এই যে, EaseLifeConnect × Indian Workers-এর উদ্যোগে সম্পূর্ণ বিনামূল্যে একটি গ্রামীণ স্বাস্থ্য পরীক্ষা ও রক্তের গ্রুপ নির্ণয় শিবির ("জীবনসাথী কেয়ার ড্রাইভ") আয়োজন করা হচ্ছে — এ বিষয়ে আপনার থানাকে পূর্ব অবগত করছি।\n\nশিবিরটি সম্পূর্ণ অরাজনৈতিক ও জনসেবামূলক। আমাদের পরিচয়পত্রধারী স্বেচ্ছাসেবকবৃন্দ শান্তিপূর্ণ লাইন ও যান চলাচল স্বাভাবিক রাখার সম্পূর্ণ দায়িত্ব পালন করবেন। বিষয়টি নথিভুক্ত করে সহযোগিতা প্রার্থনা করছি।`
+        }
+      },
+      venue: {
+        en: {
+          to: 'The Headmaster / Secretary', addr: 'Garhbeta Primary School / Community Hall Committee, Paschim Medinipur',
+          sub: 'Request for One-Day Venue Permission / NOC for Free Rural Health Camp',
+          sal: 'Respected Sir / Madam,',
+          body: `With due respect, EaseLifeConnect × Indian Workers requests your kind permission to use your ground/hall premises for one day to organize a 100% Free Village Health Checkup & Blood Group Camp.\n\nNo regular academic or institutional work will be disturbed, and our team takes full responsibility for cleanliness and restoration of the venue afterwards. Kindly grant us your NOC.`
+        },
+        bn: {
+          to: 'মাননীয় প্রধান শিক্ষক / সম্পাদক মহাশয়', addr: 'গড়বেতা প্রাথমিক বিদ্যালয় / স্থানীয় কমিউনিটি হল কমিটি, পশ্চিম মেদিনীপুর',
+          sub: 'একদিনের বিনামূল্যে গ্রামীণ স্বাস্থ্য পরীক্ষা শিবিরের জন্য স্থান ব্যবহারের অনুমতির আবেদন',
+          sal: 'মাননীয় মহাশয় / মহাশয়া,',
+          body: `সবিনয় নিবেদন এই যে, EaseLifeConnect × Indian Workers-এর পক্ষ থেকে বিনামূল্যে একদিনের স্বাস্থ্য পরীক্ষা ও রক্তের গ্রুপ নির্ণয় শিবির আয়োজনের জন্য আপনার প্রাঙ্গণ/হল ব্যবহারের সদয় অনুমতি প্রার্থনা করছি।\n\nপ্রতিষ্ঠানের স্বাভাবিক কাজে কোনো ব্যাঘাত ঘটবে না এবং শিবির শেষে সম্পূর্ণ প্রাঙ্গণ পরিষ্কার-পরিচ্ছন্ন করে হস্তান্তর করা হবে। একদিনের স্থান ব্যবহারের অনুমতি প্রদান করে বাধিত করবেন।`
+        }
+      },
+      custom: {
+        en: {
+          to: 'The Concerned Authority', addr: 'Office / Organization Address, West Bengal',
+          sub: 'Permission / Cooperation Request for Free Community Health Camp',
+          sal: 'Respected Sir / Madam,',
+          body: `With due respect, we on behalf of EaseLifeConnect × Indian Workers request your kind permission and support for organizing a Free Community Health Checkup & Blood Group Camp ("JibanSathi Care Drive").\n\n[Write your customized request or details here.]\n\nWe assure full adherence to all safety and administrative norms.`
+        },
+        bn: {
+          to: 'মাননীয় সংশ্লিষ্ট আধিকারিক মহাশয়', addr: 'দপ্তর / প্রতিষ্ঠানের ঠিকানা, পশ্চিমবঙ্গ',
+          sub: 'বিনামূল্যে গ্রামীণ স্বাস্থ্য পরীক্ষা শিবির আয়োজনের অনুমতি / সহযোগিতার আবেদন',
+          sal: 'মাননীয় মহাশয় / মহাশয়া,',
+          body: `সবিনয় নিবেদন এই যে, EaseLifeConnect × Indian Workers-এর পক্ষ থেকে বিনামূল্যে গ্রামীণ স্বাস্থ্য পরীক্ষা ও রক্তের গ্রুপ নির্ণয় শিবির ("জীবনসাথী কেয়ার ড্রাইভ") আয়োজনের জন্য আপনার সদয় অনুমতি প্রার্থনা করছি।\n\n[এখানে আপনার বিশেষ অনুরোধ বা বক্তব্য নিজের মতো করে লিখুন।]\n\nসমস্ত স্বাস্থ্যবিধি ও প্রশাসনিক নিয়ম মেনে শিবিরটি পরিচালিত হবে।`
+        }
+      }
+    };
+
+    /* =========================================================================
+       4. NAVIGATION, LANGUAGE & ORG ASSETS
+       ========================================================================= */
+    function switchTab(tab) {
+      app.tab = tab;
+      ['permission', 'features', 'manual'].forEach(t => {
+        document.getElementById(`pane-${t}`).classList.toggle('hidden', t !== tab);
+        document.getElementById(`tab-btn-${t}`).classList.toggle('active', t === tab);
+      });
+      renderAllDocs();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function setDocLang(lang) {
+      app.lang = lang;
+      document.getElementById('lang-en').classList.toggle('active', lang === 'en');
+      document.getElementById('lang-bn').classList.toggle('active', lang === 'bn');
+      const cls = lang === 'bn' ? 'doc-font-bn' : 'doc-font-en';
+      document.getElementById('a4-letter-paper').className = `a4-paper ${cls}`;
+      document.getElementById('features-paper').className = `doc-paper ${cls}`;
+      document.getElementById('manual-paper').className = `doc-paper ${cls}`;
+      applyPreset(app.preset, true);
+      renderEnclosures();
+      renderAllDocs();
+      showToast(lang === 'bn' ? 'বাংলা (Noto Serif Bengali) চালু হয়েছে' : 'English (Times New Roman) active');
+    }
+
+    function handleOrgUpload(e, key) {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = (ev) => {
+        app.assets[key] = ev.target.result;
+        const h1 = document.getElementById('hdr-logo-1'), h2 = document.getElementById('hdr-logo-2');
+        if (h1) h1.innerHTML = app.assets.logo1 ? `<img src="${app.assets.logo1}" alt="L1"/>` : 'ELC';
+        if (h2) h2.innerHTML = app.assets.logo2 ? `<img src="${app.assets.logo2}" alt="L2"/>` : 'IW';
+        renderAllDocs();
+        showToast(`${key.toUpperCase()} uploaded.`);
+      };
+      r.readAsDataURL(f);
+    }
+
+    function clearOrgAssets() {
+      app.assets = { logo1: '', logo2: '', stamp: '' };
+      ['f-logo1','f-logo2','f-stamp'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+      document.getElementById('hdr-logo-1').textContent = 'ELC';
+      document.getElementById('hdr-logo-2').textContent = 'IW';
+      renderAllDocs();
+    }
+
+    function renderAllDocs() {
+      renderLetter();
+      renderFeaturesPDFView();
+      renderManualView();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    /* =========================================================================
+       5. TAB 1 RENDERER: PERMISSION LETTER (SPONSOR IN DETAILS TABLE + FOOTER)
+       ========================================================================= */
+    function renderEnclosures() {
+      const isBn = app.lang === 'bn';
+      document.getElementById('enc-host').innerHTML = ENCLOSURES.map((e, i) => `
+        <label style="display:flex;align-items:center;gap:7px;font-size:12px;font-weight:600;padding:5px 8px;border-radius:8px;background:var(--surface-subtle);border:1px solid var(--glass-border);cursor:pointer;">
+          <input type="checkbox" ${e.on ? 'checked' : ''} onchange="ENCLOSURES[${i}].on=this.checked;renderLetter();" />
+          <span>${esc(isBn ? e.bn : e.en)}</span>
+        </label>`).join('');
+    }
+
+    function applyPreset(key, silent = false) {
+      app.preset = key;
+      document.querySelectorAll('.preset-btn').forEach(b => b.classList.toggle('active', b.dataset.preset === key));
+      const p = (PRESETS[key] || PRESETS.gp)[app.lang];
+      document.getElementById('f-to-title').value = p.to;
+      document.getElementById('f-to-addr').value = p.addr;
+      document.getElementById('f-sub').value = p.sub;
+      document.getElementById('f-sal').value = p.sal;
+      document.getElementById('f-body').value = p.body;
+      renderLetter();
+      if (!silent) showToast(`Loaded ${key.toUpperCase()} preset.`);
+    }
+
+    function renderLetter() {
+      const paper = document.getElementById('a4-letter-paper');
+      if (!paper) return;
+      const isBn = app.lang === 'bn';
+      const v = (id) => (document.getElementById(id)?.value || '').trim();
+      const l1 = app.assets.logo1 ? `<div class="a4-logo"><img src="${app.assets.logo1}" alt="L1"/></div>` : `<div class="a4-logo">ELC</div>`;
+      const l2 = app.assets.logo2 ? `<div class="a4-logo"><img src="${app.assets.logo2}" alt="L2"/></div>` : `<div class="a4-logo">IW</div>`;
+
+      const encs = ENCLOSURES.filter(x => x.on).map(x => isBn ? x.bn : x.en);
+      if (v('f-enc-custom')) encs.push(v('f-enc-custom'));
+
+      const L = isBn ? {
+        mission: 'স্বাধীন ও অবাণিজ্যিক গ্রামীণ স্বাস্থ্যসেবা উদ্যোগ',
+        ref: 'পত্র সংখ্যা:', date: 'তারিখ:', to: 'প্রতি,', sub: 'বিষয়:',
+        tblHead: 'প্রস্তাবিত স্বাস্থ্য শিবিরের বিবরণ (CAMP DETAILS)',
+        kCamp: 'শিবির ও আয়োজক', kDate: 'তারিখ ও সময়', kVenue: 'প্রস্তাবিত স্থান',
+        kDocs: 'অংশগ্রহণকারী চিকিৎসকবৃন্দ', kExp: 'সম্ভাব্য উপভোক্তা ও হেল্পলাইন',
+        kSponsor: 'স্বেচ্ছাসেবী স্পনসর ও সহযোগী',
+        enc: 'সংযুক্ত নথিপত্র (Enclosures):', thx: 'ধন্যবাদান্তে,', signSub: 'অনুমোদিত স্বাক্ষরকারী',
+        footR: 'সুস্থ গ্রাম, সুরক্ষিত পরিবার'
+      } : {
+        mission: 'Independent Non-Government Community Rural Healthcare Mission',
+        ref: 'Ref. No.:', date: 'Date:', to: 'To,', sub: 'Subject:',
+        tblHead: 'PROPOSED HEALTH CAMP PARTICULARS',
+        kCamp: 'Camp & Co-Organizers', kDate: 'Proposed Date & Timing', kVenue: 'Proposed Venue',
+        kDocs: 'Participating Doctors', kExp: 'Expected Villagers & Helpline',
+        kSponsor: 'Voluntary Camp Sponsors',
+        enc: 'Enclosures:', thx: 'Thanking you,', signSub: 'Authorized Signatory',
+        footR: 'Sustho Gram, Surokkhito Poribar'
+      };
+
+      // Sponsor Data Row DIRECTLY inside Application Details Table
+      const showSpRow = document.getElementById('chk-sp-table')?.checked && app.sponsors.length > 0;
+      const spTableRowHTML = showSpRow
+        ? `<tr>
+             <td class="k">${esc(L.kSponsor)}</td>
+             <td>
+               ${app.sponsors.map((sp, i) => `
+                 <div style="${i > 0 ? 'margin-top:4px;padding-top:4px;border-top:1px dashed #fed7aa;' : ''}">
+                   <strong>${esc(sp.name)}</strong>
+                   <span style="color:#b45309;font-size:11.2px;font-weight:700;"> (${esc(sp.heading)})</span>
+                   ${sp.support ? ` — ${esc(sp.support)}` : ''}
+                 </div>`).join('')}
+             </td>
+           </tr>`
+        : '';
+
+      paper.innerHTML = `
+        <div>
+          <div class="a4-stripe">
+            <div style="flex:2;background:#ea580c;"></div>
+            <div style="flex:1;background:#f59e0b;"></div>
+            <div style="flex:0.7;background:#16a34a;"></div>
+          </div>
+
+          <div class="a4-head">
+            ${l1}
+            <div style="text-align:center;flex:1;">
+              <div style="font-size:20.5px;font-weight:800;color:#c2410c;line-height:1.18;">${esc(v('f-camp'))}</div>
+              <div style="font-size:12.5px;font-weight:700;color:#1e3a5f;margin-top:2px;">${esc(v('f-orgs'))}</div>
+              <div style="font-size:11px;color:#57534e;margin-top:1px;">${esc(L.mission)}</div>
+            </div>
+            ${l2}
+          </div>
+
+          <div style="display:flex;justify-content:space-between;margin:11px 0 13px;font-size:13px;font-weight:700;color:#1e293b;">
+            <span>${esc(L.ref)} ${esc(v('f-ref'))}</span>
+            <span>${esc(L.date)} ${esc(fmtDate(v('f-date'), app.lang))}</span>
+          </div>
+
+          <div style="font-size:13.6px;line-height:1.5;margin-bottom:8px;">
+            <div>${esc(L.to)}</div>
+            <div style="font-weight:700;color:#1e3a5f;">${esc(v('f-to-title'))}</div>
+            <div>${esc(v('f-to-addr'))}</div>
+          </div>
+
+          <div class="a4-subject"><span style="text-decoration:underline;">${esc(L.sub)}</span> ${esc(v('f-sub'))}</div>
+          <div style="font-size:13.6px;font-weight:700;margin-top:10px;">${esc(v('f-sal'))}</div>
+          <div class="a4-body">${esc(v('f-body'))}</div>
+
+          <div style="font-size:11.5px;font-weight:800;color:#c2410c;letter-spacing:0.04em;margin-top:10px;">${esc(L.tblHead)}</div>
+          <table class="a4-table">
+            <tr><td class="k">${esc(L.kCamp)}</td><td><strong>${esc(v('f-camp'))}</strong> — ${esc(v('f-orgs'))}</td></tr>
+            <tr><td class="k">${esc(L.kDate)}</td><td><strong>${esc(fmtDate(v('f-cdate'), app.lang))}</strong> &nbsp;|&nbsp; ${esc(v('f-ctime'))}</td></tr>
+            <tr><td class="k">${esc(L.kVenue)}</td><td>${esc(v('f-venue'))}</td></tr>
+            <tr><td class="k">${esc(L.kDocs)}</td><td>${esc(v('f-docs') || '—')}</td></tr>
+            <tr><td class="k">${esc(L.kExp)}</td><td>${esc(v('f-count'))} &nbsp;|&nbsp; Mobile: <strong>+91 ${esc(v('f-phone'))}</strong></td></tr>
+            ${spTableRowHTML}
+          </table>
+
+          ${encs.length ? `
+            <div style="margin-top:8px;font-size:12.4px;line-height:1.5;">
+              <strong style="color:#1e3a5f;">${esc(L.enc)}</strong>
+              <ol style="margin:3px 0 0 18px;padding:0;">${encs.map(x => `<li>${esc(x)}</li>`).join('')}</ol>
+            </div>` : ''}
+
+          <div style="margin-top:12px;font-size:13.5px;font-weight:700;">${esc(L.thx)}</div>
+        </div>
+
+        <div>
+          <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin-top:18px;">
+            <div style="flex:1;max-width:190px;border-top:1.4px solid #334155;padding-top:5px;margin-top:34px;font-size:12px;font-weight:700;text-align:center;">
+              <div>${esc(v('f-sig1'))}</div>
+              <div style="font-size:10px;font-weight:400;color:#57534e;">${esc(L.signSub)}</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;">
+              ${getFooterSponsorLogosHTML(28)}
+              ${getStampHTML(70)}
+            </div>
+            <div style="flex:1;max-width:190px;border-top:1.4px solid #334155;padding-top:5px;margin-top:34px;font-size:12px;font-weight:700;text-align:center;">
+              <div>${esc(v('f-sig2'))}</div>
+              <div style="font-size:10px;font-weight:400;color:#57534e;">${esc(L.signSub)}</div>
+            </div>
+          </div>
+
+          <div style="margin-top:12px;padding-top:7px;border-top:1.6px solid #ea580c;display:flex;justify-content:space-between;font-size:10.2px;color:#57534e;">
+            <span>${esc(v('f-camp'))} · ${esc(v('f-orgs'))} (100% Free Non-Commercial Initiative)</span>
+            <span style="font-weight:700;color:#c2410c;">${esc(L.footR)}</span>
+          </div>
+        </div>`;
+    }
+
+    function copyLetterText() {
+      navigator.clipboard.writeText(document.getElementById('a4-letter-paper')?.innerText || '')
+        .then(() => showToast('Application text copied!'))
+        .catch(() => showToast('Copy manually from preview.'));
+    }
+
+    /* =========================================================================
+       6. TAB 2 RENDERER: WEBSITE FEATURES LIST PDF (NOT A USER MANUAL!)
+       ========================================================================= */
+    const FEATURES_DOC = {
+      en: {
+        badge: 'PLATFORM FEATURES & CAPABILITIES BRIEF',
+        title: 'JibanSathi Care Drive — Complete Website Features List',
+        sub: 'An overview of all digital healthcare, emergency, offline, printing & governance features built into our camp platform.',
+        intro: 'Designed specifically for rural West Bengal health camps, JibanSathi Care Drive replaces handwritten paper registers with a fast, cloud-synced, offline-capable web platform. Below is the complete inventory of platform features provided free of cost to villagers, doctors, and local authorities.',
+        groups: [
+          {
+            head: '1. Public Villager & Family Care Features', ico: 'heart-handshake', cls: '',
+            items: [
+              { ico: 'scan-line', t: 'Zero-Login QR & ID+Mobile Report Access', d: 'Villagers scan their Thermal Slip QR or enter Permanent Patient ID + 10-digit Mobile to open live diagnostic & Rx reports instantly.' },
+              { ico: 'volume-2', t: 'Bangla AI Voice Read-Aloud Engine', d: 'Explains BP, Sugar, SpO2, BMI, medicines, meal timings & advised lab tests aloud in clear Bengali (0.8x/1x speed) for elders.' },
+              { ico: 'users', t: 'Family Household Switcher', d: 'Automatically groups family members under one mobile number with 1-tap profile switching.' },
+              { ico: 'radio', t: 'Live Crowd Board & Bilingual Front Page', d: 'Zero-PII counter waiting counts, camp countdown, 20s Bengali audio guide, First-Aid FAQs & participating Doctors wall.' },
+              { ico: 'droplets', t: 'Privacy-Protected Blood Donor Board', d: 'Shows eligible village donor availability (18–65 yrs, ≥45 kg, 90-day cooldown) while keeping personal phones hidden publicly.' },
+              { ico: 'headset', t: 'Coordinator Callback & Emergency Blood Request', d: 'Patients can request medicine-timing help or log urgent blood needs with instant WhatsApp Coordinator alerts.' }
+            ]
+          },
+          {
+            head: '2. Clinical, IoT Hardware & Emergency Safety Features', ico: 'stethoscope', cls: 'navy',
+            items: [
+              { ico: 'person-standing', t: 'Interactive Human Body-Map Symptom Picker', d: '10-zone clickable anatomical body diagram synced between Registration & Doctor desks with automatic bilingual complaint tags.' },
+              { ico: 'ambulance', t: 'Desk 01 Emergency Vitals & Direct PHC Transfer', d: 'Check urgent vitals right at Registration to flag RED, alert Doctors immediately, and generate a BPHC Referral PDF without queueing.' },
+              { ico: 'cpu', t: 'ESP32 Smart Vitals Bridge (BLE / USB / Wi-Fi)', d: 'Receives live BP, Sugar, SpO2, Pulse, Temp & Weight directly from custom ESP32 hardware sensors with manual override.' },
+              { ico: 'bell-ring', t: 'Railway-Style Continuous RED PA Announcer', d: '4-tone metallic station bell chime + continuous Bengali & Indian English voice announcement on Doctor panels until attended.' },
+              { ico: 'pill', t: '6,000+ Medicine DB & Clinical Sig Builder', d: 'Search by Brand or Generic Salt, manual entry with DB save, ODAC/BDPC/HS/SOS meal codes, and auto-calculated supply quantity.' },
+              { ico: 'microscope', t: '1-Tap Advised Lab Tests & Copy Prev Rx', d: 'Select ECG, HbA1c, CBC, Thyroid or custom tests in 1 click, and copy previous camp prescriptions for returning chronic patients.' }
+            ]
+          },
+          {
+            head: '3. Offline Reliability, High-Speed Desk & Security Features', ico: 'shield-check', cls: 'green',
+            items: [
+              { ico: 'qr-code', t: 'Zero-Internet QR Data-Carry Handoff', d: 'Thermal QR slips embed compact patient & vitals payload (#off=...) so Vitals, Lab & Doctor desks work even at 0% internet.' },
+              { ico: 'keyboard', t: 'Laptop Rapid Entry, Alt+F Family & Typo Guard', d: 'Enter jumps box-to-box & saves on last box; Alt+F repeats Mobile/Village; Typo Guard blocks impossible BP/Sugar/Age entries.' },
+              { ico: 'git-merge', t: 'Column-Level Smart Sync & Crash Draft Recovery', d: 'Multi-device parallel saves never overwrite each other; unsaved forms auto-recover after F5 refresh or battery loss.' },
+              { ico: 'lock', t: 'Server-Side Proxy, Camp Isolation & 4-Digit PIN Lock', d: 'Database keys stay strictly server-side in /api/db; staff see only assigned camps and can PIN-lock shared devices without logout.' }
+            ]
+          },
+          {
+            head: '4. Official Print, PDF & Governance Deliverables', ico: 'printer', cls: '',
+            items: [
+              { ico: 'file-badge', t: 'Auto-Paginated NMC A4 Rx & Diagnostic PDFs', d: '3× High-DPI A4 letterhead PDFs with corner Camp Code, medical watermark, Bengali meal guide, Doctor Signature & Official Seal.' },
+              { ico: 'printer', t: '58mm & 80mm Thermal QR & Rx Slips', d: 'High-contrast B&W slips with Dual Lab Stub, Bengali Morning-Afternoon-Night slots, pen/stamp boxes & RawBT PNG export.' },
+              { ico: 'book-open-check', t: 'Multi-Camp Complete Health Booklet & BPHC Referral', d: 'Longitudinal hospital file with BP/Sugar/Weight trend sparklines plus pen-writable BPHC Hospital Handover Referral Slip.' },
+              { ico: 'award', t: 'Duty Badges, 6-Page Placards, Certificates & Panchayat PDF', d: 'CR80 Pocket Health IDs, Bulk A4 Staff Lanyard Badges, illustrated counter signs, Non-PII Panchayat Impact PDF & Seal-Side Sponsor Logos.' }
+            ]
+          }
+        ],
+        spTitle: 'Voluntary Camp Sponsors & Supporting Partners'
+      },
+      bn: {
+        badge: 'ওয়েবসাইটের সম্পূর্ণ বৈশিষ্ট্য বিবরণী',
+        title: 'জীবনসাথী কেয়ার ড্রাইভ — ওয়েবসাইটের সম্পূর্ণ ফিচার তালিকা',
+        sub: 'গ্রামীণ স্বাস্থ্য পরীক্ষা শিবিরের জন্য নির্মিত আমাদের ডিজিটাল প্ল্যাটফর্মের সমস্ত স্বাস্থ্যসেবা, জরুরি সুরক্ষা, অফলাইন ও প্রিন্ট বৈশিষ্ট্যের পরিচিতি।',
+        intro: 'পশ্চিমবঙ্গের গ্রামীণ স্বাস্থ্য শিবিরের বাস্তব চাহিদা অনুযায়ী নির্মিত জীবনসাথী কেয়ার ড্রাইভ হাতে লেখা কাগজের খাতার পরিবর্তে একটি দ্রুত, ক্লাউড-সিঙ্ক ও অফলাইন-সক্ষম ডিজিটাল ব্যবস্থা প্রদান করে। নিচে আমাদের ওয়েবসাইটের সমস্ত প্রধান বৈশিষ্ট্য সংক্ষেপে তুলে ধরা হলো।',
+        groups: [
+          {
+            head: '১. গ্রামবাসী ও পরিবারের জন্য পাবলিক পোর্টাল বৈশিষ্ট্য', ico: 'heart-handshake', cls: '',
+            items: [
+              { ico: 'scan-line', t: 'লগইন-মুক্ত কিউআর ও আইডি+মোবাইল রিপোর্ট', d: 'থার্মাল স্লিপের কিউআর স্ক্যান করে অথবা স্থায়ী পেশেন্ট আইডি ও ১০ সংখ্যার মোবাইল নম্বর দিয়ে সাথে সাথে লাইভ রিপোর্ট দেখা যায়।' },
+              { ico: 'volume-2', t: 'সহজ বাংলায় এআই অডিও রিপোর্ট পাঠ', d: 'বয়স্ক ও গ্রামবাসীদের জন্য বিপি, সুগার, SpO2, ওষুধ খাওয়ার নিয়ম ও প্রয়োজনীয় পরীক্ষা স্পষ্ট বাংলায় পড়ে শোনায় (ধীর/স্বাভাবিক গতিসহ)।' },
+              { ico: 'users', t: 'ফ্যামিলি হাউসহোল্ড সুইচার', d: 'একই মোবাইল নম্বরে নথিভুক্ত পরিবারের সকল সদস্যের প্রোফাইল এক ট্যাপেই পরিবর্তন করে দেখা যায়।' },
+              { ico: 'radio', t: 'লাইভ কাউন্টার ভিড় ও দ্বিভাষিক হোম পেজ', d: 'ব্যক্তিগত তথ্য ছাড়াই প্রতিটি কাউন্টারের ভিড়ের সংখ্যা, ক্যাম্প কাউন্টডাউন, ২০ সেকেন্ডের বাংলা নিয়ম অডিও ও প্রাথমিক চিকিৎসা গাইড।' },
+              { ico: 'droplets', t: 'গোপনীয়তা-সুরক্ষিত রক্তদাতা বোর্ড', d: '১৮–৬৫ বছর, ≥৪৫ কেজি ও ৯০ দিনের বিরতি মেনে যোগ্য রক্তদাতার সংখ্যা দেখায় এবং ব্যক্তিগত মোবাইল নম্বর সম্পূর্ণ গোপন রাখে।' },
+              { ico: 'headset', t: 'কো-অর্ডিনেটর কলব্যাক ও জরুরি রক্তের আবেদন', d: 'ওষুধের নিয়ম বুঝতে কলব্যাক অনুরোধ অথবা জরুরি রক্তের প্রয়োজনে সরাসরি হোয়াটসঅ্যাপ সতর্কতা পাঠানো যায়।' }
+            ]
+          },
+          {
+            head: '২. ক্লিনিক্যাল, আইওটি হার্ডওয়্যার ও জরুরি সুরক্ষা বৈশিষ্ট্য', ico: 'stethoscope', cls: 'navy',
+            items: [
+              { ico: 'person-standing', t: 'ইন্টারেক্টিভ মানবদেহ বডি-ম্যাপ নির্বাচক', d: 'শরীরের ১০টি অংশে ট্যাপ করে ব্যথার স্থান চিহ্নিতকরণ, যা রেজিস্ট্রার ও চিকিৎসক উভয় প্যানেলেই লাল রঙে দেখা যায়।' },
+              { ico: 'ambulance', t: 'ডেস্ক ০১ জরুরি ভাইটালস ও সরাসরি পিএইচসি ট্রান্সফার', d: 'অতি সংকটজনক রোগীকে লাইনে না দাঁড় করিয়েই রেজিস্ট্রেশন ডেস্কে বিপি/SpO2 মেপে লাল সতর্কতা ও সরাসরি বিপিএইচসি রেফারেল পিডিএফ প্রদান।' },
+              { ico: 'cpu', t: 'ESP32 স্মার্ট ভাইটালস ব্রিজ (BLE / USB / Wi-Fi)', d: 'নিজস্ব ESP32 সেন্সর যন্ত্র থেকে সরাসরি বিপি, সুগার, SpO2, পালস, জ্বর ও ওজন অটো-ফিল করার সুবিধা।' },
+              { ico: 'bell-ring', t: 'রেলওয়ে-স্টাইল অবিরাম রেড অ্যালার্ট পিএ ঘোষণা', d: '৪-সুরের স্টেশন ঘণ্টার সাথে বাংলা ও ইংরেজিতে বিরতিহীন জরুরি ঘোষণা — চিকিৎসক রোগী না খোলা পর্যন্ত চলতে থাকে।' },
+              { ico: 'pill', t: '৬,০০০+ ওষুধ ডেটাবেস ও ক্লিনিক্যাল Sig বিল্ডার', d: 'ব্র্যান্ড/জেনেরিক সল্ট সার্চ, ম্যানুয়াল ওষুধ যোগ, ODAC/BDPC/HS/SOS খাওয়ার সময় ও স্বয়ংক্রিয় মোট ওষুধের হিসাব।' },
+              { ico: 'microscope', t: 'এক-ট্যাপ ল্যাব টেস্ট ও পুরোনো Rx কপি', d: 'ECG, HbA1c, CBC, থাইরয়েড ইত্যাদি এক ক্লিকে নির্বাচন এবং পুরোনো রোগীর আগের ক্যাম্পের ওষুধ এক ট্যাপেই কপি করা যায়।' }
+            ]
+          },
+          {
+            head: '৩. অফলাইন সক্ষমতা, দ্রুত এন্ট্রি ও ডেটা নিরাপত্তা', ico: 'shield-check', cls: 'green',
+            items: [
+              { ico: 'qr-code', t: '০% ইন্টারনেটে অফলাইন কিউআর ডেটা ক্যারি', d: 'থার্মাল স্লিপের কিউআর কোডের ভেতরেই সংক্ষিপ্ত তথ্য থাকায় গ্রামে নেট বন্ধ হলেও ভাইটালস, ল্যাব ও চিকিৎসকের কাজ চলে।' },
+              { ico: 'keyboard', t: 'ল্যাপটপ দ্রুত এন্ট্রি, Alt+F পরিবার ও টাইপো গার্ড', d: 'Enter চেপে পরের ঘরে যাওয়া ও শেষ Enter-এ সেভ, Alt+F-এ একই পরিবারের তথ্য অটো-ফিল, এবং অসম্ভব সংখ্যা (যেমন BP 1200/80) আটকে দেওয়া।' },
+              { ico: 'git-merge', t: 'কলাম-ভিত্তিক স্মার্ট সিঙ্ক ও ক্র্যাশ ড্রাফট রিকভারি', d: 'একই সময়ে একাধিক ডেস্ক সেভ করলেও ডেটা ওভাররাইট হয় না; হঠাৎ রিফ্রেশ বা ব্যাটারি শেষ হলেও খসড়া ফিরে পাওয়া যায়।' },
+              { ico: 'lock', t: 'সার্ভার-সাইড প্রক্সি, ক্যাম্প সুরক্ষা ও ৪-সংখ্যার পিন লক', d: '/api/db প্রক্সিতে গোপন ডেটাবেস কী, নির্দিষ্ট ক্যাম্প অ্যাক্সেস এবং লগআউট ছাড়াই শেয়ার্ড ডিভাইস পিন লক করার সুবিধা।' }
+            ]
+          },
+          {
+            head: '৪. অফিশিয়াল প্রিন্ট, পিডিএফ ও পরিচালনা নথি', ico: 'printer', cls: '',
+            items: [
+              { ico: 'file-badge', t: 'স্বয়ংক্রিয় বহু-পৃষ্ঠার NMC A4 Rx ও ডায়াগনস্টিক PDF', d: 'কোণায় ক্যাম্প কোড, মেডিকেল ওয়াটারমার্ক, বাংলা খাওয়ার নিয়ম, চিকিৎসকের ডিজিটাল স্বাক্ষর ও অফিশিয়াল সিলসহ ৩× এইচডি পিডিএফ।' },
+              { ico: 'printer', t: '৫৮ মিমি ও ৮০ মিমি থার্মাল কিউআর ও Rx স্লিপ', d: 'সাদা-কালো স্পষ্ট প্রিন্ট, ডুয়াল ল্যাব স্টাব, বাংলা সকাল-দুপুর-রাত বক্স, স্বাক্ষর/সিলের জায়গা ও RawBT PNG এক্সপোর্ট।' },
+              { ico: 'book-open-check', t: 'সম্পূর্ণ হেলথ বুকলেট ও কলমে লেখার বিপিএইচসি রেফারেল', d: 'বিপি, সুগার ও ওজনের ট্রেন্ড গ্রাফসহ হাসপাতালের উপযোগী ফাইল এবং হাসপাতাল কর্তৃপক্ষের পূরণের জায়গাসহ জরুরি রেফারেল স্লিপ।' },
+              { ico: 'award', t: 'ডিউটি ব্যাজ, ৬ পাতার প্ল্যাকার্ড, শংসাপত্র ও পঞ্চায়েত PDF', d: 'পকেট হেলথ আইডি, বাল্ক A4 স্টাফ ব্যাজ, সচিত্র কাউন্টার প্ল্যাকার্ড, পঞ্চায়েত ইমপ্যাক্ট রিপোর্ট ও সিলের পাশে স্পনসর লোগো।' }
+            ]
+          }
+        ],
+        spTitle: 'শিবিরের স্বেচ্ছাসেবী স্পনসর ও সহযোগী প্রতিষ্ঠানসমূহ'
+      }
+    };
+
+    function renderFeaturesPDFView() {
+      const host = document.getElementById('features-paper');
+      if (!host) return;
+      const d = FEATURES_DOC[app.lang];
+      const isBn = app.lang === 'bn';
+      const v = (id) => (document.getElementById(id)?.value || '').trim();
+      const l1 = app.assets.logo1 ? `<div class="a4-logo" style="width:46px;height:46px;"><img src="${app.assets.logo1}" alt="L1"/></div>` : `<div class="a4-logo" style="width:46px;height:46px;">ELC</div>`;
+      const l2 = app.assets.logo2 ? `<div class="a4-logo" style="width:46px;height:46px;"><img src="${app.assets.logo2}" alt="L2"/></div>` : `<div class="a4-logo" style="width:46px;height:46px;">IW</div>`;
+
+      const spListHTML = app.sponsors.length ? `
+        <h3 class="sec-bar"><i data-lucide="crown" style="width:18px;height:18px;color:#b45309;"></i> <span>${esc(d.spTitle)}</span></h3>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;">
+          ${app.sponsors.map(sp => `
+            <div style="display:flex;align-items:center;gap:11px;padding:10px 13px;border-radius:12px;background:#fffbeb;border:1.5px solid #f59e0b;break-inside:avoid;">
+              ${sp.logo ? `<img src="${sp.logo}" alt="${esc(sp.name)}" style="height:36px;max-width:82px;object-fit:contain;background:#fff;border:1px solid #fde68a;border-radius:6px;padding:2px;"/>` : ''}
+              <div>
+                <div style="font-family:var(--font-sans);font-size:9px;font-weight:800;color:#b45309;">${esc(sp.heading)}</div>
+                <div style="font-size:14px;font-weight:800;color:#1c1917;">${esc(sp.name)}</div>
+                ${sp.support ? `<div style="font-size:11.8px;color:#57534e;">${esc(sp.support)}</div>` : ''}
+              </div>
+            </div>`).join('')}
+        </div>` : '';
+
+      host.innerHTML = `
+        <div class="doc-banner">
+          <div style="max-width:650px;">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+              ${l1} ${l2}
+              <span style="padding:3px 10px;border-radius:999px;background:rgba(255,255,255,0.20);border:1px solid rgba(255,255,255,0.45);font-family:var(--font-sans);font-size:10px;font-weight:800;letter-spacing:0.05em;">${esc(d.badge)}</span>
+            </div>
+            <h2 style="margin:0;font-size:23px;font-weight:800;line-height:1.25;">${esc(d.title)}</h2>
+            <p style="margin:6px 0 0;font-size:13.8px;opacity:0.95;line-height:1.5;">${esc(d.sub)}</p>
+          </div>
+          <div style="background:#fff;border-radius:13px;padding:5px;">${getStampHTML(78)}</div>
+        </div>
+
+        <p style="margin:0 0 10px;padding:11px 14px;border-radius:11px;background:#fff7ed;border:1px solid #fed7aa;font-size:13.6px;line-height:1.65;text-align:justify;">${esc(d.intro)}</p>
+
+        ${d.groups.map(g => `
+          <h3 class="sec-bar"><i data-lucide="${g.ico}" style="width:18px;height:18px;color:#ea580c;"></i> <span>${esc(g.head)}</span></h3>
+          <div class="feat-grid">
+            ${g.items.map(it => `
+              <div class="feat-card ${g.cls}">
+                <div class="feat-ico"><i data-lucide="${it.ico}" style="width:16px;height:16px;"></i></div>
+                <div style="min-width:0;">
+                  <div style="font-weight:800;font-size:14px;color:#1e3a5f;line-height:1.28;">${esc(it.t)}</div>
+                  <div style="font-size:12.6px;color:#334155;line-height:1.5;margin-top:3px;">${esc(it.d)}</div>
+                </div>
+              </div>`).join('')}
+          </div>`).join('')}
+
+        ${spListHTML}
+
+        <div style="margin-top:22px;padding-top:12px;border-top:2px solid #ea580c;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+          <div style="font-size:12px;line-height:1.48;color:#44403c;">
+            <strong style="color:#c2410c;font-size:13.5px;">${esc(v('f-camp'))} · ${esc(v('f-orgs'))}</strong><br/>
+            <span>${esc(v('f-venue'))} · ${esc(fmtDate(v('f-cdate'), app.lang))}</span><br/>
+            <span>Helpline: <strong>+91 ${esc(v('f-phone'))}</strong> &nbsp;·&nbsp; Emergency: <strong style="color:#dc2626;">108 / 112</strong></span>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;">
+            ${getFooterSponsorLogosHTML(28)}
+            ${getStampHTML(68)}
+          </div>
+        </div>
+        <div style="margin-top:10px;padding-top:6px;border-top:1px dashed #cbd5e1;display:flex;justify-content:space-between;font-size:10px;color:#78716c;">
+          <span>${esc(v('f-camp'))} — Official Website Features &amp; Capabilities Document</span>
+          <span style="font-weight:700;color:#c2410c;">${isBn ? 'সুস্থ গ্রাম, সুরক্ষিত পরিবার' : 'Sustho Gram, Surokkhito Poribar'}</span>
+        </div>`;
+    }
+
+    /* =========================================================================
+       7. TAB 3 RENDERER: STAFF USER MANUAL (SOP & SHORTCUTS)
+       ========================================================================= */
+    const MANUAL_DOC = {
+      en: {
+        badge: 'STAFF USER MANUAL & DESK SOP · v7.0',
+        title: 'JibanSathi Care Drive — Step-by-Step User Manual',
+        sub: 'Operational SOP for Registrars, Vitals Checkers, Lab Assistants, Doctors, Public Users & Admins.',
+        s1: '1. Desk-by-Desk Standard Operating Procedure (SOP)',
+        sops: [
+          { ico: 'clipboard-plus', t: 'Desk 01 — Registrar SOP', steps: ['Log in via Portal Access with Registrar ID & verify active Camp Code.', 'Use Returning Lookup for repeat visitors; tap Body-Map zones & drug allergies.', 'Use Rapid Entry: Enter → next box, Alt+1/2/3 Gender, last Enter → Save; Alt+F repeats Mobile & Village for same family.', 'For urgent critical patients at Desk 01, click "Check Vitals & Direct PHC Transfer" to save RED & export BPHC Referral PDF immediately.'] },
+          { ico: 'activity', t: 'Counter 1 — Vitals Checker SOP', steps: ['Pick patient from priority-sorted queue (60+ / Pregnant on top) or scan slip via "Offline QR".', 'Type vitals manually or connect ESP32 via BLE / USB / Wi-Fi; Typo Guard blocks impossible readings automatically.', 'Review live GREEN/YELLOW/RED triage, pick a load-balanced Doctor Chamber & Save (RED triggers Doctor PA alert).', 'Press Alt+H ("Hold / Park") if patient is temporarily away to advance to the next waiting patient.'] },
+          { ico: 'flask-conical', t: 'Counter 2 — Blood Lab SOP', steps: ['Pending queue shows only Unknown blood groups; already verified/known patients skip Counter 2 automatically.', 'Tap confirmed ABO/Rh group button after sterile single-use test to mark Lab-Verified on Supabase.', 'Optionally enter Glucometer Sugar directly from the bottom Lab card; smart merge prevents overwriting Vitals or Rx.'] },
+          { ico: 'stethoscope', t: 'Counter 3 — Doctor Rx SOP', steps: ['Monitor "My Assigned" queue. On Railway RED PA voice announcement, tap "Open in Doctor Panel →" to silence alarm & open patient.', 'Check Red Allergy banner, repeat-visit deltas, Body-Map & Old Rx Photo; use "Copy Prev Rx" for returning chronic cases.', 'Search 6,000+ medicines, select Clinical Sig (ODAC/BDPC/HS/SOS), tick Advised Lab Tests & click "Verify & Save Prescription".', 'Export Auto-Paginated A4 Rx PDF, Thermal Rx Slip, BPHC Referral PDF, or share Report Link on WhatsApp.'] },
+          { ico: 'globe', t: 'Public Portal — Villager Self-Service', steps: ['Scan Thermal Slip QR or enter Permanent Patient ID + 10-digit Mobile (zero login).', 'Switch family profiles via Family Members bar, tap "বাংলায় রিপোর্ট শুনুন (Audio)", and download PDFs or Pocket Health ID PNG.'] },
+          { ico: 'shield-check', t: 'Admin Control Center SOP', steps: ['Create multi-camps, assign counter rosters, approve Doctors & Voluntary Partners, and set optional Title Sponsor.', 'Print Duty Lanyard Badges (CR80/A4), 6-Page Counter Placards, Appreciation Certificates & Non-PII Panchayat Reports.'] }
+        ],
+        s2: '2. Rapid Keyboard Shortcuts & Safety Guards',
+        sc: [
+          ['Enter', 'Moves cursor to next input box; pressing Enter on final box auto-saves active form.'],
+          ['Shift + Enter', 'Adds new line inside textarea without submitting.'],
+          ['Ctrl + Enter', 'Saves active desk form directly from any box.'],
+          ['Alt + F', '+ Same Family Carry-Forward (retains Mobile & Village at Desk 01).'],
+          ['Alt + H', 'Hold / Park absent patient & auto-open next waiting patient.'],
+          ['Alt + 1 / 2 / 3', 'Quick Gender select (Male / Female / Other) at Registration.'],
+          ['Alt + L', '4-Digit Quick PIN Screen-Lock (auto-saves unsaved draft before locking).'],
+          ['/  ·  ?  ·  Esc', 'Focus queue search (/), open Shortcuts & PA Audio Test (?), close popups (Esc).']
+        ]
+      },
+      bn: {
+        badge: 'স্টাফ ব্যবহারবিধি ও ডেস্ক নির্দেশিকা · v7.0',
+        title: 'জীবনসাথী কেয়ার ড্রাইভ — ধাপে ধাপে ব্যবহারবিধি (User Manual)',
+        sub: 'রেজিস্ট্রার, ভাইটালস চেকার, ল্যাব অ্যাসিস্ট্যান্ট, চিকিৎসক ও অ্যাডমিনদের জন্য কার্যকরী নির্দেশিকা।',
+        s1: '১. ডেস্ক-ভিত্তিক পরিচালনার নিয়মাবলী (SOP)',
+        sops: [
+          { ico: 'clipboard-plus', t: 'ডেস্ক ০১ — রেজিস্ট্রার নির্দেশিকা', steps: ['Portal Access থেকে রেজিস্ট্রার আইডি দিয়ে লগইন করে সক্রিয় ক্যাম্প কোড মিলিয়ে নিন।', 'পুরোনো রোগী হলে Returning Lookup ব্যবহার করুন; বডি-ম্যাপ ও অ্যালার্জি নোট করুন।', 'Enter চেপে পরের বক্সে যান ও শেষ Enter-এ সেভ করুন; একই পরিবারের পরের সদস্যের জন্য Alt+F চাপুন।', 'অতি সংকটজনক রোগী এলে "Check Vitals & Direct PHC Transfer" খুলে বিপি/SpO2 মেপে সরাসরি পিএইচসি রেফারেল পিডিএফ প্রিন্ট করুন।'] },
+          { ico: 'activity', t: 'কাউন্টার ১ — ভাইটালস চেকার নির্দেশিকা', steps: ['কিউ থেকে রোগী বাছুন (৬০+ ও গর্ভবতী মায়েরা উপরে থাকেন) অথবা "Offline QR" দিয়ে স্লিপ স্ক্যান করুন।', 'ম্যানুয়াল বা ESP32 দিয়ে রিডিং দিন; ভুল অসম্ভব মান দিলে Typo Guard লাল সতর্কতা দেখাবে।', 'লাইভ এআই ট্রায়াজ দেখে কম ভিড়যুক্ত চিকিৎসক চেম্বার বেছে সেভ করুন (RED হলে চিকিৎসকের প্যানেলে অ্যালার্ট বাজবে)।', 'রোগী অনুপস্থিত থাকলে Alt+H ("Hold / Park") চেপে পরের রোগী দেখুন।'] },
+          { ico: 'flask-conical', t: 'কাউন্টার ২ — ব্লাড ল্যাব নির্দেশিকা', steps: ['কেবল অজানা রক্তের গ্রুপের রোগীরাই পেন্ডিং লিস্টে আসবেন; জানা রোগীরা স্বয়ংক্রিয়ভাবে বাদ যাবেন।', 'জীবাণুমুক্ত এককালীন নিডল দিয়ে পরীক্ষার পর নিশ্চিত গ্রুপে ট্যাপ করলেই Lab-Verified সেভ হবে।', 'প্রয়োজনে নিচের কার্ড থেকেই গ্লুকোমিটার সুগার সেভ করুন; স্মার্ট মার্জে অন্য ডেটা মুছবে না।'] },
+          { ico: 'stethoscope', t: 'কাউন্টার ৩ — চিকিৎসক নির্দেশিকা', steps: ['"My Assigned" তালিকা দেখুন। রেলওয়ে-স্টাইল রেড অ্যালার্ট বাজলে "Open in Doctor Panel →" চাপলেই অ্যালার্ট বন্ধ হয়ে রোগী খুলবে।', 'লাল অ্যালার্জি বার, পূর্ববর্তী ভিজিট ও বডি-ম্যাপ দেখুন; পুরোনো রোগীর জন্য "Copy Prev Rx" ব্যবহার করুন।', '৬,০০০+ ওষুধ থেকে বেছে Sig কোড ও দিন দিন, প্রয়োজনীয় ল্যাব টেস্ট টিক দিন এবং "Verify & Save Prescription" চাপুন।', 'A4 Rx পিডিএফ, থার্মাল Rx স্লিপ, বিপিএইচসি রেফারেল প্রিন্ট বা হোয়াটসঅ্যাপ লিংক পাঠান।'] },
+          { ico: 'globe', t: 'পাবলিক পোর্টাল — রোগীর ব্যবহারবিধি', steps: ['থার্মাল স্লিপের কিউআর স্ক্যান করুন অথবা স্থায়ী আইডি ও ১০ সংখ্যার মোবাইল নম্বর দিন (লগইন লাগবে না)।', 'ফ্যামিলি সুইচারে পরিবারের অন্যদের রিপোর্ট দেখুন, "বাংলায় রিপোর্ট শুনুন (Audio)" চাপুন এবং পিডিএফ ও পকেট আইডি ডাউনলোড করুন।'] },
+          { ico: 'shield-check', t: 'অ্যাডমিন কন্ট্রোল সেন্টার নির্দেশিকা', steps: ['নতুন ক্যাম্প তৈরি, কাউন্টার রোস্টার, চিকিৎসক ও পার্টনার অনুমোদন এবং টাইটেল স্পনসর নির্ধারণ করুন।', 'ডিউটি ব্যাজ (CR80/A4), ৬ পাতার কাউন্টার প্ল্যাকার্ড, প্রশংসাপত্র ও পঞ্চায়েত ইমপ্যাক্ট পিডিএফ প্রিন্ট করুন।'] }
+        ],
+        s2: '২. দ্রুত এন্ট্রি কিবোর্ড শর্টকাট ও সুরক্ষা',
+        sc: [
+          ['Enter', 'পরের ইনপুট বক্সে যায়; শেষ বক্সে Enter চাপলেই ফর্ম সেভ হয়।'],
+          ['Shift + Enter', 'বড় টেক্সট বক্সে ফর্ম সেভ না করে নতুন লাইন লেখা যায়।'],
+          ['Ctrl + Enter', 'যেকোনো বক্স থেকেই সরাসরি সক্রিয় ফর্ম সেভ করা যায়।'],
+          ['Alt + F', '+ Same Family — ডেস্ক ০১-এ মোবাইল ও গ্রাম অটো-ফিল করে।'],
+          ['Alt + H', 'অনুপস্থিত রোগীকে পার্ক করে পরের রোগী অটো-ওপেন করে।'],
+          ['Alt + 1 / 2 / 3', 'দ্রুত লিঙ্গ নির্বাচন (পুরুষ / মহিলা / অন্যান্য)।'],
+          ['Alt + L', '৪-সংখ্যার পিন স্ক্রিন-লক (লক করার আগে খসড়া অটো-সেভ রাখে)।'],
+          ['/  ·  ?  ·  Esc', 'কিউ সার্চ (/), শর্টকাট ও অডিও টেস্ট (?), পপআপ বন্ধ করা (Esc)।']
+        ]
+      }
+    };
+
+    function renderManualView() {
+      const host = document.getElementById('manual-paper');
+      if (!host) return;
+      const d = MANUAL_DOC[app.lang];
+      const isBn = app.lang === 'bn';
+      const v = (id) => (document.getElementById(id)?.value || '').trim();
+
+      host.innerHTML = `
+        <div class="doc-banner">
+          <div style="max-width:650px;">
+            <span style="display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,0.20);border:1px solid rgba(255,255,255,0.45);font-family:var(--font-sans);font-size:10px;font-weight:800;margin-bottom:7px;">${esc(d.badge)}</span>
+            <h2 style="margin:0;font-size:23px;font-weight:800;line-height:1.25;">${esc(d.title)}</h2>
+            <p style="margin:6px 0 0;font-size:13.8px;opacity:0.95;">${esc(d.sub)}</p>
+          </div>
+          <div style="background:#fff;border-radius:13px;padding:5px;">${getStampHTML(74)}</div>
+        </div>
+
+        <h3 class="sec-bar"><i data-lucide="book-open" style="width:18px;height:18px;color:#ea580c;"></i> <span>${esc(d.s1)}</span></h3>
+        <div class="sop-grid">
+          ${d.sops.map(s => `
+            <div class="sop-card">
+              <h4><span class="feat-ico" style="width:26px;height:26px;border-radius:7px;"><i data-lucide="${s.ico}" style="width:14px;height:14px;"></i></span> ${esc(s.t)}</h4>
+              <ol>${s.steps.map(st => `<li>${esc(st)}</li>`).join('')}</ol>
+            </div>`).join('')}
+        </div>
+
+        <h3 class="sec-bar"><i data-lucide="keyboard" style="width:18px;height:18px;color:#ea580c;"></i> <span>${esc(d.s2)}</span></h3>
+        <table class="a4-table">
+          <thead><tr><th style="width:26%;">${isBn ? 'শর্টকাট' : 'Shortcut'}</th><th>${isBn ? 'কাজ' : 'Action'}</th></tr></thead>
+          <tbody>
+            ${d.sc.map(r => `<tr><td><span class="kbd-pill">${esc(r[0])}</span></td><td>${esc(r[1])}</td></tr>`).join('')}
+          </tbody>
+        </table>
+
+        <div style="margin-top:20px;padding-top:11px;border-top:2px solid #ea580c;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+          <div style="font-size:11.8px;color:#44403c;"><strong>${esc(v('f-camp'))}</strong> · ${esc(v('f-orgs'))} · Helpline: +91 ${esc(v('f-phone'))}</div>
+          <div style="display:flex;align-items:center;gap:10px;">
+            ${getFooterSponsorLogosHTML(26)}
+            ${getStampHTML(64)}
+          </div>
+        </div>`;
+    }
+
+    /* =========================================================================
+       8. MULTI-PAGE HIGH-DPI A4 PDF EXPORTER (ALL 3 TABS)
+       ========================================================================= */
+    async function downloadActivePDF() {
+      const map = {
+        permission: { id: 'a4-letter-paper', name: `JibanSathi_Permission_${app.preset.toUpperCase()}_${app.lang.toUpperCase()}.pdf` },
+        features:   { id: 'features-paper',  name: `JibanSathi_Website_Features_${app.lang.toUpperCase()}.pdf` },
+        manual:     { id: 'manual-paper',    name: `JibanSathi_User_Manual_${app.lang.toUpperCase()}.pdf` }
+      };
+      const cfg = map[app.tab] || map.permission;
+      const node = document.getElementById(cfg.id);
+      if (!node || typeof window.html2canvas !== 'function' || !window.jspdf) {
+        window.print();
+        return;
+      }
+
+      showToast('Generating High-DPI A4 PDF...');
+      try {
+        if (document.fonts && document.fonts.ready) await document.fonts.ready;
+        await new Promise(r => setTimeout(r, 90));
+
+        const canvas = await html2canvas(node, {
+          scale: 2.6,
+          useCORS: true,
+          backgroundColor: '#ffffff',
+          logging: false
+        });
+
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+        const pageW = 210, pageH = 297;
+        const imgData = canvas.toDataURL('image/jpeg', 0.96);
+        const fullH = (canvas.height * pageW) / canvas.width;
+
+        if (fullH <= pageH + 2) {
+          pdf.addImage(imgData, 'JPEG', 0, 0, pageW, Math.min(fullH, pageH), undefined, 'FAST');
+        } else {
+          let rem = fullH, posY = 0;
+          pdf.addImage(imgData, 'JPEG', 0, posY, pageW, fullH, undefined, 'FAST');
+          rem -= pageH;
+          while (rem > 2) {
+            posY -= pageH;
+            pdf.addPage('a4', 'portrait');
+            pdf.addImage(imgData, 'JPEG', 0, posY, pageW, fullH, undefined, 'FAST');
+            rem -= pageH;
+          }
+        }
+        pdf.save(cfg.name);
+        showToast(`Saved ${cfg.name}!`);
+      } catch (err) {
+        console.error(err);
+        showToast('Opening crisp Vector Print PDF...');
+        window.print();
+      }
+    }
+
+    /* =========================================================================
+       9. BOOTSTRAP
+       ========================================================================= */
+    document.addEventListener('DOMContentLoaded', () => {
+      const savedTheme = localStorage.getItem('jibansathi_v30_theme') || 'light';
+      document.documentElement.setAttribute('data-theme', savedTheme);
+      const tb = document.getElementById('theme-btn');
+      if (tb) tb.innerHTML = `<i data-lucide="${savedTheme === 'dark' ? 'sun' : 'moon'}" style="width:17px;height:17px;"></i>`;
+
+      const today = new Date().toISOString().slice(0, 10);
+      const campDt = new Date(Date.now() + 10 * 86400000).toISOString().slice(0, 10);
+      document.getElementById('f-date').value = today;
+      document.getElementById('f-cdate').value = campDt;
+
+      renderSponsorChips();
+      renderEnclosures();
+      applyPreset('gp', true);
+      renderAllDocs();
+    });
+  </script>
+</body>
+</html>
