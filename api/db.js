@@ -1,4 +1,4 @@
-// api/db.js — JibanSathi Care Drive v6.0 Production Proxy (All Features + Zero Syntax Errors)
+// api/db.js — JibanSathi Care Drive v7.1 Production Proxy (Read-Only Tip Display Ready)
 const crypto = require('crypto');
 
 const ALLOWED_TABLES = new Set([
@@ -11,7 +11,8 @@ const ALLOWED_TABLES = new Set([
   'camp_blood_requests',
   'camp_medicines',
   'camp_partners',
-  'camp_lab_tests'
+  'camp_lab_tests',
+  'camp_tips'
 ]);
 
 const STAFF_ROLES = new Set(['admin', 'registrar', 'vitals', 'lab', 'doctor']);
@@ -444,6 +445,33 @@ module.exports = async function handler(req, res) {
       });
     }
 
+    /* --------------- 1B. READ-ONLY PHONE TIP DISPLAY (PUBLIC · ZERO PII) ---- */
+    if (action === 'tip_screen_read') {
+      const campId = sanitizeCampId(payload.camp_id) || 'camp_01';
+
+      const [scrRes, setRes] = await Promise.all([
+        sbFetch(
+          `${SUPABASE_URL}/rest/v1/camp_tip_screen?select=camp_id,status,patient_label,amount,pay_mode,updated_at&camp_id=eq.${encodeURIComponent(campId)}&limit=1`,
+          { method: 'GET', headers: makeHeaders(SUPABASE_KEY), signal: controller.signal }
+        ).catch(() => ({ data: [] })),
+        sbFetch(
+          `${SUPABASE_URL}/rest/v1/camp_settings?select=camp_title,org_names,upi_id,upi_payee_name&id=eq.primary&limit=1`,
+          { method: 'GET', headers: makeHeaders(SUPABASE_KEY), signal: controller.signal }
+        ).catch(() => ({ data: [] }))
+      ]);
+
+      const screen = (Array.isArray(scrRes.data) && scrRes.data[0]) || {
+        camp_id: campId,
+        status: 'idle',
+        patient_label: '',
+        amount: 0,
+        pay_mode: 'UPI',
+        updated_at: null
+      };
+      const config = (Array.isArray(setRes.data) && setRes.data[0]) || {};
+      return res.status(200).json({ screen, config });
+    }
+
     /* -------------------- 2. PUBLIC EXACT PATIENT LOOKUP -------------------- */
     if (action === 'public_lookup') {
       const cleanPid = sanitizeLoginId(payload.patient_id);
@@ -451,6 +479,7 @@ module.exports = async function handler(req, res) {
       if (!cleanPid || cleanMob.length !== 10) {
         return res.status(400).json({ error: 'Valid Patient ID and 10-digit mobile required' });
       }
+
       const qs = new URLSearchParams({
         select: '*',
         patient_id: `ilike.*${cleanPid}*`,
@@ -843,16 +872,88 @@ module.exports = async function handler(req, res) {
       return res.status(200).json({ user: updated });
     }
 
+    /* ----- 6B. REGISTRAR / ADMIN: READ-ONLY PHONE TIP DISPLAY CONTROL ------- */
+    if (action === 'tip_screen_control') {
+      if (!['admin', 'registrar'].includes(session.role)) {
+        return res.status(403).json({ error: 'Only Registrar or Admin can control the Tip Display.' });
+      }
+
+      const campId = sanitizeCampId(payload.camp_id) || 'camp_01';
+      const rawMode = String(payload.mode || 'idle');
+
+      // Lightweight total sync without changing phone display
+      if (rawMode === 'sync_total') {
+        const totRes = await sbFetch(
+          `${SUPABASE_URL}/rest/v1/camp_tips?select=amount&camp_id=eq.${encodeURIComponent(campId)}`,
+          { method: 'GET', headers: makeHeaders(SUPABASE_KEY), signal: controller.signal }
+        ).catch(() => ({ data: [] }));
+        const totalCollected = (Array.isArray(totRes.data) ? totRes.data : [])
+          .reduce((sum, r) => sum + (Number(r.amount) || 0), 0);
+        return res.status(200).json({ ok: true, totalCollected });
+      }
+
+      const allowedModes = ['idle', 'showing', 'thank_you'];
+      const mode = allowedModes.includes(rawMode) ? rawMode : 'idle';
+      const amt = Math.max(0, Math.min(50000, Number(payload.amount) || 0));
+      const payMode = ['UPI', 'Cash'].includes(payload.pay_mode) ? payload.pay_mode : 'UPI';
+      const ptLabel = String(payload.patient_label || '').trim().slice(0, 60);
+      const nowIso = new Date().toISOString();
+
+      const scrRow = {
+        camp_id: campId,
+        status: mode,
+        patient_label: ptLabel,
+        amount: mode === 'thank_you' ? amt : 0,
+        pay_mode: payMode,
+        updated_at: nowIso
+      };
+
+      await sbFetch(`${SUPABASE_URL}/rest/v1/camp_tip_screen?on_conflict=camp_id`, {
+        method: 'POST',
+        headers: makeHeaders(SUPABASE_KEY, { Prefer: 'resolution=merge-duplicates,return=representation' }),
+        body: JSON.stringify(scrRow),
+        signal: controller.signal
+      });
+
+      if (mode === 'thank_you' && amt > 0) {
+        const tipRow = {
+          id: String(payload.tip_id || uid('tip')).slice(0, 64),
+          camp_id: campId,
+          patient_id: String(payload.patient_id || '').slice(0, 40),
+          patient_name: ptLabel || 'Well-Wisher',
+          amount: amt,
+          pay_mode: payMode,
+          recorded_by: session.login_id || session.uid || 'staff',
+          created_at: nowIso
+        };
+
+        await sbFetch(`${SUPABASE_URL}/rest/v1/camp_tips?on_conflict=id`, {
+          method: 'POST',
+          headers: makeHeaders(SUPABASE_KEY, { Prefer: 'resolution=merge-duplicates,return=representation' }),
+          body: JSON.stringify(tipRow),
+          signal: controller.signal
+        });
+      }
+
+      const totRes = await sbFetch(
+        `${SUPABASE_URL}/rest/v1/camp_tips?select=amount&camp_id=eq.${encodeURIComponent(campId)}`,
+        { method: 'GET', headers: makeHeaders(SUPABASE_KEY), signal: controller.signal }
+      ).catch(() => ({ data: [] }));
+      const totalCollected = (Array.isArray(totRes.data) ? totRes.data : [])
+        .reduce((sum, r) => sum + (Number(r.amount) || 0), 0);
+
+      return res.status(200).json({ ok: true, screen: scrRow, totalCollected });
+    }
+
     /* ---------------- 7. PROTECTED TABLE CRUD WITH STRICT CAMP ISOLATION ---- */
     if (!ALLOWED_TABLES.has(table)) {
       return res.status(400).json({ error: 'Invalid table' });
     }
 
     if (action === 'select') {
-      if (table === 'camp_users' && !isAdmin) return res.status(403).json({ error: 'Admin access required' });
-      if (table === 'camp_callbacks' && !isAdmin) return res.status(403).json({ error: 'Admin access required' });
-      if (table === 'camp_blood_requests' && !isAdmin) return res.status(403).json({ error: 'Admin access required' });
-      if (table === 'camp_partners' && !isAdmin) return res.status(403).json({ error: 'Admin access required' });
+      if (['camp_users', 'camp_callbacks', 'camp_blood_requests', 'camp_partners', 'camp_tips'].includes(table) && !isAdmin) {
+        return res.status(403).json({ error: 'Admin access required' });
+      }
       if ((table === 'camp_medicines' || table === 'camp_lab_tests') && !isAdmin && !isDoctor) {
         return res.status(403).json({ error: 'Clinical DB restricted to Doctor/Admin' });
       }
@@ -910,7 +1011,7 @@ module.exports = async function handler(req, res) {
       if (!record || typeof record !== 'object' || Array.isArray(record)) {
         return res.status(400).json({ error: 'Single record object required' });
       }
-      if (['camp_settings', 'camp_users', 'camp_callbacks', 'camp_blood_requests', 'camp_partners', 'camps', 'camp_assignments'].includes(table) && !isAdmin) {
+      if (['camp_settings', 'camp_users', 'camp_callbacks', 'camp_blood_requests', 'camp_partners', 'camps', 'camp_assignments', 'camp_tips'].includes(table) && !isAdmin) {
         return res.status(403).json({ error: 'Admin access required' });
       }
       if ((table === 'camp_medicines' || table === 'camp_lab_tests') && !isAdmin && !isDoctor) {
@@ -987,7 +1088,6 @@ module.exports = async function handler(req, res) {
           if (!ok) return res.status(403).json({ error: 'You are not assigned to this camp.' });
         }
 
-        // Column-Level Smart Sync Merge: fetch latest server row before writing so parallel desks never overwrite each other
         let finalPt = cleanPt;
         if (cleanPt.id) {
           try {
@@ -1036,7 +1136,6 @@ module.exports = async function handler(req, res) {
                   updated_at: new Date().toISOString()
                 };
               } else {
-                // Smart non-destructive auto-merge
                 finalPt = {
                   ...srv,
                   ...cleanPt,
@@ -1104,6 +1203,7 @@ module.exports = async function handler(req, res) {
         return res.status(200).json({ data: Array.isArray(r.data) ? r.data.map(normalizeUser) : [] });
       }
 
+      // camp_settings (upi_id, upi_payee_name soho sob column direct save hoy) + baki tables
       const r = await sbFetch(`${SUPABASE_URL}/rest/v1/${table}?on_conflict=id`, {
         method: 'POST',
         headers: makeHeaders(SUPABASE_KEY, { Prefer: 'resolution=merge-duplicates,return=representation' }),
