@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#ea580c" />
-  <title>JibanSathi Care Drive — Permission Studio, Website Features PDF &amp; User Manual</title>
+  <title>JibanSathi Care Drive — Permission, BMW Undertaking, Website Features &amp; Manual</title>
 
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='l' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ea580c'/%3E%3Cstop offset='100%25' stop-color='%239a3412'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='1.5' y='1.5' width='61' height='61' rx='17' fill='url(%23l)' stroke='%23fbbf24' stroke-width='2.5'/%3E%3Cpath d='M32 10 Q46 27 32 46 Q18 27 32 10 Z' fill='%23ffffff'/%3E%3Cpath d='M32 24 C32 24 28.5 29.5 28.5 32.5 A3.5 3.5 0 0 0 35.5 32.5 C35.5 29.5 32 24 32 24 Z' fill='%23dc2626'/%3E%3Cpath d='M16 51 Q32 56 48 51' fill='none' stroke='%234ade80' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -26,16 +26,12 @@
       --font-en: 'Times New Roman', Times, Georgia, serif;
       --font-bn: 'Noto Serif Bengali', serif;
 
-      --teal-400: #fb923c;
       --teal-500: #f97316;
       --teal-600: #ea580c;
       --teal-700: #c2410c;
       --navy-900: #0A1931;
       --navy-800: #1e3a5f;
-      --emerald-500: #16a34a;
       --emerald-600: #15803d;
-      --amber-500: #f59e0b;
-      --amber-600: #d97706;
       --crimson-600: #dc2626;
       --gold-600: #b45309;
 
@@ -48,7 +44,6 @@
       --input-bg: #ffffff;
       --input-border: rgba(194, 65, 12, 0.24);
       --surface-subtle: #fff6ec;
-      --row-hover: rgba(249, 115, 22, 0.075);
 
       --text-primary: #1c1917;
       --text-secondary: #44403c;
@@ -69,8 +64,6 @@
       --input-bg: rgba(19, 13, 9, 0.94);
       --input-border: rgba(251, 146, 60, 0.30);
       --surface-subtle: rgba(44, 30, 21, 0.72);
-      --row-hover: rgba(249, 115, 22, 0.12);
-
       --text-primary: #fafaf9;
       --text-secondary: #e7e5e4;
       --text-muted: #a8a29e;
@@ -92,7 +85,7 @@
     .doc-font-bn { font-family: var(--font-bn) !important; }
 
     /* =========================================================================
-       2. RICH DESIGNED CANVAS (IDENTICAL TO index.html)
+       2. BACKGROUND CANVAS (IDENTICAL TO index.html)
        ========================================================================= */
     .medical-bg-layer { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
     .bg-horizon-glow {
@@ -100,29 +93,23 @@
       width: 1200px; height: 460px; border-radius: 50%;
       background: radial-gradient(ellipse at center, rgba(249, 115, 22, 0.20) 0%, rgba(251, 191, 36, 0.11) 42%, transparent 72%);
       filter: blur(48px);
-      animation: softBreathe 13s ease-in-out infinite alternate;
     }
     .bg-side-glow {
-      position: absolute; bottom: -140px; right: -120px;
-      width: 520px; height: 520px; border-radius: 50%;
+      position: absolute; bottom: -140px; right: -120px; width: 520px; height: 520px; border-radius: 50%;
       background: radial-gradient(circle, rgba(234, 88, 12, 0.14), rgba(22, 163, 74, 0.06) 55%, transparent 72%);
       filter: blur(54px);
-    }
-    @keyframes softBreathe {
-      0% { opacity: 0.80; transform: translateX(-50%) scale(1); }
-      100% { opacity: 1; transform: translateX(-50%) scale(1.07); }
     }
     .bg-jaali-grid {
       position: absolute; inset: 0;
       background-image:
         linear-gradient(to right, rgba(234, 88, 12, 0.05) 1px, transparent 1px),
         linear-gradient(to bottom, rgba(234, 88, 12, 0.05) 1px, transparent 1px),
-        radial-gradient(rgba(234, 88, 12, 0.11) 1.2px, transparent 1.2px);
+        radial-gradient(rgba(234, 88, 12, 0.10) 1.2px, transparent 1.2px);
       background-size: 46px 46px, 46px 46px, 23px 23px;
     }
     .bg-alpona { position: absolute; color: var(--alpona-stroke); animation: slowSpin 115s linear infinite; }
     .bg-alpona.tr { width: 460px; height: 460px; top: -155px; right: -145px; }
-    .bg-alpona.bl { width: 420px; height: 420px; bottom: -145px; left: -140px; animation-direction: reverse; animation-duration: 135s; }
+    .bg-alpona.bl { width: 420px; height: 420px; bottom: -145px; left: -140px; animation-direction: reverse; }
     @keyframes slowSpin { to { transform: rotate(360deg); } }
     .ecg-wave-track {
       position: absolute; left: 0; bottom: 10%; width: 200%; height: 92px;
@@ -130,50 +117,49 @@
       animation: ecgScroll 19s linear infinite;
     }
     @keyframes ecgScroll { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
-    .bg-saffron-waves { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 200px; }
+    .bg-saffron-waves { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 195px; }
 
     /* =========================================================================
-       3. TOP-0 PORCELAIN MASTHEAD HEADER (EXACT index.html STYLE)
+       3. TOP-0 PORCELAIN MASTHEAD HEADER
        ========================================================================= */
     .app-shell { position: relative; z-index: 2; width: 100%; min-height: 100vh; display: flex; flex-direction: column; }
     .app-header {
       position: sticky; top: 0; z-index: 70;
       background: var(--glass-strong); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
       box-shadow: 0 8px 30px -12px rgba(154, 52, 18, 0.14);
-      padding: 11px 16px;
+      padding: 10px 16px;
     }
     .app-header::after {
       content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px;
       background: linear-gradient(90deg, #ea580c 0%, #f97316 35%, #f59e0b 65%, #16a34a 100%);
     }
     .header-inner {
-      max-width: 1400px; margin: 0 auto;
+      max-width: 1420px; margin: 0 auto;
       display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
     }
-    .brand-cluster { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .brand-cluster { display: flex; align-items: center; gap: 10px; }
     .dual-logo-wrap { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
     .org-logo-slot {
-      width: 42px; height: 42px; border-radius: 12px;
+      width: 40px; height: 40px; border-radius: 12px;
       background: linear-gradient(145deg, #f97316, #c2410c); color: #fff;
       display: flex; align-items: center; justify-content: center;
-      font-weight: 800; font-size: 12.5px; overflow: hidden;
-      border: 2px solid #fed7aa;
-      box-shadow: 0 6px 16px -4px rgba(234, 88, 12, 0.35), inset 0 1px 2px rgba(255,255,255,0.45);
+      font-weight: 800; font-size: 12px; overflow: hidden;
+      border: 2px solid #fed7aa; box-shadow: 0 5px 14px -4px rgba(234, 88, 12, 0.35);
     }
     .org-logo-slot img { width: 100%; height: 100%; object-fit: contain; background: #fff; padding: 2px; }
-    .brand-titles h1 { margin: 0; font-size: 17px; font-weight: 800; letter-spacing: -0.02em; }
+    .brand-titles h1 { margin: 0; font-size: 16px; font-weight: 800; letter-spacing: -0.02em; }
     .brand-titles p { margin: 1px 0 0; font-size: 11px; color: var(--teal-700); font-weight: 700; }
     [data-theme="dark"] .brand-titles p { color: #fdba74; }
 
     .nav-pill-group {
       display: flex; align-items: center; gap: 4px; flex-wrap: wrap;
       background: var(--surface-subtle); padding: 4px; border-radius: 13px;
-      border: 1px solid rgba(234, 88, 12, 0.20);
+      border: 1px solid rgba(234, 88, 12, 0.22);
     }
     .nav-tab {
-      display: inline-flex; align-items: center; gap: 6px; padding: 7.5px 14px;
+      display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px;
       border-radius: 9px; border: none; background: transparent;
-      color: var(--text-secondary); font-weight: 700; font-size: 13px; cursor: pointer;
+      color: var(--text-secondary); font-weight: 700; font-size: 12.5px; cursor: pointer;
       transition: all 180ms var(--ease-spring); white-space: nowrap;
     }
     .nav-tab:hover { color: var(--teal-600); }
@@ -182,33 +168,27 @@
       box-shadow: 0 5px 14px -4px rgba(234, 88, 12, 0.45);
     }
 
-    .header-controls { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .header-controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .lang-pill-wrap {
       display: inline-flex; background: var(--surface-subtle);
-      border: 1.4px solid rgba(234, 88, 12, 0.28); border-radius: 11px; padding: 3px; gap: 3px;
+      border: 1.4px solid rgba(234, 88, 12, 0.28); border-radius: 10px; padding: 2.5px; gap: 3px;
     }
     .lang-opt {
-      padding: 5.5px 10px; border-radius: 8px; border: none; background: transparent;
+      padding: 5px 9px; border-radius: 7px; border: none; background: transparent;
       color: var(--teal-700); font-weight: 800; font-size: 11.5px; cursor: pointer;
-      transition: all 150ms ease;
     }
     [data-theme="dark"] .lang-opt { color: #fdba74; }
     .lang-opt.active { background: #1e3a5f; color: #fde68a; }
 
     /* =========================================================================
-       4. GLASS CARDS, SHIMMER BUTTONS & CONTROLS (EXACT index.html STYLE)
+       4. GLASS CARDS, SHIMMER BUTTONS & FORMS
        ========================================================================= */
-    .main-container { flex: 1; width: 100%; max-width: 1400px; margin: 0 auto; padding: 20px 14px 36px; }
+    .main-container { flex: 1; width: 100%; max-width: 1420px; margin: 0 auto; padding: 18px 14px 36px; }
     .glass-card {
       background: var(--glass-bg); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
       border: 1px solid var(--glass-border); border-radius: 22px;
-      box-shadow: var(--glass-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.80);
-      padding: 18px 20px; margin-bottom: 18px;
-      transition: box-shadow 220ms ease, border-color 220ms ease;
+      box-shadow: var(--glass-shadow); padding: 18px 20px; margin-bottom: 18px;
     }
-    [data-theme="dark"] .glass-card { box-shadow: var(--glass-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.06); }
-    .glass-card:hover { box-shadow: var(--glass-shadow-hover); border-color: rgba(234, 88, 12, 0.28); }
-
     .card-header {
       display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
       margin-bottom: 14px; padding-bottom: 11px; border-bottom: 1px solid var(--glass-border);
@@ -218,29 +198,19 @@
       width: 36px; height: 36px; border-radius: 11px;
       background: linear-gradient(145deg, #fff7ed, #ffedd5); border: 1px solid rgba(234, 88, 12, 0.24);
       color: #ea580c; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
-      box-shadow: 0 4px 10px -3px rgba(234, 88, 12, 0.20);
     }
     [data-theme="dark"] .title-icon { background: rgba(234, 88, 12, 0.20); color: #fb923c; }
 
     .btn {
       position: relative; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      padding: 9px 14px; border-radius: 11px; border: 1px solid transparent;
-      font-weight: 700; font-size: 13px; cursor: pointer; white-space: nowrap;
+      padding: 8.5px 13px; border-radius: 11px; border: 1px solid transparent;
+      font-weight: 700; font-size: 12.8px; cursor: pointer; white-space: nowrap;
       transition: all 180ms var(--ease-spring);
     }
     .btn:active { transform: scale(0.97); }
-    .btn-sm { padding: 7px 12px; font-size: 12px; border-radius: 10px; }
+    .btn-sm { padding: 7px 11px; font-size: 12px; border-radius: 10px; }
     .btn-xs { padding: 4.5px 9px; font-size: 11px; border-radius: 8px; }
-    .btn-primary {
-      background: linear-gradient(135deg, #f97316, #ea580c); color: #fff;
-      box-shadow: 0 7px 18px -5px rgba(234, 88, 12, 0.54);
-    }
-    .btn-primary::after {
-      content: ""; position: absolute; inset: 0;
-      background: linear-gradient(110deg, transparent 25%, rgba(255,255,255,0.28) 50%, transparent 75%);
-      transform: translateX(-120%); transition: transform 520ms ease;
-    }
-    .btn-primary:hover::after { transform: translateX(120%); }
+    .btn-primary { background: linear-gradient(135deg, #f97316, #ea580c); color: #fff; box-shadow: 0 7px 18px -5px rgba(234, 88, 12, 0.54); }
     .btn-primary:hover { transform: translateY(-1px); }
     .btn-navy { background: linear-gradient(135deg, #0A1931, #1e3a5f); color: #fff; }
     .btn-emerald { background: linear-gradient(135deg, #16a34a, #15803d); color: #fff; }
@@ -248,36 +218,32 @@
     .btn-outline { background: var(--glass-strong); border-color: var(--input-border); color: var(--text-primary); }
     .btn-outline:hover { border-color: #ea580c; color: #ea580c; background: var(--surface-subtle); }
     .icon-btn {
-      width: 39px; height: 39px; border-radius: 11px; border: 1px solid var(--glass-border);
+      width: 37px; height: 37px; border-radius: 10px; border: 1px solid var(--glass-border);
       background: var(--glass-bg); color: var(--text-secondary);
       display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
     }
-    .icon-btn:hover { border-color: #ea580c; color: #ea580c; }
 
-    .badge {
-      display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px;
-      border-radius: 999px; font-size: 11px; font-weight: 800; white-space: nowrap;
-    }
+    .badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; }
     .badge-teal { background: rgba(234, 88, 12, 0.13); color: #c2410c; }
     .badge-green { background: rgba(22, 163, 74, 0.15); color: #15803d; }
 
-    .form-grid { display: grid; grid-template-columns: 1fr; gap: 11px; }
+    .form-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
     .form-grid.cols-2 { grid-template-columns: 1fr 1fr; }
     .form-grid.cols-3 { grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); }
     .span-full { grid-column: 1 / -1; }
     .form-label { display: inline-flex; align-items: center; gap: 5px; font-size: 11.8px; font-weight: 700; color: var(--text-secondary); margin-bottom: 4px; }
     .form-control {
-      width: 100%; padding: 8.5px 11px; border-radius: 10px;
+      width: 100%; padding: 8px 11px; border-radius: 10px;
       border: 1.5px solid var(--input-border); background: var(--input-bg); color: var(--text-primary);
       font-family: inherit; font-size: 13px; outline: none;
     }
     .form-control:focus { border-color: #ea580c; box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.20); }
     textarea.form-control { min-height: 115px; resize: vertical; line-height: 1.56; }
 
-    /* Global Sponsor Manager Card (Gold Spotlight Theme from index.html) */
+    /* Global Sponsor Manager Card */
     .sponsor-bar {
       background: linear-gradient(135deg, #fffbeb 0%, #ffffff 55%, #fff7ed 100%);
-      border: 1.8px solid #d97706; border-radius: 20px; padding: 15px 18px; margin-bottom: 18px;
+      border: 1.8px solid #d97706; border-radius: 20px; padding: 14px 18px; margin-bottom: 18px;
       box-shadow: 0 14px 32px -14px rgba(180, 83, 9, 0.24);
     }
     [data-theme="dark"] .sponsor-bar { background: linear-gradient(135deg, #271a0d, #1c130d); border-color: #f59e0b; }
@@ -287,20 +253,32 @@
     }
     .sp-chip img { height: 28px; max-width: 64px; object-fit: contain; background: #fff; border-radius: 5px; border: 1px solid #e2e8f0; padding: 1px 3px; }
 
-    /* Split Workspace for Permission Studio */
+    /* Split Workspace */
     .perm-split { display: grid; grid-template-columns: 1fr; gap: 18px; align-items: start; }
-    @media (min-width: 1100px) { .perm-split { grid-template-columns: 460px minmax(0, 1fr); } }
-    .preset-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; margin-bottom: 14px; }
+    @media (min-width: 1100px) { .perm-split { grid-template-columns: 455px minmax(0, 1fr); } }
+    .preset-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; margin-bottom: 13px; }
     .preset-btn {
       display: flex; align-items: center; gap: 6px; padding: 8px 10px; border-radius: 11px;
       border: 1.3px solid var(--glass-border); background: var(--input-bg); color: var(--text-primary);
       font-size: 11.8px; font-weight: 700; cursor: pointer; text-align: left;
-      transition: all 160ms ease;
     }
     .preset-btn:hover { border-color: #ea580c; color: #c2410c; background: var(--surface-subtle); }
-    .preset-btn.active {
-      background: linear-gradient(135deg, #f97316, #ea580c); color: #fff; border-color: transparent;
-      box-shadow: 0 5px 12px -4px rgba(234, 88, 12, 0.45);
+    .preset-btn.active { background: linear-gradient(135deg, #f97316, #ea580c); color: #fff; border-color: transparent; }
+
+    /* BMW Helper Info Cards */
+    .bmw-guide-box {
+      padding: 12px 14px; border-radius: 14px; margin-bottom: 12px;
+      background: rgba(22, 163, 74, 0.08); border: 1.4px solid rgba(22, 163, 74, 0.32);
+      font-size: 12.2px; line-height: 1.55; color: var(--text-secondary);
+    }
+    .bmw-mode-card {
+      padding: 10px 12px; border-radius: 12px; border: 1.5px solid var(--glass-border);
+      background: var(--input-bg); cursor: pointer; text-align: left; width: 100%;
+      transition: all 150ms ease;
+    }
+    .bmw-mode-card.active {
+      border-color: #15803d; background: rgba(22, 163, 74, 0.10);
+      box-shadow: 0 0 0 2.5px rgba(22, 163, 74, 0.20);
     }
 
     /* =========================================================================
@@ -332,15 +310,14 @@
     }
     .a4-logo img { width: 100%; height: 100%; object-fit: contain; background: #fff; padding: 2px; }
 
-    .a4-table { width: 100%; border-collapse: collapse; margin: 9px 0 11px; font-size: 12.4px; }
+    .a4-table { width: 100%; border-collapse: collapse; margin: 9px 0 11px; font-size: 12.2px; }
     .a4-table td, .a4-table th { border: 1px solid #cbd5e1; padding: 5.5px 9px; vertical-align: top; line-height: 1.44; }
     .a4-table td.k { width: 31%; background: #fff7ed; font-weight: 700; color: #9a3412; }
     .a4-table th { background: #1e3a5f; color: #fff; text-align: left; }
 
-    .a4-subject { margin: 10px 0; padding: 7.5px 12px; background: #fff7ed; border-left: 4px solid #ea580c; font-weight: 700; font-size: 13.6px; line-height: 1.48; }
-    .a4-body { font-size: 13.4px; line-height: 1.65; text-align: justify; white-space: pre-line; margin: 8px 0 11px; color: #111827; }
+    .a4-subject { margin: 10px 0; padding: 7.5px 12px; background: #fff7ed; border-left: 4px solid #ea580c; font-weight: 700; font-size: 13.5px; line-height: 1.48; }
+    .a4-body { font-size: 13.2px; line-height: 1.64; text-align: justify; white-space: pre-line; margin: 8px 0 10px; color: #111827; }
 
-    /* Website Features PDF & User Manual Blocks */
     .doc-banner {
       background: linear-gradient(135deg, #ea580c 0%, #c2410c 50%, #1e3a5f 100%);
       color: #fff; border-radius: 16px; padding: 22px 24px; margin-bottom: 18px;
@@ -363,7 +340,6 @@
     }
     .deliv-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
     .deliv-tile { border: 1.3px solid #fed7aa; border-radius: 12px; padding: 11px; text-align: center; background: #fffaf5; break-inside: avoid; }
-
     .flow-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 10px; }
     .flow-card { border: 1.3px solid #fed7aa; border-top: 4px solid #ea580c; border-radius: 13px; padding: 11px; background: #fffaf5; break-inside: avoid; }
     .sop-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 12px; }
@@ -371,23 +347,20 @@
     .sop-card { border: 1.3px solid #cbd5e1; border-left: 4.5px solid #ea580c; border-radius: 13px; padding: 13px 15px; background: #fff; break-inside: avoid; }
     .sop-card h4 { margin: 0 0 7px; font-size: 15px; color: #1e3a5f; display: flex; align-items: center; gap: 7px; }
     .sop-card ol { margin: 0; padding-left: 18px; font-size: 13.2px; line-height: 1.6; color: #1e293b; }
-
     .kbd-pill {
       display: inline-block; padding: 2px 7px; border-radius: 6px;
       background: #1e3a5f; color: #fde68a; font-family: var(--font-mono); font-size: 11px; font-weight: 800;
     }
 
-    /* Civic Footer (Matching index.html) */
     .civic-footer {
       margin-top: auto; background: var(--glass-strong); border-top: 1px solid var(--glass-border);
       padding: 15px 16px; font-size: 12px; color: var(--text-muted);
     }
     .civic-footer-inner {
-      max-width: 1400px; margin: 0 auto;
+      max-width: 1420px; margin: 0 auto;
       display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
     }
 
-    /* Toast Stack */
     .toast-stack { position: fixed; top: 76px; right: 16px; z-index: 350; display: flex; flex-direction: column; gap: 8px; }
     .toast-item {
       background: #1c1917; color: #fff7ed; padding: 10px 15px; border-radius: 12px;
@@ -449,7 +422,7 @@
   <div id="toast-stack" class="toast-stack no-print" aria-live="polite"></div>
 
   <div class="app-shell">
-    <!-- Top Masthead Header (Exact index.html Layout) -->
+    <!-- Top Masthead Header (4 Dedicated Studio Tabs) -->
     <header class="app-header no-print">
       <div class="header-inner">
         <div class="brand-cluster">
@@ -460,19 +433,22 @@
           </div>
           <div class="brand-titles">
             <h1>JibanSathi Digital Document Studio</h1>
-            <p>EaseLifeConnect × Indian Workers · Permission Letter, Website Features PDF &amp; Manual</p>
+            <p>EaseLifeConnect × Indian Workers · Permission, BMW Undertaking, Features PDF &amp; Manual</p>
           </div>
         </div>
 
         <nav class="nav-pill-group" aria-label="Document Tabs">
           <button type="button" id="tab-btn-permission" class="nav-tab active" onclick="switchTab('permission')">
-            <i data-lucide="file-signature" style="width:15px;height:15px;"></i> Permission Letter
+            <i data-lucide="file-signature" style="width:14px;height:14px;"></i> Permission Letter
+          </button>
+          <button type="button" id="tab-btn-bmw" class="nav-tab" onclick="switchTab('bmw')">
+            <i data-lucide="biohazard" style="width:14px;height:14px;"></i> BMW Undertaking
           </button>
           <button type="button" id="tab-btn-features" class="nav-tab" onclick="switchTab('features')">
-            <i data-lucide="sparkles" style="width:15px;height:15px;"></i> Website Features PDF
+            <i data-lucide="sparkles" style="width:14px;height:14px;"></i> Website Features PDF
           </button>
           <button type="button" id="tab-btn-manual" class="nav-tab" onclick="switchTab('manual')">
-            <i data-lucide="book-open-check" style="width:15px;height:15px;"></i> User Manual
+            <i data-lucide="book-open-check" style="width:14px;height:14px;"></i> User Manual
           </button>
         </nav>
 
@@ -488,7 +464,7 @@
             <i data-lucide="printer" style="width:14px;height:14px;"></i> Vector Print
           </button>
           <button type="button" id="theme-btn" class="icon-btn" onclick="toggleTheme()" title="Switch Light / Dark Mode">
-            <i data-lucide="moon" style="width:17px;height:17px;"></i>
+            <i data-lucide="moon" style="width:16px;height:16px;"></i>
           </button>
           <a href="index.html" class="btn btn-outline btn-sm" title="Back to Main Camp Portal">
             <i data-lucide="arrow-left" style="width:14px;height:14px;"></i> Portal
@@ -500,7 +476,7 @@
     <main class="main-container">
 
       <!-- =====================================================================
-           GLOBAL SPONSOR DETAILS & LOGO MANAGER (TABLE ROW + FOOTER SEAL-SIDE)
+           GLOBAL SPONSOR DETAILS & LOGO MANAGER (SYNCS TO TABLE + FOOTER SEAL)
            ===================================================================== -->
       <div class="sponsor-bar no-print">
         <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
@@ -510,7 +486,7 @@
             </span>
             <div>
               <strong style="font-size:14.5px;">Sponsor Details &amp; Logo Manager</strong>
-              <div style="font-size:11.5px;color:var(--text-muted);font-weight:600;">Application Details Table-e Sponsor Data + Footer Seal-er pashe Sponsor Logo sob PDF-e auto-sync hobe</div>
+              <div style="font-size:11.5px;color:var(--text-muted);font-weight:600;">Application Details Table-e Sponsor Data + Footer Seal-er pashe Sponsor Logo sob 4-te PDF-e auto-sync hobe</div>
             </div>
           </div>
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -565,18 +541,17 @@
       </div>
 
       <!-- =====================================================================
-           TAB 1: PERMISSION APPLICATION STUDIO (7 PRESETS INCL. BMW UNDERTAKING)
+           TAB 1: PERMISSION REQUEST APPLICATION STUDIO
            ===================================================================== -->
       <section id="pane-permission">
         <div class="perm-split">
-          <!-- Left Editor Panel -->
           <div class="glass-card no-print">
             <div class="card-header">
               <h2 class="card-title">
                 <span class="title-icon"><i data-lucide="file-signature" style="width:17px;height:17px;"></i></span>
-                Permission &amp; Undertaking Builder
+                Permission Application Builder
               </h2>
-              <span class="badge badge-teal">7 Presets</span>
+              <span class="badge badge-teal">6 Presets</span>
             </div>
 
             <div class="preset-grid">
@@ -585,8 +560,7 @@
               <button type="button" class="preset-btn" data-preset="bdo" onclick="applyPreset('bdo')"><i data-lucide="building-2" style="width:14px;height:14px;"></i> BDO Office</button>
               <button type="button" class="preset-btn" data-preset="police" onclick="applyPreset('police')"><i data-lucide="shield" style="width:14px;height:14px;"></i> Local Police (OC)</button>
               <button type="button" class="preset-btn" data-preset="venue" onclick="applyPreset('venue')"><i data-lucide="school" style="width:14px;height:14px;"></i> School / Club NOC</button>
-              <button type="button" class="preset-btn" data-preset="bmw" onclick="applyPreset('bmw')"><i data-lucide="biohazard" style="width:14px;height:14px;"></i> BMW Undertaking</button>
-              <button type="button" class="preset-btn span-full" data-preset="custom" onclick="applyPreset('custom')"><i data-lucide="pen-line" style="width:14px;height:14px;"></i> Custom Application / Blank Letterhead</button>
+              <button type="button" class="preset-btn" data-preset="custom" onclick="applyPreset('custom')"><i data-lucide="pen-line" style="width:14px;height:14px;"></i> Custom Letter</button>
             </div>
 
             <div class="form-grid cols-2">
@@ -599,23 +573,22 @@
               <div class="span-full"><label class="form-label" for="f-camp">Camp Title</label><input id="f-camp" class="form-control" type="text" value="JibanSathi Care Drive" oninput="persistAndRender()" /></div>
               <div class="span-full"><label class="form-label" for="f-orgs">Co-Organizers</label><input id="f-orgs" class="form-control" type="text" value="EaseLifeConnect × Indian Workers" oninput="persistAndRender()" /></div>
 
-              <div><label class="form-label" for="f-cdate">Camp Date</label><input id="f-cdate" class="form-control" type="date" oninput="persistAndRender()" /></div>
+              <div><label class="form-label" for="f-cdate">Camp Date</label><input id="f-cdate" class="form-control" type="date" oninput="onCampCoreChanged()" /></div>
               <div><label class="form-label" for="f-ctime">Camp Timing</label><input id="f-ctime" class="form-control" type="text" value="9:00 AM – 4:00 PM" oninput="persistAndRender()" /></div>
 
-              <div class="span-full"><label class="form-label" for="f-venue">Proposed Venue</label><input id="f-venue" class="form-control" type="text" value="Garhbeta Primary School Ground, Paschim Medinipur, WB" oninput="persistAndRender()" /></div>
+              <div class="span-full"><label class="form-label" for="f-venue">Proposed Venue</label><input id="f-venue" class="form-control" type="text" value="Garhbeta Primary School Ground, Paschim Medinipur, WB" oninput="onCampCoreChanged()" /></div>
 
               <div><label class="form-label" for="f-count">Expected Villagers</label><input id="f-count" class="form-control" type="text" value="150 – 250 Villagers" oninput="persistAndRender()" /></div>
               <div><label class="form-label" for="f-phone">Coordinator Mobile</label><input id="f-phone" class="form-control" type="tel" value="9876543210" oninput="persistAndRender()" /></div>
 
               <div class="span-full"><label class="form-label" for="f-docs">Participating Doctors &amp; Reg. No.</label><input id="f-docs" class="form-control" type="text" value="Dr. Arindam Chatterjee (WBMC-81204), Dr. Sohini Sen (WBMC-84910)" oninput="persistAndRender()" /></div>
-              <div class="span-full"><label class="form-label" for="f-bmw-partner">BMW Disposal Partner (Nearest BPHC / Authorized Lab)</label><input id="f-bmw-partner" class="form-control" type="text" value="Garhbeta BPHC / Authorized Partner PathLab (CBMWTF Linked)" oninput="persistAndRender()" /></div>
 
               <div class="span-full"><label class="form-label" for="f-sub">Subject (Editable)</label><input id="f-sub" class="form-control" type="text" oninput="persistAndRender()" /></div>
               <div class="span-full"><label class="form-label" for="f-sal">Salutation</label><input id="f-sal" class="form-control" type="text" oninput="persistAndRender()" /></div>
 
               <div class="span-full">
                 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-                  <label class="form-label" for="f-body" style="margin:0;">Application / Undertaking Body (Write Freely)</label>
+                  <label class="form-label" for="f-body" style="margin:0;">Application Body (Editable)</label>
                   <button type="button" class="btn btn-xs btn-outline" onclick="applyPreset(app.preset)">Reset Draft</button>
                 </div>
                 <textarea id="f-body" class="form-control" oninput="persistAndRender()"></textarea>
@@ -643,12 +616,12 @@
               <div class="span-full" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;">
                 <button type="button" class="btn btn-primary" style="flex:1;" onclick="downloadActivePDF()"><i data-lucide="file-down" style="width:15px;height:15px;"></i> Download Letter PDF</button>
                 <button type="button" class="btn btn-navy" style="flex:1;" onclick="window.print()"><i data-lucide="printer" style="width:15px;height:15px;"></i> Vector Print</button>
-                <button type="button" class="btn btn-outline" onclick="copyLetterText()" title="Copy Application Text"><i data-lucide="copy" style="width:15px;height:15px;"></i></button>
+                <button type="button" class="btn btn-outline" onclick="copyActivePaperText()" title="Copy Application Text"><i data-lucide="copy" style="width:15px;height:15px;"></i></button>
               </div>
             </div>
           </div>
 
-          <!-- Right Live A4 Letterhead Paper -->
+          <!-- Right Live A4 Permission Letter -->
           <div class="a4-stage">
             <article id="a4-letter-paper" class="a4-paper doc-font-en"></article>
           </div>
@@ -656,7 +629,102 @@
       </section>
 
       <!-- =====================================================================
-           TAB 2: WEBSITE FEATURES & CAPABILITIES PDF (NOT A USER MANUAL!)
+           TAB 2: DEDICATED BIO-MEDICAL WASTE (BMW) UNDERTAKING STUDIO
+           ===================================================================== -->
+      <section id="pane-bmw" class="hidden">
+        <div class="perm-split">
+          <!-- Left BMW Controls & West Bengal Field Guide -->
+          <div class="glass-card no-print">
+            <div class="card-header">
+              <h2 class="card-title">
+                <span class="title-icon" style="color:#15803d;border-color:rgba(22,163,74,0.35);background:#f0fdf4;">
+                  <i data-lucide="biohazard" style="width:17px;height:17px;"></i>
+                </span>
+                BMW Safe Disposal Undertaking
+              </h2>
+              <span class="badge badge-green">BMW Rules 2016</span>
+            </div>
+
+            <!-- West Bengal Field Compliance Note -->
+            <div class="bmw-guide-box">
+              <strong style="color:#15803d;display:block;margin-bottom:4px;">West Bengal ফ্রি ক্যাম্প বর্জ্য নিষ্কাশনের ২টি বৈধ উপায়:</strong>
+              <div><strong>১. নিকটবর্তী BPHC / গ্রামীণ হাসপাতাল:</strong> অনুমতিপত্রের সাথে অনুরোধ করে ক্যাম্প শেষে সিল করা ব্যাগ BPHC-র BMW রুমে জমা দিন।</div>
+              <div style="margin-top:3px;"><strong>২. পার্টনার ল্যাব / নার্সিংহোম (CBMWTF টাই-আপ):</strong> WBPCB অনুমোদিত CBMWTF গাড়ির চুক্তিবদ্ধ স্থানীয় ল্যাবের হাতে সিল করা ব্যাগ তুলে দিন ও নিচের রসিদে স্বাক্ষর-সিল নিন।</div>
+            </div>
+
+            <div class="form-grid">
+              <div>
+                <label class="form-label">Select Disposal Mode (নিষ্কাশন পদ্ধতি বেছে নিন)</label>
+                <div class="form-grid cols-2" style="gap:8px;">
+                  <button type="button" id="bmw-mode-bphc" class="bmw-mode-card active" onclick="setBmwDisposalMode('bphc')">
+                    <strong style="font-size:12px;color:#15803d;display:block;">1. BPHC / Govt Hospital</strong>
+                    <span style="font-size:11px;color:var(--text-muted);">Handover to nearest BPHC BMW room</span>
+                  </button>
+                  <button type="button" id="bmw-mode-lab" class="bmw-mode-card" onclick="setBmwDisposalMode('lab')">
+                    <strong style="font-size:12px;color:#c2410c;display:block;">2. Partner Lab / Nursing Home</strong>
+                    <span style="font-size:11px;color:var(--text-muted);">Authorized CBMWTF tie-up partner</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="form-grid cols-2">
+                <div><label class="form-label" for="bmw-ref">Undertaking Ref No.</label><input id="bmw-ref" class="form-control" type="text" value="JSCD/BMW/2026/01" oninput="persistAndRender()" /></div>
+                <div><label class="form-label" for="bmw-date">Date</label><input id="bmw-date" class="form-control" type="date" oninput="persistAndRender()" /></div>
+              </div>
+
+              <div>
+                <label class="form-label" for="bmw-to-title">Submitted To (BMOH / Pradhan Designation)</label>
+                <input id="bmw-to-title" class="form-control" type="text" oninput="persistAndRender()" />
+              </div>
+              <div>
+                <label class="form-label" for="bmw-to-addr">Office Address</label>
+                <input id="bmw-to-addr" class="form-control" type="text" oninput="persistAndRender()" />
+              </div>
+
+              <div>
+                <label class="form-label" for="bmw-disposal-target">Handover / Disposal Facility Name (BPHC or CBMWTF Lab) *</label>
+                <input id="bmw-disposal-target" class="form-control" type="text" value="Garhbeta Block Primary Health Centre (BPHC) — BMW Room" oninput="refreshBmwDraftFromFields()" />
+              </div>
+
+              <div>
+                <label class="form-label" for="bmw-sub">Subject (Editable)</label>
+                <input id="bmw-sub" class="form-control" type="text" oninput="persistAndRender()" />
+              </div>
+
+              <div>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+                  <label class="form-label" for="bmw-body" style="margin:0;">Self-Declaration / Undertaking Text (Auto-Filled &amp; Editable)</label>
+                  <button type="button" class="btn btn-xs btn-outline" onclick="refreshBmwDraftFromFields(true)">Reset Draft</button>
+                </div>
+                <textarea id="bmw-body" class="form-control" style="min-height:170px;" oninput="persistAndRender()"></textarea>
+              </div>
+
+              <div style="display:flex;flex-wrap:wrap;gap:12px;padding:8px 10px;border-radius:10px;background:var(--surface-subtle);border:1px solid var(--glass-border);">
+                <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;cursor:pointer;">
+                  <input id="chk-bmw-bins" type="checkbox" checked onchange="renderBmwUndertaking()" /> Include 4-Colour Bin Table
+                </label>
+                <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;cursor:pointer;">
+                  <input id="chk-bmw-receipt" type="checkbox" checked onchange="renderBmwUndertaking()" /> Include Post-Camp Handover Receipt Box
+                </label>
+              </div>
+
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-emerald" style="flex:1;" onclick="downloadActivePDF()"><i data-lucide="file-down" style="width:15px;height:15px;"></i> Download BMW Undertaking PDF</button>
+                <button type="button" class="btn btn-navy" style="flex:1;" onclick="window.print()"><i data-lucide="printer" style="width:15px;height:15px;"></i> Vector Print</button>
+                <button type="button" class="btn btn-outline" onclick="copyActivePaperText()" title="Copy Undertaking Text"><i data-lucide="copy" style="width:15px;height:15px;"></i></button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Live A4 BMW Undertaking Paper -->
+          <div class="a4-stage">
+            <article id="a4-bmw-paper" class="a4-paper doc-font-en"></article>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           TAB 3: WEBSITE FEATURES & CAPABILITIES PDF (NOT A USER MANUAL!)
            ===================================================================== -->
       <section id="pane-features" class="hidden">
         <div class="glass-card no-print" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
@@ -676,7 +744,7 @@
       </section>
 
       <!-- =====================================================================
-           TAB 3: STAFF USER MANUAL (SOP + ROLES + SHORTCUTS)
+           TAB 4: STAFF USER MANUAL (DESK SOP + SHORTCUTS)
            ===================================================================== -->
       <section id="pane-manual" class="hidden">
         <div class="glass-card no-print" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
@@ -684,7 +752,7 @@
             <span class="title-icon"><i data-lucide="book-open-check" style="width:18px;height:18px;"></i></span>
             <div>
               <strong style="font-size:15px;">Staff User Manual &amp; Desk SOP Guide</strong>
-              <div style="font-size:12px;color:var(--text-muted);">Registrar, Vitals, Lab, Doctor &amp; Admin step-by-step operating guide + keyboard shortcuts</div>
+              <div style="font-size:12px;color:var(--text-muted);">Registrar, Vitals, Lab, Doctor &amp; Admin step-by-step training SOP + keyboard shortcuts</div>
             </div>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
@@ -700,7 +768,7 @@
 
     <footer class="civic-footer no-print">
       <div class="civic-footer-inner">
-        <div><strong>JibanSathi Care Drive</strong> · EaseLifeConnect × Indian Workers (Community Rural Healthcare Initiative)</div>
+        <div><strong>JibanSathi Care Drive</strong> · EaseLifeConnect × Indian Workers (Independent Community Non-Govt Healthcare Initiative)</div>
         <div style="font-weight:700;color:var(--teal-700);">English: Times New Roman · বাংলা: Noto Serif Bengali</div>
       </div>
     </footer>
@@ -710,7 +778,7 @@
     /* =========================================================================
        1. STATE, STORAGE & UTILITIES
        ========================================================================= */
-    const DIGITAL_STORE_KEY = 'jibansathi_digital_studio_v2';
+    const DIGITAL_STORE_KEY = 'jibansathi_digital_studio_v3';
 
     const SAMPLE_SPONSOR_SVG = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
       `<svg xmlns="http://www.w3.org/2000/svg" width="150" height="50" viewBox="0 0 150 50">
@@ -724,16 +792,17 @@
     );
 
     const app = {
-      tab: 'permission',
-      lang: 'en',
+      tab: 'permission', // 'permission' | 'bmw' | 'features' | 'manual'
+      lang: 'en',        // 'en' (Times New Roman) | 'bn' (Noto Serif Bengali)
       preset: 'gp',
+      bmwMode: 'bphc',   // 'bphc' | 'lab'
       assets: { logo1: '', logo2: '', stamp: '' },
       sponsors: [
         {
           id: 'sp_def_1',
           heading: 'TITLE SPONSOR / POWERED BY',
           name: 'Medinipur Care Foundation',
-          support: 'Camp arrangement, diagnostic strips & drinking water support',
+          support: 'Camp tent, diagnostic strips & drinking water support',
           logo: SAMPLE_SPONSOR_SVG
         }
       ],
@@ -744,7 +813,7 @@
     const ENCLOSURES = [
       { en: 'JibanSathi Website Features & Capabilities Overview PDF', bn: 'জীবনসাথী ওয়েবসাইটের বৈশিষ্ট্য ও কার্যাবলি বিবরণী (PDF)', on: true },
       { en: 'Copy of Participating Doctors’ WBMC / NMC Registration Certificates', bn: 'অংশগ্রহণকারী চিকিৎসকদের WBMC / NMC রেজিস্ট্রেশন প্রতিলিপি', on: true },
-      { en: 'Bio-Medical Waste Safe Segregation & Disposal Undertaking (BMW Rules 2016)', bn: 'বায়ো-মেডিকেল বর্জ্য নিরাপদ নিষ্কাশন ও জীবাণুমুক্তকরণ অঙ্গীকারপত্র', on: true },
+      { en: 'Bio-Medical Waste Safe Segregation & Disposal Undertaking (Attached)', bn: 'বায়ো-মেডিকেল বর্জ্য নিরাপদ নিষ্কাশন ও জীবাণুমুক্তকরণ অঙ্গীকারপত্র (সংযুক্ত)', on: true },
       { en: 'Volunteer Roster & Emergency 108 BPHC Referral Escalation Plan', bn: 'স্বেচ্ছাসেবক তালিকা ও জরুরি ১০৮ বিপিএইচসি রেফারেল পরিকল্পনা', on: false }
     ];
 
@@ -784,10 +853,10 @@
       document.documentElement.setAttribute('data-theme', nxt);
       localStorage.setItem('jibansathi_v30_theme', nxt);
       const b = document.getElementById('theme-btn');
-      if (b) { b.innerHTML = `<i data-lucide="${nxt === 'dark' ? 'sun' : 'moon'}" style="width:17px;height:17px;"></i>`; if (window.lucide) lucide.createIcons(); }
+      if (b) { b.innerHTML = `<i data-lucide="${nxt === 'dark' ? 'sun' : 'moon'}" style="width:16px;height:16px;"></i>`; if (window.lucide) lucide.createIcons(); }
     }
 
-    function getSealSVG(size = 74) {
+    function getSealSVG(size = 70) {
       return `<svg width="${size}" height="${size}" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" style="display:block;flex-shrink:0;">
         <defs><path id="stT" d="M 18,60 A 42,42 0 1,1 102,60"/><path id="stB" d="M 102,60 A 42,42 0 1,1 18,60"/></defs>
         <circle cx="60" cy="60" r="55" fill="rgba(234,88,12,0.05)" stroke="#ea580c" stroke-width="2.6"/>
@@ -800,22 +869,21 @@
       </svg>`;
     }
 
-    function getStampHTML(sz = 70) {
+    function getStampHTML(sz = 68) {
       return app.assets.stamp
         ? `<img src="${app.assets.stamp}" alt="Stamp" style="width:${sz}px;height:${sz}px;object-fit:contain;display:block;flex-shrink:0;" />`
         : getSealSVG(sz);
     }
 
-    /* Footer Seal-Side Logo-Only Sponsor Strip (Matches index.html Engine) */
-    function getFooterSponsorLogosHTML(logoH = 28) {
+    function getFooterSponsorLogosHTML(logoH = 26) {
       if (!document.getElementById('chk-sp-footer')?.checked || !app.sponsors.length) return '';
       return `
         <div style="display:inline-flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:9px;padding-right:10px;border-right:1.2px dashed #cbd5e1;">
           ${app.sponsors.map((sp, i) => `
             <div style="display:flex;flex-direction:column;align-items:center;text-align:center;${i > 0 ? 'padding-left:9px;border-left:1px solid #e2e8f0;' : ''}">
-              <div style="font-family:Arial,sans-serif;font-size:6.8px;font-weight:800;color:${sp.heading.includes('TITLE') ? '#b45309' : '#475569'};text-transform:uppercase;line-height:1.15;margin-bottom:3px;white-space:nowrap;">${esc(sp.heading)}</div>
+              <div style="font-family:Arial,sans-serif;font-size:6.6px;font-weight:800;color:${sp.heading.includes('TITLE') ? '#b45309' : '#475569'};text-transform:uppercase;line-height:1.15;margin-bottom:3px;white-space:nowrap;">${esc(sp.heading)}</div>
               ${sp.logo
-                ? `<img src="${sp.logo}" alt="${esc(sp.name)}" style="height:${logoH}px;max-width:84px;width:auto;object-fit:contain;display:block;margin:0 auto;" />`
+                ? `<img src="${sp.logo}" alt="${esc(sp.name)}" style="height:${logoH}px;max-width:82px;width:auto;object-fit:contain;display:block;margin:0 auto;" />`
                 : `<span style="padding:2px 6px;border:1px solid #d97706;border-radius:4px;font-family:Arial,sans-serif;font-size:8px;font-weight:800;color:#0f172a;">${esc(sp.name)}</span>`}
             </div>`).join('')}
         </div>`;
@@ -824,21 +892,16 @@
     function saveStudioState() {
       try {
         const fields = {};
-        ['f-ref','f-date','f-camp','f-orgs','f-cdate','f-ctime','f-venue','f-count','f-phone','f-docs','f-bmw-partner','f-sig1','f-sig2'].forEach(id => {
+        ['f-ref','f-date','f-camp','f-orgs','f-cdate','f-ctime','f-venue','f-count','f-phone','f-docs','f-sig1','f-sig2','bmw-ref','bmw-date','bmw-disposal-target'].forEach(id => {
           const el = document.getElementById(id);
           if (el) fields[id] = el.value;
         });
-        localStorage.setItem(DIGITAL_STORE_KEY, JSON.stringify({
-          fields,
-          sponsors: app.sponsors,
-          assets: app.assets
-        }));
+        localStorage.setItem(DIGITAL_STORE_KEY, JSON.stringify({ fields, sponsors: app.sponsors, assets: app.assets }));
       } catch {}
     }
 
     function loadStudioState() {
       try {
-        // Also pull Logo 1, Logo 2 & Camp settings automatically if saved from index.html
         const mainSet = JSON.parse(localStorage.getItem('jibansathi_v30_settings') || 'null');
         if (mainSet) {
           if (mainSet.logo1) app.assets.logo1 = mainSet.logo1;
@@ -865,6 +928,11 @@
     function persistAndRender() {
       saveStudioState();
       renderAllDocs();
+    }
+
+    function onCampCoreChanged() {
+      refreshBmwDraftFromFields(false);
+      persistAndRender();
     }
 
     /* =========================================================================
@@ -967,7 +1035,7 @@
     }
 
     /* =========================================================================
-       3. 7 PERMISSION PRESETS (INCL. BMW UNDERTAKING — EN & বাংলা)
+       3. PERMISSION PRESETS (TAB 1)
        ========================================================================= */
     const PRESETS = {
       gp: {
@@ -987,15 +1055,15 @@
       bmoh: {
         en: {
           to: 'The Block Medical Officer of Health (BMOH)', addr: 'Garhbeta Block Primary Health Centre (BPHC), Paschim Medinipur, WB',
-          sub: 'Prior Intimation & Permission Request for Free Rural Health Camp and BPHC Emergency Referral Linkage',
+          sub: 'Prior Intimation & Permission Request for Free Rural Health Camp, BPHC Referral & BMW Handover',
           sal: 'Respected Sir / Madam,',
-          body: `With due respect, EaseLifeConnect × Indian Workers humbly requests your permission and clinical guidance to host a 100% Free Village Health Checkup & Blood Group Identification Camp ("JibanSathi Care Drive").\n\nServices include non-invasive vitals screening (BP, SpO2, Pulse, Temp, BMI), glucometer blood sugar, sterile single-use ABO/Rh grouping, and NMC-aligned digital prescriptions. Any RED triage critical patient will receive an immediate Emergency BPHC Referral Slip for transfer via 108 ambulance.\n\nAll biomedical waste will be segregated in colour-coded bins under BMW Rules 2016 and handed over safely. Kindly accord your kind approval.`
+          body: `With due respect, EaseLifeConnect × Indian Workers humbly requests your permission and clinical guidance to host a 100% Free Village Health Checkup & Blood Group Identification Camp ("JibanSathi Care Drive").\n\nServices include non-invasive vitals screening (BP, SpO2, Pulse, Temp, BMI), glucometer blood sugar, sterile single-use ABO/Rh grouping, and NMC-aligned digital prescriptions. Any RED triage critical patient will receive an immediate Emergency BPHC Referral Slip for transfer via 108 ambulance.\n\nA signed Bio-Medical Waste Safe Segregation & Disposal Undertaking (BMW Rules, 2016) is attached herewith, and we humbly request permission to hand over our sealed waste bags at your BPHC BMW room after the camp.`
         },
         bn: {
           to: 'মাননীয় ব্লক স্বাস্থ্য আধিকারিক (BMOH)', addr: 'গড়বেতা ব্লক প্রাথমিক স্বাস্থ্যকেন্দ্র (BPHC), পশ্চিম মেদিনীপুর, পশ্চিমবঙ্গ',
-          sub: 'বিনামূল্যে গ্রামীণ স্বাস্থ্য পরীক্ষা শিবির আয়োজনের অনুমতি ও জরুরি বিপিএইচসি রেফারেল সংযোগের আবেদন',
+          sub: 'বিনামূল্যে গ্রামীণ স্বাস্থ্য পরীক্ষা শিবির আয়োজনের অনুমতি, বিপিএইচসি রেফারেল ও BMW বর্জ্য হস্তান্তরের আবেদন',
           sal: 'মাননীয় মহাশয় / মহাশয়া,',
-          body: `সবিনয় নিবেদন এই যে, EaseLifeConnect × Indian Workers-এর উদ্যোগে আপনার ব্লকের গ্রামবাসীদের জন্য সম্পূর্ণ বিনামূল্যে একটি প্রাথমিক স্বাস্থ্য পরীক্ষা ও রক্তের গ্রুপ নির্ণয় শিবির ("জীবনসাথী কেয়ার ড্রাইভ") আয়োজনের সদয় অনুমতি প্রার্থনা করছি।\n\nরেজিস্টার্ড চিকিৎসক ও ল্যাব কর্মীদের তত্ত্বাবধানে বিপি, গ্লুকোমিটার সুগার, SpO2, তাপমাত্রা, জীবাণুমুক্ত এককালীন নিডল ব্যবহার করে রক্তের গ্রুপ নির্ণয় ও ডিজিটাল প্রেসক্রিপশন দেওয়া হবে। লাল (RED) ঝুঁকিপূর্ণ রোগী ধরা পড়লে তাৎক্ষণিক বিপিএইচসি রেফারেল স্লিপসহ ১০৮ অ্যাম্বুলেন্সে আপনার স্বাস্থ্যকেন্দ্রে পাঠানোর ব্যবস্থা থাকবে।\n\nসমস্ত বায়ো-মেডিকেল বর্জ্য ২০১৬ বিধি অনুযায়ী নির্দিষ্ট রঙের বিনে সংগ্রহ করে নিরাপদে নিষ্কাশন করা হবে। জনস্বার্থে শিবিরটির অনুমোদন প্রার্থনা করছি।`
+          body: `সবিনয় নিবেদন এই যে, EaseLifeConnect × Indian Workers-এর উদ্যোগে আপনার ব্লকের গ্রামবাসীদের জন্য সম্পূর্ণ বিনামূল্যে একটি প্রাথমিক স্বাস্থ্য পরীক্ষা ও রক্তের গ্রুপ নির্ণয় শিবির ("জীবনসাথী কেয়ার ড্রাইভ") আয়োজনের সদয় অনুমতি প্রার্থনা করছি।\n\nরেজিস্টার্ড চিকিৎসক ও ল্যাব কর্মীদের তত্ত্বাবধানে বিপি, গ্লুকোমিটার সুগার, SpO2, তাপমাত্রা, জীবাণুমুক্ত এককালীন নিডল ব্যবহার করে রক্তের গ্রুপ নির্ণয় ও ডিজিটাল প্রেসক্রিপশন দেওয়া হবে। লাল (RED) ঝুঁকিপূর্ণ রোগী ধরা পড়লে তাৎক্ষণিক বিপিএইচসি রেফারেল স্লিপসহ ১০৮ অ্যাম্বুলেন্সে আপনার স্বাস্থ্যকেন্দ্রে পাঠানোর ব্যবস্থা থাকবে।\n\nএর সঙ্গে স্বাক্ষরিত বায়ো-মেডিকেল বর্জ্য নিরাপদ নিষ্কাশন অঙ্গীকারপত্র সংযুক্ত করা হলো এবং শিবির শেষে সিল করা বর্জ্য ব্যাগ BPHC-র BMW রুমে জমা নেওয়ার সদয় অনুমতি প্রার্থনা করছি।`
         }
       },
       bdo: {
@@ -1040,22 +1108,6 @@
           body: `সবিনয় নিবেদন এই যে, EaseLifeConnect × Indian Workers-এর পক্ষ থেকে বিনামূল্যে একদিনের স্বাস্থ্য পরীক্ষা ও রক্তের গ্রুপ নির্ণয় শিবির আয়োজনের জন্য আপনার প্রাঙ্গণ/হল ব্যবহারের সদয় অনুমতি প্রার্থনা করছি।\n\nপ্রতিষ্ঠানের স্বাভাবিক কাজে কোনো ব্যাঘাত ঘটবে না এবং শিবির শেষে সম্পূর্ণ প্রাঙ্গণ পরিষ্কার-পরিচ্ছন্ন করে হস্তান্তর করা হবে। একদিনের স্থান ব্যবহারের অনুমতি প্রদান করে বাধিত করবেন।`
         }
       },
-      bmw: {
-        en: {
-          to: 'The Block Medical Officer of Health (BMOH) / Hon’ble Pradhan',
-          addr: 'Garhbeta BPHC & Gram Panchayat Office, Paschim Medinipur, West Bengal',
-          sub: 'Self-Declaration & Undertaking for Safe Segregation, Sterilization & Disposal of Bio-Medical Waste (BMW Rules, 2016)',
-          sal: 'Respected Sir / Madam,',
-          body: `We, on behalf of EaseLifeConnect × Indian Workers, hereby solemnly undertake that during the 100% Free Health Checkup & Blood Group Identification Camp ("JibanSathi Care Drive"), all provisions of the Bio-Medical Waste Management Rules, 2016 shall be strictly enforced:\n\n1. Only fresh, single-use sterile lancets, disposable gloves, and clean slides will be used per attendee; zero reuse of sharps will be permitted.\n2. Mandatory four-colour segregation bins (detailed below) will be maintained at the Blood Lab and Glucometer stations.\n3. No biomedical waste will be discarded in open grounds, municipal dustbins, water bodies, or burned on-site.\n4. Upon completion of the camp, all sealed and labeled waste bags/containers will be handed over safely to the authorized Disposal Partner named below for compliant CBMWTF disposal, and the entire venue will be disinfected thoroughly.`
-        },
-        bn: {
-          to: 'মাননীয় ব্লক স্বাস্থ্য আধিকারিক (BMOH) / মাননীয় প্রধান মহাশয়',
-          addr: 'গড়বেতা ব্লক প্রাথমিক স্বাস্থ্যকেন্দ্র (BPHC) ও গ্রাম পঞ্চায়েত, পশ্চিম মেদিনীপুর',
-          sub: 'বায়ো-মেডিকেল বর্জ্য নিরাপদ নিষ্কাশন ও জীবাণুমুক্তকরণ অঙ্গীকারপত্র (BMW Rules, 2016)',
-          sal: 'মাননীয় মহাশয় / মহাশয়া,',
-          body: `আমরা, EaseLifeConnect × Indian Workers-এর পক্ষ থেকে এতদ্বারা অঙ্গীকার করছি যে, "জীবনসাথী কেয়ার ড্রাইভ" বিনামূল্যে স্বাস্থ্য পরীক্ষা ও রক্তের গ্রুপ নির্ণয় শিবির চলাকালীন Bio-Medical Waste Management Rules, 2016 সম্পূর্ণরূপে মেনে চলা হবে:\n\n১. রক্তের গ্রুপ ও ব্লাড সুগার পরীক্ষার জন্য প্রতিটি রোগীর ক্ষেত্রে নতুন, একবার ব্যবহারযোগ্য জীবাণুমুক্ত (Single-use Sterile) ল্যানসেট ও গ্লাভস ব্যবহার করা হবে; কোনো নিডল দ্বিতীয়বার ব্যবহার করা হবে না।\n২. ল্যাব ও গ্লুকোমিটার কাউন্টারে নিচে উল্লিখিত চার রঙের পৃথক ঢাকনাযুক্ত বিন রাখা হবে।\n৩. কোনো বায়ো-মেডিকেল বর্জ্য খোলা জায়গায়, ড্রেনে, পুকুরে বা সাধারণ ডাস্টবিনে ফেলা হবে না অথবা পোড়ানো হবে না।\n৪. শিবির শেষে সমস্ত সিল করা ও লেবেলযুক্ত বর্জ্য নিচে উল্লিখিত অনুমোদিত স্বাস্থ্যকেন্দ্র/পার্টনার ল্যাবে বৈধ নিষ্কাশনের জন্য হস্তান্তর করা হবে এবং সম্পূর্ণ প্রাঙ্গণ জীবাণুনাশক দিয়ে পরিষ্কার করে দেওয়া হবে।`
-        }
-      },
       custom: {
         en: {
           to: 'The Concerned Authority', addr: 'Office / Organization Address, West Bengal',
@@ -1073,11 +1125,11 @@
     };
 
     /* =========================================================================
-       4. NAVIGATION, LANGUAGE & ORG ASSETS
+       4. TAB SWITCHING, LANGUAGE & ORG LOGO ASSETS
        ========================================================================= */
     function switchTab(tab) {
       app.tab = tab;
-      ['permission', 'features', 'manual'].forEach(t => {
+      ['permission', 'bmw', 'features', 'manual'].forEach(t => {
         document.getElementById(`pane-${t}`).classList.toggle('hidden', t !== tab);
         document.getElementById(`tab-btn-${t}`).classList.toggle('active', t === tab);
       });
@@ -1091,9 +1143,12 @@
       document.getElementById('lang-bn').classList.toggle('active', lang === 'bn');
       const cls = lang === 'bn' ? 'doc-font-bn' : 'doc-font-en';
       document.getElementById('a4-letter-paper').className = `a4-paper ${cls}`;
+      document.getElementById('a4-bmw-paper').className = `a4-paper ${cls}`;
       document.getElementById('features-paper').className = `doc-paper ${cls}`;
       document.getElementById('manual-paper').className = `doc-paper ${cls}`;
+
       applyPreset(app.preset, true);
+      setBmwDisposalMode(app.bmwMode, true);
       renderEnclosures();
       renderAllDocs();
       showToast(lang === 'bn' ? 'বাংলা (Noto Serif Bengali) চালু হয়েছে' : 'English (Times New Roman) active');
@@ -1139,6 +1194,7 @@
 
     function renderAllDocs() {
       renderLetter();
+      renderBmwUndertaking();
       renderFeaturesPDFView();
       renderManualView();
       if (window.lucide) lucide.createIcons();
@@ -1169,11 +1225,25 @@
       if (!silent) showToast(`Loaded ${key.toUpperCase()} preset.`);
     }
 
+    function buildSponsorTableRowHTML(label) {
+      if (!document.getElementById('chk-sp-table')?.checked || !app.sponsors.length) return '';
+      return `<tr>
+        <td class="k">${esc(label)}</td>
+        <td>
+          ${app.sponsors.map((sp, i) => `
+            <div style="${i > 0 ? 'margin-top:4px;padding-top:4px;border-top:1px dashed #fed7aa;' : ''}">
+              <strong>${esc(sp.name)}</strong>
+              <span style="color:#b45309;font-size:11px;font-weight:700;"> (${esc(sp.heading)})</span>
+              ${sp.support ? ` — ${esc(sp.support)}` : ''}
+            </div>`).join('')}
+        </td>
+      </tr>`;
+    }
+
     function renderLetter() {
       const paper = document.getElementById('a4-letter-paper');
       if (!paper) return;
       const isBn = app.lang === 'bn';
-      const isBmw = app.preset === 'bmw';
       const v = (id) => (document.getElementById(id)?.value || '').trim();
       const l1 = app.assets.logo1 ? `<div class="a4-logo"><img src="${app.assets.logo1}" alt="L1"/></div>` : `<div class="a4-logo">ELC</div>`;
       const l2 = app.assets.logo2 ? `<div class="a4-logo"><img src="${app.assets.logo2}" alt="L2"/></div>` : `<div class="a4-logo">IW</div>`;
@@ -1187,9 +1257,7 @@
         tblHead: 'প্রস্তাবিত স্বাস্থ্য শিবিরের বিবরণ (CAMP DETAILS)',
         kCamp: 'শিবির ও আয়োজক', kDate: 'তারিখ ও সময়', kVenue: 'প্রস্তাবিত স্থান',
         kDocs: 'অংশগ্রহণকারী চিকিৎসকবৃন্দ', kExp: 'সম্ভাব্য উপভোক্তা ও হেল্পলাইন',
-        kBmw: 'বর্জ্য নিষ্কাশন কেন্দ্র / পার্টনার',
         kSponsor: 'স্বেচ্ছাসেবী স্পনসর ও সহযোগী',
-        bmwHead: 'চার-রঙের বায়ো-মেডিকেল বর্জ্য পৃথকীকরণ ছক (BMW Rules 2016)',
         enc: 'সংযুক্ত নথিপত্র (Enclosures):', thx: 'ধন্যবাদান্তে,', signSub: 'অনুমোদিত স্বাক্ষরকারী',
         footR: 'সুস্থ গ্রাম, সুরক্ষিত পরিবার'
       } : {
@@ -1198,42 +1266,10 @@
         tblHead: 'PROPOSED HEALTH CAMP PARTICULARS',
         kCamp: 'Camp & Co-Organizers', kDate: 'Proposed Date & Timing', kVenue: 'Proposed Venue',
         kDocs: 'Participating Doctors', kExp: 'Expected Villagers & Helpline',
-        kBmw: 'BMW Disposal Partner',
         kSponsor: 'Voluntary Camp Sponsors',
-        bmwHead: 'FOUR-COLOUR BIOMEDICAL WASTE SEGREGATION SCHEDULE (BMW RULES 2016)',
         enc: 'Enclosures:', thx: 'Thanking you,', signSub: 'Authorized Signatory',
         footR: 'Sustho Gram, Surokkhito Poribar'
       };
-
-      // Sponsor Data Row inside Application Details Table
-      const showSpRow = document.getElementById('chk-sp-table')?.checked && app.sponsors.length > 0;
-      const spTableRowHTML = showSpRow
-        ? `<tr>
-             <td class="k">${esc(L.kSponsor)}</td>
-             <td>
-               ${app.sponsors.map((sp, i) => `
-                 <div style="${i > 0 ? 'margin-top:4px;padding-top:4px;border-top:1px dashed #fed7aa;' : ''}">
-                   <strong>${esc(sp.name)}</strong>
-                   <span style="color:#b45309;font-size:11px;font-weight:700;"> (${esc(sp.heading)})</span>
-                   ${sp.support ? ` — ${esc(sp.support)}` : ''}
-                 </div>`).join('')}
-             </td>
-           </tr>`
-        : '';
-
-      // 4-Colour BMW Segregation Table (Auto-shown on BMW Undertaking Preset)
-      const bmwTableHTML = isBmw
-        ? `<div style="font-size:11.2px;font-weight:800;color:#1e3a5f;letter-spacing:0.03em;margin-top:9px;">${esc(L.bmwHead)}</div>
-           <table class="a4-table" style="margin-top:4px;font-size:11.8px;">
-             <thead><tr><th style="width:28%;">${isBn ? 'বিনের রঙ' : 'Bin Colour'}</th><th>${isBn ? 'সংগৃহীত বর্জ্যের ধরন' : 'Segregated Waste Category'}</th></tr></thead>
-             <tbody>
-               <tr><td style="font-weight:700;background:#fefce8;color:#a16207;">${isBn ? 'হলুদ ব্যাগ (Yellow)' : 'Yellow Bag'}</td><td>${isBn ? 'রক্ত লাগা তুলো, গজ, ব্যান্ডেজ ও গ্লুকোমিটার স্ট্রিপ' : 'Blood-soaked cotton swabs, gauze & used glucometer strips'}</td></tr>
-               <tr><td style="font-weight:700;background:#f8fafc;color:#1e293b;">${isBn ? 'সাদা শক্ত কৌটো (White)' : 'White Puncture-Proof'}</td><td>${isBn ? 'ব্যবহৃত স্টেরাইল ল্যানসেট, সুচ ও কাঁচের স্লাইড (শক্ত বাক্সে)' : 'Used single-use sterile lancets, needles & glass slides'}</td></tr>
-               <tr><td style="font-weight:700;background:#fef2f2;color:#b91c1c;">${isBn ? 'লাল ব্যাগ (Red)' : 'Red Bag'}</td><td>${isBn ? 'ব্যবহৃত ডিসপোজেবল গ্লাভস ও প্লাস্টিক ড্রপার/বোতল' : 'Used disposable gloves, plastic droppers & empty reagent vials'}</td></tr>
-               <tr><td style="font-weight:700;background:#f5f5f4;color:#292524;">${isBn ? 'কালো ব্যাগ (Black)' : 'Black / General Bag'}</td><td>${isBn ? 'সাধারণ কাগজ, জলের বোতল ও সংক্রমণহীন শুকনো আবর্জনা' : 'Non-infected dry paper, water bottles & general wrappers'}</td></tr>
-             </tbody>
-           </table>`
-        : '';
 
       paper.innerHTML = `
         <div>
@@ -1275,13 +1311,10 @@
             <tr><td class="k">${esc(L.kVenue)}</td><td>${esc(v('f-venue'))}</td></tr>
             <tr><td class="k">${esc(L.kDocs)}</td><td>${esc(v('f-docs') || '—')}</td></tr>
             <tr><td class="k">${esc(L.kExp)}</td><td>${esc(v('f-count'))} &nbsp;|&nbsp; Mobile: <strong>+91 ${esc(v('f-phone'))}</strong></td></tr>
-            ${(isBmw || app.preset === 'bmoh') && v('f-bmw-partner') ? `<tr><td class="k">${esc(L.kBmw)}</td><td><strong>${esc(v('f-bmw-partner'))}</strong></td></tr>` : ''}
-            ${spTableRowHTML}
+            ${buildSponsorTableRowHTML(L.kSponsor)}
           </table>
 
-          ${bmwTableHTML}
-
-          ${(!isBmw && encs.length) ? `
+          ${encs.length ? `
             <div style="margin-top:8px;font-size:12.2px;line-height:1.48;">
               <strong style="color:#1e3a5f;">${esc(L.enc)}</strong>
               <ol style="margin:3px 0 0 18px;padding:0;">${encs.map(x => `<li>${esc(x)}</li>`).join('')}</ol>
@@ -1313,14 +1346,197 @@
         </div>`;
     }
 
-    function copyLetterText() {
-      navigator.clipboard.writeText(document.getElementById('a4-letter-paper')?.innerText || '')
-        .then(() => showToast('Application text copied!'))
+    /* =========================================================================
+       6. TAB 2 RENDERER: DEDICATED BIO-MEDICAL WASTE (BMW) UNDERTAKING STUDIO
+       ========================================================================= */
+    function setBmwDisposalMode(mode, silent = false) {
+      app.bmwMode = mode;
+      document.getElementById('bmw-mode-bphc').classList.toggle('active', mode === 'bphc');
+      document.getElementById('bmw-mode-lab').classList.toggle('active', mode === 'lab');
+
+      const isBn = app.lang === 'bn';
+      const targetInp = document.getElementById('bmw-disposal-target');
+      if (mode === 'bphc') {
+        targetInp.value = isBn
+          ? 'গড়বেতা ব্লক প্রাথমিক স্বাস্থ্যকেন্দ্র (BPHC) — অফিশিয়াল BMW রুম'
+          : 'Garhbeta Block Primary Health Centre (BPHC) — Official BMW Room';
+      } else {
+        targetInp.value = isBn
+          ? 'অনুমোদিত পার্টনার ডায়াগনস্টিক ল্যাব / নার্সিংহোম (WBPCB CBMWTF চুক্তিবদ্ধ)'
+          : 'Authorized Partner Diagnostic Lab / Nursing Home (WBPCB CBMWTF Tie-Up)';
+      }
+
+      document.getElementById('bmw-to-title').value = isBn
+        ? 'মাননীয় ব্লক স্বাস্থ্য আধিকারিক (BMOH) / মাননীয় প্রধান মহাশয়'
+        : 'The Block Medical Officer of Health (BMOH) / Hon’ble Pradhan';
+      document.getElementById('bmw-to-addr').value = isBn
+        ? 'গড়বেতা ব্লক প্রাথমিক স্বাস্থ্যকেন্দ্র (BPHC) ও গ্রাম পঞ্চায়েত, পশ্চিম মেদিনীপুর'
+        : 'Garhbeta BPHC & Gram Panchayat Office, Paschim Medinipur, West Bengal';
+      document.getElementById('bmw-sub').value = isBn
+        ? 'বায়ো-মেডিকেল বর্জ্য নিরাপদ নিষ্কাশন ও জীবাণুমুক্তকরণ অঙ্গীকারপত্র (Undertaking — BMW Rules, 2016)'
+        : 'Undertaking for Safe Segregation, Sterilization & Disposal of Biomedical Waste (BMW Rules, 2016)';
+
+      refreshBmwDraftFromFields(false);
+      if (!silent) showToast(mode === 'bphc' ? 'Switched to BPHC BMW Room Handover' : 'Switched to Partner Lab CBMWTF Tie-Up');
+    }
+
+    function refreshBmwDraftFromFields(notify = false) {
+      const isBn = app.lang === 'bn';
+      const v = (id) => (document.getElementById(id)?.value || '').trim();
+      const campDate = fmtDate(v('f-cdate'), app.lang);
+      const venue = v('f-venue') || (isBn ? 'নির্ধারিত শিবির প্রাঙ্গণ' : 'Proposed Camp Venue');
+      const orgs = v('f-orgs') || 'EaseLifeConnect × Indian Workers';
+      const campTitle = v('f-camp') || (isBn ? 'জীবনসাথী কেয়ার ড্রাইভ' : 'JibanSathi Care Drive');
+      const disposalTarget = v('bmw-disposal-target') || (isBn ? 'নিকটবর্তী BPHC / অনুমোদিত পার্টনার ল্যাব' : 'Nearest BPHC / Authorized Partner Lab');
+
+      const draft = isBn
+        ? `আমি/আমরা, ${orgs}-এর পক্ষ থেকে এতদ্বারা অঙ্গীকার করছি যে, আগামী ${campDate} তারিখে ${venue}-এ আয়োজিত বিনামূল্যে স্বাস্থ্য পরীক্ষা ও রক্তের গ্রুপ নির্ণয় শিবির ("${campTitle}") চলাকালীন Bio-Medical Waste Management Rules, 2016 সম্পূর্ণরূপে মেনে চলা হবে:\n\n১. রক্তের গ্রুপ ও ব্লাড সুগার পরীক্ষার জন্য প্রতিটি রোগীর ক্ষেত্রে নতুন, একবার ব্যবহারযোগ্য জীবাণুমুক্ত (Single-use Sterile) ল্যানসেট ও গ্লাভস ব্যবহার করা হবে; কোনো নিডল বা ল্যানসেট দ্বিতীয়বার ব্যবহার করা হবে না।\n২. শিবির প্রাঙ্গণে চার রঙের পৃথক ঢাকনাযুক্ত বিন রাখা হবে — রক্তমাখা তুলো ও স্ট্রিপের জন্য হলুদ ব্যাগ, ব্যবহৃত ল্যানসেট ও কাঁচের স্লাইডের জন্য সাদা শক্ত পাংচার-প্রুফ কৌটো, ব্যবহৃত গ্লাভস ও প্লাস্টিকের জন্য লাল ব্যাগ এবং সাধারণ আবর্জনার জন্য কালো ব্যাগ।\n৩. কোনো বায়ো-মেডিকেল বর্জ্য খোলা জায়গায়, ড্রেনে, পুকুরে বা সাধারণ ডাস্টবিনে ফেলা হবে না অথবা পোড়ানো হবে না।\n৪. শিবির শেষে সমস্ত সিল করা ও লেবেলযুক্ত বায়ো-মেডিকেল বর্জ্য নিরাপদে ${disposalTarget}-এ বৈধ নিষ্কাশনের জন্য হস্তান্তর করা হবে এবং সম্পূর্ণ প্রাঙ্গণ জীবাণুনাশক দিয়ে পরিষ্কার করে দেওয়া হবে।`
+        : `We, on behalf of ${orgs}, hereby solemnly undertake that during the 100% Free Health Checkup & Blood Group Identification Camp ("${campTitle}") scheduled on ${campDate} at ${venue}, the following safeguards under the Bio-Medical Waste Management Rules, 2016 shall be strictly enforced:\n\n1. Only fresh, single-use sterile lancets, disposable gloves, and clean slides will be used per attendee; zero reuse of sharps will be permitted.\n2. Mandatory four-colour segregation will be maintained on-site: Yellow bag for blood-soaked cotton swabs/strips, White puncture-proof container for used lancets/glass slides, Red bag for disposable gloves/plastics, and Black bag for non-infected general waste.\n3. No biomedical waste will be discarded in open grounds, municipal bins, water bodies, or burned on-site.\n4. At the conclusion of the camp, all sealed and labeled waste bags/containers will be handed over safely to ${disposalTarget} for compliant disposal, and the venue will be disinfected thoroughly.`;
+
+      document.getElementById('bmw-body').value = draft;
+      renderBmwUndertaking();
+      if (notify) showToast('BMW Undertaking draft refreshed with live camp details.');
+    }
+
+    function renderBmwUndertaking() {
+      const paper = document.getElementById('a4-bmw-paper');
+      if (!paper) return;
+      const isBn = app.lang === 'bn';
+      const v = (id) => (document.getElementById(id)?.value || '').trim();
+      const l1 = app.assets.logo1 ? `<div class="a4-logo"><img src="${app.assets.logo1}" alt="L1"/></div>` : `<div class="a4-logo">ELC</div>`;
+      const l2 = app.assets.logo2 ? `<div class="a4-logo"><img src="${app.assets.logo2}" alt="L2"/></div>` : `<div class="a4-logo">IW</div>`;
+
+      const showBins = document.getElementById('chk-bmw-bins')?.checked !== false;
+      const showReceipt = document.getElementById('chk-bmw-receipt')?.checked !== false;
+
+      const L = isBn ? {
+        docTag: 'স্ব-ঘোষণাপত্র ও অঙ্গীকারপত্র · BIO-MEDICAL WASTE MANAGEMENT RULES, 2016',
+        ref: 'পত্র সংখ্যা:', date: 'তারিখ:', to: 'প্রতি,', sub: 'বিষয়:',
+        kCamp: 'শিবির ও আয়োজক', kDate: 'তারিখ ও স্থান', kDisp: 'বর্জ্য হস্তান্তর কেন্দ্র / পার্টনার',
+        kCoord: 'দায়িত্বপ্রাপ্ত কো-অর্ডিনেটর', kSponsor: 'স্বেচ্ছাসেবী স্পনসর ও সহযোগী',
+        binHead: 'ক্যাম্পের ৪টি রঙের বায়ো-মেডিকেল বর্জ্য বিন (BMW Rules, 2016 অনুযায়ী)',
+        recHead: 'শিবির পরবর্তী বায়ো-মেডিকেল বর্জ্য প্রাপ্তি-স্বীকার (HANDOVER RECEIPT — BPHC / পার্টনার ল্যাব পূরণ করবেন)',
+        signSub: 'অঙ্গীকারকারী / কো-অর্ডিনেটর',
+        footR: 'পরিচ্ছন্ন ও নিরাপদ স্বাস্থ্য শিবির'
+      } : {
+        docTag: 'SELF-DECLARATION & UNDERTAKING · BIO-MEDICAL WASTE MANAGEMENT RULES, 2016',
+        ref: 'Ref. No.:', date: 'Date:', to: 'To,', sub: 'Subject:',
+        kCamp: 'Camp & Co-Organizers', kDate: 'Date & Venue', kDisp: 'Authorized Disposal Facility',
+        kCoord: 'Responsible Coordinator', kSponsor: 'Voluntary Camp Sponsors',
+        binHead: 'ON-SITE 4-COLOUR BIOMEDICAL WASTE SEGREGATION BINS (BMW RULES, 2016)',
+        recHead: 'POST-CAMP SEALED BMW HANDOVER RECEIPT (TO BE SIGNED BY BPHC / PARTNER LAB)',
+        signSub: 'Authorized Signatory',
+        footR: 'Safe, Sterile & Compliant Rural Camp'
+      };
+
+      const binsHTML = showBins ? `
+        <div style="font-size:11px;font-weight:800;color:#15803d;letter-spacing:0.03em;margin-top:8px;">${esc(L.binHead)}</div>
+        <table class="a4-table" style="margin-top:4px;font-size:11.6px;">
+          <thead><tr><th style="width:29%;background:#15803d;">${isBn ? 'বিনের রঙ' : 'Bin Colour'}</th><th style="background:#15803d;">${isBn ? 'কী কী বর্জ্য ফেলবেন' : 'Permitted Waste Category'}</th></tr></thead>
+          <tbody>
+            <tr><td style="font-weight:700;background:#fefce8;color:#a16207;">${isBn ? 'হলুদ ব্যাগ (Yellow)' : 'Yellow Bag'}</td><td>${isBn ? 'রক্ত লাগা তুলো, গজ, ব্যান্ডেজ ও রক্তমাখা গ্লুকোমিটার স্ট্রিপ' : 'Blood-soaked cotton swabs, gauze, bandages & used glucometer strips'}</td></tr>
+            <tr><td style="font-weight:700;background:#f8fafc;color:#1e293b;">${isBn ? 'সাদা শক্ত কৌটো (White Puncture-Proof)' : 'White Puncture-Proof Container'}</td><td>${isBn ? 'ব্যবহৃত স্টেরাইল ল্যানসেট, সুচ/নিডল ও কাঁচের স্লাইড (কখনই প্লাস্টিক ব্যাগে নয়)' : 'Used single-use sterile lancets, needles & glass slides (never in loose bags)'}</td></tr>
+            <tr><td style="font-weight:700;background:#fef2f2;color:#b91c1c;">${isBn ? 'লাল ব্যাগ (Red)' : 'Red Bag'}</td><td>${isBn ? 'ব্যবহৃত গ্লাভস, প্লাস্টিক ড্রপার বা রিয়েজেন্টের খালি প্লাস্টিক বোতল' : 'Used disposable gloves, plastic droppers & empty plastic reagent vials'}</td></tr>
+            <tr><td style="font-weight:700;background:#f5f5f4;color:#292524;">${isBn ? 'কালো / সাধারণ ব্যাগ (Black)' : 'Black / General Bag'}</td><td>${isBn ? 'সাধারণ কাগজ, জলের বোতল বা সংক্রমণহীন শুকনো আবর্জনা' : 'Non-infected dry paper, water bottles & clean wrappers'}</td></tr>
+          </tbody>
+        </table>` : '';
+
+      const receiptHTML = showReceipt ? `
+        <div style="margin-top:9px;border:1.3px dashed #15803d;border-radius:8px;overflow:hidden;background:#f0fdf4;font-size:10.5px;">
+          <div style="background:#15803d;color:#fff;padding:4px 10px;font-weight:800;font-size:9.5px;letter-spacing:0.04em;">${esc(L.recHead)}</div>
+          <div style="padding:8px 10px;display:grid;grid-template-columns:1.2fr 1fr;gap:12px;">
+            <div style="line-height:1.85;color:#1e293b;">
+              <div>${isBn ? 'হস্তান্তরের তারিখ ও সময়:' : 'Handover Date & Time:'} ________________________</div>
+              <div>${isBn ? 'সিল করা প্যাকেট সংখ্যা (হলুদ / সাদা / লাল):' : 'Sealed Bags Received (Yellow / White / Red):'} __________</div>
+            </div>
+            <div style="display:flex;flex-direction:column;justify-content:flex-end;text-align:center;">
+              <div style="height:26px;"></div>
+              <div style="border-top:1px solid #475569;padding-top:3px;font-size:9.8px;font-weight:700;color:#1e293b;">
+                ${isBn ? 'গ্রহণকারী আধিকারিকের স্বাক্ষর ও সিল (BPHC / ল্যাব)' : 'Receiving Officer Signature & Seal (BPHC / Lab)'}
+              </div>
+            </div>
+          </div>
+        </div>` : '';
+
+      paper.innerHTML = `
+        <div>
+          <div class="a4-stripe">
+            <div style="flex:1.8;background:#15803d;"></div>
+            <div style="flex:1.2;background:#ea580c;"></div>
+            <div style="flex:0.8;background:#1e3a5f;"></div>
+          </div>
+
+          <div class="a4-head" style="border-bottom-color:#15803d;">
+            ${l1}
+            <div style="text-align:center;flex:1;">
+              <div style="font-size:19.5px;font-weight:800;color:#1e3a5f;line-height:1.18;">${esc(v('f-camp'))}</div>
+              <div style="font-size:12.2px;font-weight:700;color:#ea580c;margin-top:2px;">${esc(v('f-orgs'))}</div>
+              <div style="font-size:9.8px;font-weight:800;color:#15803d;margin-top:2px;letter-spacing:0.03em;">${esc(L.docTag)}</div>
+            </div>
+            ${l2}
+          </div>
+
+          <div style="display:flex;justify-content:space-between;margin:9px 0 10px;font-size:12.5px;font-weight:700;color:#1e293b;">
+            <span>${esc(L.ref)} ${esc(v('bmw-ref'))}</span>
+            <span>${esc(L.date)} ${esc(fmtDate(v('bmw-date'), app.lang))}</span>
+          </div>
+
+          <div style="font-size:13px;line-height:1.45;margin-bottom:6px;">
+            <div>${esc(L.to)}</div>
+            <div style="font-weight:700;color:#1e3a5f;">${esc(v('bmw-to-title'))}</div>
+            <div>${esc(v('bmw-to-addr'))}</div>
+          </div>
+
+          <div class="a4-subject" style="background:#f0fdf4;border-left-color:#15803d;">
+            <span style="text-decoration:underline;">${esc(L.sub)}</span> ${esc(v('bmw-sub'))}
+          </div>
+
+          <div class="a4-body">${esc(v('bmw-body'))}</div>
+
+          <table class="a4-table">
+            <tr><td class="k">${esc(L.kCamp)}</td><td><strong>${esc(v('f-camp'))}</strong> — ${esc(v('f-orgs'))}</td></tr>
+            <tr><td class="k">${esc(L.kDate)}</td><td><strong>${esc(fmtDate(v('f-cdate'), app.lang))}</strong> · ${esc(v('f-venue'))}</td></tr>
+            <tr><td class="k">${esc(L.kDisp)}</td><td><strong style="color:#15803d;">${esc(v('bmw-disposal-target'))}</strong></td></tr>
+            <tr><td class="k">${esc(L.kCoord)}</td><td>${esc(v('f-sig1'))} &nbsp;|&nbsp; Mobile: <strong>+91 ${esc(v('f-phone'))}</strong></td></tr>
+            ${buildSponsorTableRowHTML(L.kSponsor)}
+          </table>
+
+          ${binsHTML}
+          ${receiptHTML}
+        </div>
+
+        <div>
+          <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin-top:12px;">
+            <div style="flex:1;max-width:190px;border-top:1.4px solid #334155;padding-top:4px;margin-top:28px;font-size:11.5px;font-weight:700;text-align:center;">
+              <div>${esc(v('f-sig1'))}</div>
+              <div style="font-size:9.8px;font-weight:400;color:#57534e;">${esc(L.signSub)}</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;">
+              ${getFooterSponsorLogosHTML(26)}
+              ${getStampHTML(66)}
+            </div>
+            <div style="flex:1;max-width:190px;border-top:1.4px solid #334155;padding-top:4px;margin-top:28px;font-size:11.5px;font-weight:700;text-align:center;">
+              <div>${esc(v('f-sig2'))}</div>
+              <div style="font-size:9.8px;font-weight:400;color:#57534e;">${esc(L.signSub)}</div>
+            </div>
+          </div>
+
+          <div style="margin-top:9px;padding-top:6px;border-top:1.6px solid #15803d;display:flex;justify-content:space-between;font-size:9.8px;color:#57534e;">
+            <span>${esc(v('f-camp'))} · ${esc(v('f-orgs'))} (BMW Rules 2016 Self-Declaration)</span>
+            <span style="font-weight:700;color:#15803d;">${esc(L.footR)}</span>
+          </div>
+        </div>`;
+    }
+
+    function copyActivePaperText() {
+      const id = app.tab === 'bmw' ? 'a4-bmw-paper' : 'a4-letter-paper';
+      navigator.clipboard.writeText(document.getElementById(id)?.innerText || '')
+        .then(() => showToast('Document text copied!'))
         .catch(() => showToast('Copy manually from preview.'));
     }
 
     /* =========================================================================
-       6. TAB 2 RENDERER: WEBSITE FEATURES LIST PDF (NOT A USER MANUAL!)
+       7. TAB 3 RENDERER: WEBSITE FEATURES LIST PDF (NOT A USER MANUAL!)
        ========================================================================= */
     const FEATURES_DOC = {
       en: {
@@ -1520,7 +1736,7 @@
     }
 
     /* =========================================================================
-       7. TAB 3 RENDERER: STAFF USER MANUAL (SOP + ROLES + SHORTCUTS)
+       8. TAB 4 RENDERER: STAFF USER MANUAL (SOP + SHORTCUTS)
        ========================================================================= */
     const MANUAL_DOC = {
       en: {
@@ -1652,11 +1868,12 @@
     }
 
     /* =========================================================================
-       8. MULTI-PAGE HIGH-DPI A4 PDF EXPORTER (ALL 3 TABS)
+       9. MULTI-PAGE HIGH-DPI A4 PDF EXPORTER (ALL 4 TABS)
        ========================================================================= */
     async function downloadActivePDF() {
       const map = {
-        permission: { id: 'a4-letter-paper', name: `JibanSathi_${app.preset.toUpperCase()}_${app.lang.toUpperCase()}.pdf` },
+        permission: { id: 'a4-letter-paper', name: `JibanSathi_Permission_${app.preset.toUpperCase()}_${app.lang.toUpperCase()}.pdf` },
+        bmw:        { id: 'a4-bmw-paper',    name: `JibanSathi_BMW_Undertaking_${app.lang.toUpperCase()}.pdf` },
         features:   { id: 'features-paper',  name: `JibanSathi_Website_Features_${app.lang.toUpperCase()}.pdf` },
         manual:     { id: 'manual-paper',    name: `JibanSathi_User_Manual_${app.lang.toUpperCase()}.pdf` }
       };
@@ -1708,17 +1925,18 @@
     }
 
     /* =========================================================================
-       9. BOOTSTRAP
+       10. BOOTSTRAP
        ========================================================================= */
     document.addEventListener('DOMContentLoaded', () => {
       const savedTheme = localStorage.getItem('jibansathi_v30_theme') || 'light';
       document.documentElement.setAttribute('data-theme', savedTheme);
       const tb = document.getElementById('theme-btn');
-      if (tb) tb.innerHTML = `<i data-lucide="${savedTheme === 'dark' ? 'sun' : 'moon'}" style="width:17px;height:17px;"></i>`;
+      if (tb) tb.innerHTML = `<i data-lucide="${savedTheme === 'dark' ? 'sun' : 'moon'}" style="width:16px;height:16px;"></i>`;
 
       const today = new Date().toISOString().slice(0, 10);
       const campDt = new Date(Date.now() + 10 * 86400000).toISOString().slice(0, 10);
       document.getElementById('f-date').value = today;
+      document.getElementById('bmw-date').value = today;
       document.getElementById('f-cdate').value = campDt;
 
       loadStudioState();
@@ -1726,6 +1944,7 @@
       renderSponsorChips();
       renderEnclosures();
       applyPreset('gp', true);
+      setBmwDisposalMode('bphc', true);
       renderAllDocs();
     });
   </script>
