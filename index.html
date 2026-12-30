@@ -3828,6 +3828,7 @@
             <form id="admin-camp-form" class="form-grid cols-4" onsubmit="handleSaveCamp(event)" style="padding:14px;border-radius:14px;background:var(--surface-subtle);border:1px solid var(--glass-border);margin-bottom:16px;">
               <input type="hidden" id="camp-edit-id" value="" />
               <input type="hidden" id="camp-stamp-data" value="" />
+              <input type="hidden" id="camp-tip-qr-data" value="" />
 
               <div class="form-group">
                 <label class="form-label" for="camp-code">Camp Code * (For Patient ID)</label>
@@ -3873,6 +3874,24 @@
                   <input id="camp-stamp-file" class="form-control" type="file" accept="image/*" onchange="handleCampStampFile(event)" style="padding:6px;" />
                   <img id="camp-stamp-preview" src="" alt="" class="hidden" style="width:40px;height:40px;object-fit:contain;background:#fff;border:1px solid var(--glass-border);border-radius:7px;padding:2px;" />
                   <button type="button" class="btn btn-xs btn-outline" onclick="clearCampStampFile()">Clear</button>
+                </div>
+              </div>
+
+              <!-- Camp-Specific Voluntary Tip QR Upload / UPI ID -->
+              <div class="form-group">
+                <label class="form-label" for="camp-upi-id">Camp Tip UPI ID (Optional)</label>
+                <input id="camp-upi-id" class="form-control" type="text" placeholder="e.g., campname@upi" style="font-family:var(--font-mono);" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="camp-upi-name">UPI Payee Name (Optional)</label>
+                <input id="camp-upi-name" class="form-control" type="text" placeholder="e.g., JibanSathi Care Drive" />
+              </div>
+              <div class="form-group" style="grid-column:span 2;">
+                <label class="form-label" for="camp-tip-qr-file">Camp Voluntary Tip QR Photo (Direct PhonePe / GPay / Paytm QR · Optional)</label>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <input id="camp-tip-qr-file" class="form-control" type="file" accept="image/*" onchange="handleCampTipQrFile(event)" style="padding:6px;" />
+                  <img id="camp-tip-qr-preview" src="" alt="Tip QR" class="hidden" style="width:42px;height:42px;object-fit:contain;background:#fff;border:1.5px solid #ea580c;border-radius:7px;padding:2px;" />
+                  <button type="button" class="btn btn-xs btn-outline" onclick="clearCampTipQrFile()">Clear</button>
                 </div>
               </div>
 
@@ -13441,6 +13460,7 @@ async function handleSaveCampUser(e) {
       localStorage.setItem(STORAGE_KEYS.ACTIVE_CAMP, campId);
       showOrbital('Switching Active Camp...', 'Loading camp-specific patients & roster');
       await pullAllCloudTables(false);
+      if (typeof refreshRegistrarTipTotal === 'function') refreshRegistrarTipTotal();
       finishOrbitalSuccess('Camp Switched!', getActiveCamp()?.camp_code || 'Loaded');
     }
 
@@ -13560,6 +13580,41 @@ async function handleSaveCampUser(e) {
       if (prev) { prev.src = ''; prev.classList.add('hidden'); }
     }
 
+    function handleCampTipQrFile(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const ratio = Math.min(460 / img.width, 460 / img.height, 1);
+          const c = document.createElement('canvas');
+          c.width = Math.max(1, Math.round(img.width * ratio));
+          c.height = Math.max(1, Math.round(img.height * ratio));
+          const ctx = c.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, c.width, c.height);
+          ctx.drawImage(img, 0, 0, c.width, c.height);
+          const dataUrl = c.toDataURL('image/png');
+          document.getElementById('camp-tip-qr-data').value = dataUrl;
+          const prev = document.getElementById('camp-tip-qr-preview');
+          if (prev) { prev.src = dataUrl; prev.classList.remove('hidden'); }
+          showToast('Camp Tip QR loaded — click Create/Update Camp to save!', 'success');
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearCampTipQrFile() {
+      const d = document.getElementById('camp-tip-qr-data');
+      const f = document.getElementById('camp-tip-qr-file');
+      const p = document.getElementById('camp-tip-qr-preview');
+      if (d) d.value = '';
+      if (f) f.value = '';
+      if (p) { p.src = ''; p.classList.add('hidden'); }
+    }
+
     function renderAdminCampsPanel() {
       const camps = Array.isArray(state.camps) ? state.camps : [];
       setElText('badge-camps-count', camps.length);
@@ -13581,6 +13636,7 @@ async function handleSaveCampUser(e) {
                     <strong>${esc(c.title)}</strong>
                     <span class="badge ${stCls}">${esc(String(c.status || 'upcoming').toUpperCase())}</span>
                     ${isActive ? '<span class="badge badge-blue">ACTIVE VIEW</span>' : ''}
+                    ${(c.tip_qr_image || c.upi_id) ? '<span class="badge badge-green">Tip QR Set</span>' : ''}
                   </div>
                   <div style="font-size:12.5px;color:var(--text-muted);margin-top:4px;">
                     ${esc(c.venue)} · <strong>${esc(formatDisplayDate(c.camp_date))}</strong> · ${asgnCount} Staff Assigned · ${ptnrCount} Partners
@@ -13647,7 +13703,10 @@ async function handleSaveCampUser(e) {
         enable_c4: document.getElementById('camp-enable-c4').checked,
         active_partner_ids: Array.isArray(existing?.active_partner_ids) ? existing.active_partner_ids : [],
         title_sponsor_id: existing?.title_sponsor_id || '',
-        camp_stamp: document.getElementById('camp-stamp-data').value || ''
+        camp_stamp: document.getElementById('camp-stamp-data').value || '',
+        upi_id: (document.getElementById('camp-upi-id')?.value || '').trim(),
+        upi_payee_name: (document.getElementById('camp-upi-name')?.value || '').trim(),
+        tip_qr_image: document.getElementById('camp-tip-qr-data')?.value || ''
       };
 
       showOrbital('Saving Camp...', `${obj.camp_code} — ${obj.title}`);
@@ -13690,6 +13749,16 @@ async function handleSaveCampUser(e) {
       document.getElementById('camp-stamp-data').value = c.camp_stamp || '';
       const prev = document.getElementById('camp-stamp-preview');
       if (prev) { prev.src = c.camp_stamp || ''; prev.classList.toggle('hidden', !c.camp_stamp); }
+
+      const upiInp = document.getElementById('camp-upi-id');
+      const upiNmInp = document.getElementById('camp-upi-name');
+      const qrDataInp = document.getElementById('camp-tip-qr-data');
+      const qrPrev = document.getElementById('camp-tip-qr-preview');
+      if (upiInp) upiInp.value = c.upi_id || '';
+      if (upiNmInp) upiNmInp.value = c.upi_payee_name || '';
+      if (qrDataInp) qrDataInp.value = c.tip_qr_image || '';
+      if (qrPrev) { qrPrev.src = c.tip_qr_image || ''; qrPrev.classList.toggle('hidden', !c.tip_qr_image); }
+
       setElText('camp-submit-lbl', 'Update Camp');
       document.getElementById('admin-camp-form')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
@@ -13699,6 +13768,7 @@ async function handleSaveCampUser(e) {
       const ed = document.getElementById('camp-edit-id');
       if (ed) ed.value = '';
       clearCampStampFile();
+      clearCampTipQrFile();
       setElText('camp-submit-lbl', 'Create Camp');
     }
 
@@ -16231,6 +16301,7 @@ async function handleSaveCampUser(e) {
       lastRenderedKey: '',
       upiId: '',
       upiPayee: 'JibanSathi Care Drive',
+      qrImage: '',
       wakeLock: null
     };
 
@@ -16261,8 +16332,10 @@ async function handleSaveCampUser(e) {
     }
 
     async function triggerPhoneTipQR() {
-      if (!state.settings?.upi_id) {
-        showToast('Age Admin → Branding & Counters-e UPI ID set kore Save korun.', 'warn');
+      const ac = getActiveCamp();
+      const hasCampQr = Boolean(ac?.tip_qr_image || ac?.upi_id || state.settings?.upi_id);
+      if (!hasCampQr) {
+        showToast('Ei camp-e Tip QR ba UPI ID set nei — Admin → Camps & Roster-e camp edit kore add korun.', 'warn');
         return;
       }
       const campId = state.activeCampId || 'camp_01';
@@ -16362,14 +16435,25 @@ async function handleSaveCampUser(e) {
       const host = document.getElementById('tk-qr-frame');
       const meta = document.getElementById('tk-upi-meta');
       if (!host) return;
-      if (!tipState.upiId) {
-        host.innerHTML = `<div style="font-size:12px;color:#b91c1c;font-weight:700;padding:10px;">Set UPI ID in Admin → Branding &amp; Counters</div>`;
+
+      // Priority 1: Direct QR image uploaded while creating/editing the camp
+      if (tipState.qrImage) {
+        host.innerHTML = `<img src="${tipState.qrImage}" alt="Camp Voluntary QR" style="width:208px;height:208px;object-fit:contain;display:block;border-radius:8px;" />`;
+        if (meta) meta.textContent = tipState.upiId || tipState.upiPayee || 'Scan with any UPI App';
         return;
       }
-      const upiUrl = `upi://pay?pa=${encodeURIComponent(tipState.upiId)}&pn=${encodeURIComponent(tipState.upiPayee)}&cu=INR&tn=${encodeURIComponent('Voluntary Camp Support')}`;
-      const qrData = await generateQRDataURL(upiUrl, 206);
-      host.innerHTML = qrData ? `<img src="${qrData}" alt="Voluntary UPI QR" style="width:204px;height:204px;display:block;" />` : '';
-      if (meta) meta.textContent = tipState.upiId;
+
+      // Priority 2: Auto-generate QR from Camp UPI ID (or global fallback UPI ID)
+      if (tipState.upiId) {
+        const upiUrl = `upi://pay?pa=${encodeURIComponent(tipState.upiId)}&pn=${encodeURIComponent(tipState.upiPayee)}&cu=INR&tn=${encodeURIComponent('Voluntary Camp Support')}`;
+        const qrData = await generateQRDataURL(upiUrl, 206);
+        host.innerHTML = qrData ? `<img src="${qrData}" alt="Voluntary UPI QR" style="width:204px;height:204px;display:block;" />` : '';
+        if (meta) meta.textContent = tipState.upiId;
+        return;
+      }
+
+      host.innerHTML = `<div style="font-size:12px;color:#b91c1c;font-weight:700;padding:10px;">Admin → Camps &amp; Roster-e ei camp-er Tip QR ba UPI ID set korun</div>`;
+      if (meta) meta.textContent = '';
     }
 
     function showKioskSubView(st, amt = 0, label = '') {
@@ -16400,8 +16484,10 @@ async function handleSaveCampUser(e) {
         if (cfg.org_names) setElText('tk-org-names', cfg.org_names);
         tipState.upiId = cfg.upi_id || '';
         tipState.upiPayee = cfg.upi_payee_name || cfg.camp_title || 'JibanSathi Care Drive';
+        tipState.qrImage = cfg.tip_qr_image || '';
 
-        const key = `${scr.status}|${scr.updated_at}|${scr.amount}|${scr.patient_label}`;
+        const qrSig = tipState.qrImage ? String(tipState.qrImage.length) : tipState.upiId;
+        const key = `${scr.status}|${scr.updated_at}|${scr.amount}|${scr.patient_label}|${qrSig}`;
         if (key === tipState.lastRenderedKey) return;
         tipState.lastRenderedKey = key;
 
